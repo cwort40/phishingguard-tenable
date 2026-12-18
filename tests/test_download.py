@@ -27,6 +27,7 @@ def fake_fetch(monkeypatch, responses):
 
 
 def test_zenodo_download_checks_md5_and_records_sha256(tmp_path, monkeypatch):
+    monkeypatch.setattr(dl, "PINNED_SHA256", {})
     files = {"Enron.csv": b"subject,body,label\n", "TREC_05.csv": b"skip me"}
     calls = fake_fetch(monkeypatch, {
         "https://zenodo.org/api/records/1": zenodo_record(files),

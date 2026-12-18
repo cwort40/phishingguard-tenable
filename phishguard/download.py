@@ -18,8 +18,8 @@ import sys
 import time
 import zipfile
 from pathlib import Path
-from urllib.parse import quote
-from urllib.request import Request, urlopen
+from urllib.parse import quote, urlparse
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ZENODO_RECORDS = {
     "champa": {
@@ -40,11 +40,50 @@ KAGGLE = {
 }
 
 
+# Downloads may only go to these hosts, over HTTPS, including after redirects
+# (Kaggle redirects file downloads to Google Cloud Storage).
+ALLOWED_HOSTS = {"zenodo.org", "www.kaggle.com", "storage.googleapis.com"}
+MAX_DOWNLOAD_BYTES = 1_000_000_000
+
+# SHA-256 of every required file as published on 2026-12-17. A change means the
+# publisher's file changed; review it before training on it.
+PINNED_SHA256 = {
+    'champa/CEAS_08.csv': '22375e7d5f5a8229dbe987914ee9b3705656c590038662a7df6054629b376074',
+    'champa/Enron.csv': '11f28a5bdd3603f1829681ab6b55071b5f9af781b4e6694e39216b2996a96883',
+    'champa/Ling.csv': '9407c9e022accc6c831e54c5226b99b30ac4ae07682e63f5d483ed0ec17ff23c',
+    'champa/Nazario.csv': 'b8fbc4158fbdfaff1ed98584c43d72e283c6352d7ade4d457d34c1d79488d184',
+    'champa/Nigerian_Fraud.csv': 'f5d6930763cae6feeae6484131c79655a7440abbb97d6f51eab757aea4e6ab4b',
+    'champa/SpamAssasin.csv': '3bfe8f8abff89f69a98456be50413c2fcb20a476141116dd84ee1507b980c00e',
+    'zenodo_v3/Phishing_validation_emails_v3.csv': 'd09536161bc6d0e94c98f6c9bb24c0c2898ba94bf28eed8f89367297276eb320',
+    'zenodo_v3/phishing_v3_metadata.csv': 'f1c10cd1dce580c7877ca450a2069007c561781b8d408da07ccd756f07a16732',
+}
+
+
+def check_url(url):
+    parts = urlparse(url)
+    if parts.scheme != "https" or parts.hostname not in ALLOWED_HOSTS:
+        raise ValueError(f"refusing to download from {url!r}: only HTTPS from {sorted(ALLOWED_HOSTS)}")
+    return url
+
+
+class SafeRedirects(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        check_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+OPENER = build_opener(SafeRedirects)
+
+
 def fetch(url, tries=3):
+    check_url(url)
     for attempt in range(tries):
         try:
-            with urlopen(Request(url, headers={"User-Agent": "phishguard-fetch/1.0"}), timeout=300) as response:
-                return response.read()
+            with OPENER.open(Request(url, headers={"User-Agent": "phishguard-fetch/1.0"}), timeout=300) as response:  # nosec B310  (check_url above)
+                data = response.read(MAX_DOWNLOAD_BYTES + 1)
+                if len(data) > MAX_DOWNLOAD_BYTES:
+                    raise ValueError(f"{url}: larger than {MAX_DOWNLOAD_BYTES:,} bytes")
+                return data
         except Exception:
             if attempt == tries - 1:
                 raise
@@ -68,14 +107,18 @@ def get_zenodo(name, spec, root, manifest):
         if key not in spec["files"]:
             continue
         target = folder / key
-        if target.is_file() and "md5:" + hashlib.md5(target.read_bytes()).hexdigest() == item["checksum"]:
+        if target.is_file() and "md5:" + hashlib.md5(target.read_bytes(), usedforsecurity=False).hexdigest() == item["checksum"]:
             data = target.read_bytes()
         else:
             print(f"  downloading {name}/{key} ...", flush=True)
             data = fetch(item["links"]["self"])
-            if "md5:" + hashlib.md5(data).hexdigest() != item["checksum"]:
+            if "md5:" + hashlib.md5(data, usedforsecurity=False).hexdigest() != item["checksum"]:
                 raise ValueError(f"{name}/{key}: checksum mismatch")
             target.write_bytes(data)
+        pinned = PINNED_SHA256.get(f"{name}/{key}")
+        if pinned and sha256(data) != pinned:
+            raise ValueError(f"{name}/{key}: SHA-256 differs from the pinned value; the publisher's file changed. "
+                             "Review it before use.")
         manifest[f"{name}/{key}"] = {"sha256": sha256(data), "bytes": len(data), "license": "CC BY 4.0",
                                      "source": f"https://zenodo.org/records/{spec['record']}"}
         print(f"  ok  {name}/{key}  {len(data) / 1e6:.1f} MB", flush=True)
@@ -89,9 +132,11 @@ def get_kaggle(name, handle, license_name, files, root, manifest):
         if not target.is_file():
             print(f"  downloading {name}/{file} ...", flush=True)
             data = fetch(f"https://www.kaggle.com/api/v1/datasets/download/{handle}/{quote(file, safe='')}")
-            if data[:2] == b"PK":  # Kaggle zips larger files
+            if data[:2] == b"PK":  # Kaggle zips larger files; read the one member in memory, never extract
                 with zipfile.ZipFile(io.BytesIO(data)) as archive:
-                    members = [m for m in archive.namelist() if not m.endswith("/")]
+                    members = [m for m in archive.infolist() if not m.is_dir()]
+                    if len(members) != 1 or members[0].file_size > MAX_DOWNLOAD_BYTES:
+                        raise ValueError(f"{name}/{file}: unexpected archive contents")
                     data = archive.read(members[0])
             target.write_bytes(data)
         data = target.read_bytes()

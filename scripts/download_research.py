@@ -3,12 +3,18 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-from urllib.request import urlopen
 from urllib.error import URLError
+from urllib.parse import urlparse
+from urllib.request import urlopen
+
+ALLOWED_HOSTS = {"zenodo.org", "data.mendeley.com", "api.data.mendeley.com"}
 
 
 def fetch(url):
-    with urlopen(url, timeout=90) as response:
+    parts = urlparse(url)
+    if parts.scheme != "https" or parts.hostname not in ALLOWED_HOSTS:
+        raise ValueError(f"refusing to download from {url!r}")
+    with urlopen(url, timeout=90) as response:  # nosec B310  (scheme and host checked above)
         return response.read()
 
 
@@ -23,7 +29,7 @@ def download_zenodo(root):
         if item["key"] not in {"Phishing_validation_emails_v3.csv", "phishing_v3_metadata.csv", "README.md", "data_dictionary.md"}:
             continue
         content = fetch(item["links"]["self"])
-        if "md5:" + hashlib.md5(content).hexdigest() != item["checksum"]:
+        if "md5:" + hashlib.md5(content, usedforsecurity=False).hexdigest() != item["checksum"]:
             raise ValueError("Dataset checksum mismatch.")
         (folder / item["key"]).write_bytes(content)
 
