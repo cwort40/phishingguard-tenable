@@ -62,8 +62,9 @@ def html_to_text(html):
     try:
         parser.feed(html)
         parser.close()
-    except Exception:  # malformed HTML: keep whatever was parsed
-        pass
+    except (AssertionError, ValueError, IndexError):
+        # Malformed HTML: keep whatever was parsed before the error.
+        parser.parts.append("\n")
     lines = (" ".join(line.split()) for line in "".join(parser.parts).splitlines())
     return "\n".join(line for line in lines if line), parser.links
 

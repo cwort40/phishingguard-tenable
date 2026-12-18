@@ -78,3 +78,9 @@ def test_findings_never_echo_free_text():
     found, _ = checks(raw)
     text = " ".join(f["detail"] for f in found.values()).lower()
     assert "ignore" not in text and "instructions" not in text
+
+
+def test_payment_request_indicator_handles_plurals():
+    from phishguard.signals import text_indicators
+    for text in ("Please buy five gift cards today", "Confirm the wire transfers", "Reply with your banking details"):
+        assert "Payment request" in text_indicators(text), text

@@ -7,7 +7,7 @@ SIGNALS = (
     (r"\b(urgent|immediately|within 24 hours|final warning|act now)\b", "Urgency language"),
     (r"\b(verify (your )?(account|password)|confirm (your )?identity|reset (your )?password|enter your password)\b", "Credential request"),
     (r"\b(account.{0,35}(suspended|locked|disabled)|suspended account)\b", "Account warning"),
-    (r"\b(gift card|wire transfer|send payment|bank details)\b", "Payment request"),
+    (r"\b(gift cards?|wire transfers?|send (the )?payment|bank details|banking details)\b", "Payment request"),
     (r"https?://\S+", "Contains a link"),
 )
 

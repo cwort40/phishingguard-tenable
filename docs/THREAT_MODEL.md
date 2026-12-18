@@ -49,7 +49,7 @@ Run on 2026-12-18 against this repository:
 
 | Check | Tool | Result |
 |---|---|---|
-| Unit, integration and security tests | pytest, hypothesis (Python 3.11 and 3.15) | All 113 passed; see `tests/test_security.py`, `tests/test_headers.py`, `tests/test_mcp_server.py` |
+| Unit, integration and security tests | pytest, hypothesis (Python 3.11 and 3.15) | All 114 passed; see `tests/test_security.py`, `tests/test_headers.py`, `tests/test_mcp_server.py` |
 | Static analysis | bandit | No findings; three non-security uses (random splits, MD5 as a publisher transport check, pickle to measure size) annotated with reasons |
 | Dependency vulnerabilities | pip-audit (PyPI advisory data) on all 55 locked runtime packages | No known vulnerabilities |
 | Secrets in history | detect-secrets over every blob in every commit | Only SHA-256 record fingerprints, which are intended; no credentials |
