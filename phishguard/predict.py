@@ -5,7 +5,8 @@ from pathlib import Path
 
 from phishguard.artifacts import load_local_model
 from phishguard.inference import assess_email
-from phishguard.text import read_email_file
+from phishguard.eml import parse_file_bytes
+from phishguard.headers import analyze as analyze_headers
 
 
 def main():
@@ -16,8 +17,15 @@ def main():
     parser.add_argument("--model", default="models/selected.joblib" if Path("models/selected.joblib").is_file() else "models/baseline.joblib")
     args = parser.parse_args()
 
+    findings = None
     try:
-        message = args.text if args.text is not None else read_email_file(args.file)
+        if args.text is not None:
+            message = args.text
+        else:
+            parsed = parse_file_bytes(Path(args.file).read_bytes(), Path(args.file).suffix)
+            message = parsed.combined
+            if Path(args.file).suffix.lower() == ".eml":
+                findings = analyze_headers(parsed)
     except (OSError, UnicodeError) as error:
         parser.error(f"Could not read email: {error}")
     model_path = Path(args.model)
@@ -29,6 +37,8 @@ def main():
         result = assess_email(model, message)
     except (ValueError, OSError) as error:
         parser.error(str(error))
+    if findings is not None:
+        result["header_findings"], result["header_risk"] = findings
     print(json.dumps(result, indent=2))
 
 

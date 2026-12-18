@@ -64,6 +64,8 @@ def test_stdio_server_lists_and_runs_tools(model_file, tmp_path):
         file_call = rpc(proc, {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {
             "name": "analyze_eml_file", "arguments": {"path": str(eml)}}})["result"]
         assert not file_call.get("isError")
+        assert file_call["structuredContent"]["header_risk"] in {"none", "low", "medium", "high"}
+        assert isinstance(file_call["structuredContent"]["header_findings"], list)
 
         outside = rpc(proc, {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {
             "name": "analyze_eml_file", "arguments": {"path": str(model_file.parent.parent / "x.eml")}}})["result"]

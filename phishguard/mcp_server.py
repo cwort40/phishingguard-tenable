@@ -27,6 +27,7 @@ from mcp.types import ToolAnnotations
 from phishguard.artifacts import load_local_model
 from phishguard.inference import assess_email
 from phishguard.eml import parse_file_bytes
+from phishguard.headers import analyze as analyze_headers
 from phishguard.text import MAX_EMAIL_CHARACTERS, combine_email
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -160,13 +161,21 @@ def read_allowed_file(path):
 def analyze_eml_file(path: str) -> dict[str, Any]:
     """Score a saved email file (.eml, or .txt holding pasted email text) inside the folder set by
     PHISHGUARD_ALLOWED_DIR. Reads the plain-text part of an .eml, or the visible text of its HTML
-    part when there is no plain text; attachments are ignored. Same output as analyze_email."""
+    part when there is no plain text. Returns the same fields as analyze_email plus header_findings
+    and header_risk: rule-based checks of SPF/DKIM/DMARC results, sender and Reply-To mismatches,
+    deceptive links and risky attachment types, reported separately from the model's probability."""
     data, suffix = read_allowed_file(path)
     parsed = parse_file_bytes(data, suffix)
     text = parsed.combined
-    if not text.strip():
+    findings, overall = analyze_headers(parsed)
+    if not text.strip() and not findings:
         raise Refused("The file has no readable subject or body text.")
-    return score(text)
+    result = score(text) if text.strip() else {"classification": None, "risk": None, "probability": None,
+                                               "note": "No readable text; only header checks ran."}
+    result["header_findings"] = findings
+    result["header_risk"] = overall
+    result["html_only"] = parsed.html_only
+    return result
 
 
 def main():
