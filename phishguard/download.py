@@ -88,7 +88,7 @@ def get_kaggle(name, handle, license_name, files, root, manifest):
         target.parent.mkdir(parents=True, exist_ok=True)
         if not target.is_file():
             print(f"  downloading {name}/{file} ...", flush=True)
-            data = fetch(f"https://www.kaggle.com/api/v1/datasets/download/{handle}/{quote(file)}")
+            data = fetch(f"https://www.kaggle.com/api/v1/datasets/download/{handle}/{quote(file, safe='')}")
             if data[:2] == b"PK":  # Kaggle zips larger files
                 with zipfile.ZipFile(io.BytesIO(data)) as archive:
                     members = [m for m in archive.namelist() if not m.endswith("/")]

@@ -10,7 +10,18 @@ pair in training and the other half in testing.
 import argparse
 import csv
 import json
+import re
 from pathlib import Path
+
+# The generator sometimes builds hostnames like "acme-example.example" or
+# "example-acme.example". Real email never contains those, and the extra
+# "example" token would be a signal only generated phishing carries, so it is
+# removed. The reserved .example top-level domain itself is kept.
+ARTIFACT = re.compile(r"(?i)(?:-example(?=\.example\b)|\bexample-(?=[a-z0-9-]+\.example\b))")
+
+
+def clean(text):
+    return ARTIFACT.sub("", text)
 
 
 def pairs_to_rows(lines):
@@ -20,7 +31,7 @@ def pairs_to_rows(lines):
             continue
         pair = json.loads(line)
         for kind, label in (("legitimate", 0), ("phishing", 1)):
-            rows.append({"subject": pair[kind]["subject"], "body": pair[kind]["body"], "label": label,
+            rows.append({"subject": clean(pair[kind]["subject"]), "body": clean(pair[kind]["body"]), "label": label,
                          "pair_id": pair["id"], "category": pair["category"], "generator": pair.get("model", "")})
     return rows
 
