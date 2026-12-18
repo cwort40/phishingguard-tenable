@@ -45,10 +45,10 @@ def load_generated(path):
 
 def split_generated(emails, seed, unseen_count=6, test_share=0.2):
     categories = sorted(emails["category"].unique())
-    unseen = set(random.Random(seed).sample(categories, unseen_count))
+    unseen = set(random.Random(seed).sample(categories, unseen_count))  # nosec B311  (reproducible split, not security)
     seen = emails[~emails["category"].isin(unseen)]
     pairs = sorted(seen["pair_id"].unique())
-    test_pairs = set(random.Random(seed + 1).sample(pairs, int(len(pairs) * test_share)))
+    test_pairs = set(random.Random(seed + 1).sample(pairs, int(len(pairs) * test_share)))  # nosec B311
     return (seen[~seen["pair_id"].isin(test_pairs)], seen[seen["pair_id"].isin(test_pairs)],
             emails[emails["category"].isin(unseen)], sorted(unseen))
 

@@ -12,6 +12,8 @@ import re
 import numpy as np
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.feature_extraction.text import TfidfVectorizer
+
+from phishguard.text import normalize_for_model
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import FeatureUnion, Pipeline
 from sklearn.preprocessing import MaxAbsScaler
@@ -38,12 +40,12 @@ class SignalFeatures(BaseEstimator, TransformerMixin):
 
 def make_robust_model(min_df=5, include_char=True, include_signals=True):
     word = TfidfVectorizer(
-        ngram_range=(1, 2), max_features=50000, strip_accents="unicode",
+        ngram_range=(1, 2), max_features=50000, preprocessor=normalize_for_model,
         sublinear_tf=True, min_df=min_df,
     )
     char = TfidfVectorizer(
         analyzer="char_wb", ngram_range=(3, 5), max_features=50000,
-        strip_accents="unicode", sublinear_tf=True, min_df=min_df,
+        preprocessor=normalize_for_model, sublinear_tf=True, min_df=min_df,
     )
     signals = Pipeline([("counts", SignalFeatures()), ("scale", MaxAbsScaler())])
     blocks = [("word", word)]

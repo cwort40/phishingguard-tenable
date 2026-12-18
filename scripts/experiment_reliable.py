@@ -78,7 +78,7 @@ def run(data_paths, output, model_names=None, seed=42, external=None, developmen
         model = BUILDERS[name]().fit(selection_fit["text"], selection_fit["label"])
         val, dev = measure(model, validation, "internal_validation"), measure(model, development, "development_source")
         score = (val["macro_f1"] + dev["macro_f1"]) / 2
-        import pickle
+        import pickle  # nosec B403  (only dumps our own model to measure its size)
         report["candidates"][name] = {"validation": val, "development_source": dev,
             "selection_score": score, "fit_seconds": perf_counter() - started,
             "serialized_bytes": len(pickle.dumps(model)), "configuration": str(model)}

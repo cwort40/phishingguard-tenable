@@ -5,6 +5,9 @@ import sys
 
 import joblib
 import pytest
+from mcp.server.mcpserver.exceptions import ToolError
+
+REFUSED = (ValueError, ToolError)
 
 from phishguard.model import make_model
 
@@ -72,14 +75,44 @@ def test_stdio_server_lists_and_runs_tools(model_file, tmp_path):
 def test_missing_model_message(tmp_path, monkeypatch):
     from phishguard import mcp_server
     monkeypatch.setenv("PHISHGUARD_MODEL", str(tmp_path / "none.joblib"))
-    with pytest.raises(ValueError, match="phishguard-train"):
+    with pytest.raises(REFUSED, match="No trained model"):
         mcp_server.analyze_email(subject="hi", body="hello")
 
 
 def test_rejects_other_file_types(tmp_path, model_file, monkeypatch):
     from phishguard import mcp_server
     monkeypatch.setenv("PHISHGUARD_MODEL", str(model_file))
+    monkeypatch.setenv("PHISHGUARD_ALLOWED_DIR", str(tmp_path))
     secret = tmp_path / "id_rsa"
     secret.write_text("not an email")
-    with pytest.raises(ValueError, match=".eml and .txt"):
+    with pytest.raises(REFUSED, match=".eml and .txt"):
         mcp_server.analyze_eml_file(str(secret))
+
+
+def test_server_survives_bad_requests(model_file, tmp_path):
+    env = {**os.environ, "PHISHGUARD_MODEL": str(model_file)}
+    env.pop("PHISHGUARD_ALLOWED_DIR", None)
+    proc = subprocess.Popen([sys.executable, "-m", "phishguard.mcp_server"], stdin=subprocess.PIPE,
+                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, env=env)
+    try:
+        rpc(proc, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
+            "protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}}})
+        rpc(proc, {"jsonrpc": "2.0", "method": "notifications/initialized"})
+        bad_calls = [
+            {"name": "no_such_tool", "arguments": {}},
+            {"name": "analyze_email", "arguments": {"subject": 123, "body": ["not", "text"]}},
+            {"name": "analyze_email", "arguments": {"body": "x" * 250_000}},
+            {"name": "analyze_eml_file", "arguments": {"path": "/etc/passwd"}},
+            {"name": "analyze_eml_file", "arguments": {}},
+        ]
+        for i, params in enumerate(bad_calls, start=10):
+            reply = rpc(proc, {"jsonrpc": "2.0", "id": i, "method": "tools/call", "params": params})
+            assert "error" in reply or reply["result"].get("isError"), params
+        good = rpc(proc, {"jsonrpc": "2.0", "id": 99, "method": "tools/call", "params": {
+            "name": "analyze_email", "arguments": {"subject": "Hi", "body": LEGIT[0]}}})["result"]
+        assert not good.get("isError")
+        denied = rpc(proc, {"jsonrpc": "2.0", "id": 100, "method": "tools/call", "params": {
+            "name": "analyze_eml_file", "arguments": {"path": "/etc/passwd"}}})["result"]
+        assert "disabled" in json.dumps(denied)
+    finally:
+        proc.kill()
