@@ -44,7 +44,7 @@ uv run phishguard-predict --text "Urgent: verify your password now or your accou
 
 `phishguard-download` also tries to fetch two optional research datasets from Kaggle; that step can fail without affecting anything else. Use `--skip-research` to skip it.
 
-Training uses the generated LLM email pairs in `data/generated/` when they're there (see [Generated email pairs](#generated-email-pairs)). Without them the model still works, but flags more polished, LLM-written legitimate email as phishing.
+`phishguard-download` also prepares the generated email pairs from `datasets/` (see [Generated email pairs](#generated-email-pairs)), and training uses them automatically.
 
 ## Connect it to an MCP client
 
@@ -126,28 +126,22 @@ Results for the default model are added after the training run; see [reports/com
 | Data | Role | License |
 |---|---|---|
 | Six source corpora (CEAS 2008, Enron, Ling, Nazario, Nigerian Fraud, SpamAssassin), from [Champa et al. on Zenodo](https://zenodo.org/records/8339691) | Training | CC BY 4.0 |
-| Generated pairs, `data/generated/qwen4_pairs_v1` | Training | CC BY 4.0 (made by this project) |
+| Generated pairs, [`datasets/qwen4_pairs_v1.jsonl`](datasets/) | Training | CC BY 4.0 (made by this project) |
 | [Phishing validation emails v3](https://zenodo.org/records/23954793) | Outside test set only | CC BY 4.0 |
-| Claude-written pairs, `data/generated/claude_holdout_v1` | Test set only, from a different model | CC BY 4.0 (made by this project) |
+| Claude-written pairs, [`datasets/claude_holdout_v1.jsonl`](datasets/) | Test set only, from a different model | CC BY 4.0 (made by this project) |
 
 The [Kaggle "Phishing Email Dataset"](https://www.kaggle.com/datasets/naserabdullahalam/phishing-email-dataset) that the CS 410 project used is a re-upload of the same six Zenodo files: four are byte-for-byte identical and two differ only in line endings ([docs/DATASETS.md](docs/DATASETS.md)). This fork downloads the Zenodo original.
 
 ### Generated email pairs
 
-The human corpora contain almost no polished, LLM-style legitimate email, so a model trained on them alone flags it as phishing. To fix that without non-commercial data, `scripts/generate_llm_emails.py` asks a local LLM for **matched pairs**: one legitimate and one phishing email on the same scenario. Pairs keep the model from learning that "sounds like an LLM" means either class.
+The human corpora contain almost no polished, LLM-style legitimate email, so a model trained on them alone flags it as phishing. To fix that without non-commercial data, this project generated **matched pairs** with a local LLM: one legitimate and one phishing email on the same scenario. Pairs keep the model from learning that "sounds like an LLM" means either class.
 
-- 24 scenario categories, 8 phishing tactics, 4 tones, 3 lengths, 20 x 18 invented organizations, with or without a recipient name.
-- Generated with Qwen4-35B-A3B (Apache 2.0 weights) through llama.cpp's `llama-server`, thinking turned off.
-- Everything is fictional. Every link must use a reserved `.example` domain, or the pair is rejected and regenerated.
+- 24 scenario categories, 8 phishing tactics, 4 tones, 3 lengths, invented organizations matched to each category.
+- Generated with Qwen4-35B-A3B (Apache 2.0 weights), thinking turned off.
+- Everything is fictional, and every link uses a reserved `.example` domain.
 - Both halves of a pair always land on the same side of any train/test split.
 
-See [docs/GENERATED_DATA.md](docs/GENERATED_DATA.md) for the full datasheet. To make your own:
-
-```bash
-# with llama-server (or any OpenAI-compatible server) running at 127.0.0.1:8080
-python scripts/generate_llm_emails.py --pairs 1000
-uv run python -m scripts.prep_generated --input data/generated/qwen4_pairs_v1/pairs.jsonl --output data/generated/qwen4_pairs_v1.csv
-```
+The datasets are published in `datasets/` under CC BY 4.0, and `phishguard-download` turns them into training CSVs. The script that generated them is deliberately not published, because it would work as a phishing-email generator; [docs/GENERATED_DATA.md](docs/GENERATED_DATA.md) explains why and describes the method in full.
 
 ### Research mode
 
@@ -166,7 +160,9 @@ uv run python -m scripts.experiment_leave_one_out --data-dir data/champa
 | `phishguard/mcp_server.py` | The MCP server |
 | `phishguard/inference.py`, `risk.py`, `signals.py` | Scoring, risk bands and text indicators |
 | `phishguard/train.py`, `download.py` | Training defaults, license tracking, data download |
-| `scripts/` | Data generation and preparation, experiments |
+| `phishguard/generated.py` | Converts the published generated pairs into training CSVs |
+| `datasets/` | Generated email pairs (CC BY 4.0) |
+| `scripts/` | Data preparation and experiments |
 | `reports/` | Measured results; `reports/commercial_v1` is current |
 | `docs/` | Dataset decisions, generated-data datasheet, CS 410 write-up |
 

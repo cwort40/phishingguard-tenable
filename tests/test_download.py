@@ -57,7 +57,7 @@ def test_kaggle_unzips_single_file(tmp_path, monkeypatch):
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
         archive.writestr("legit.csv", "text,label\nhello,0\n")
-    url = "https://www.kaggle.com/api/v1/datasets/download/owner/set/llm-generated/legit.csv"
+    url = "https://www.kaggle.com/api/v1/datasets/download/owner/set/llm-generated%2Flegit.csv"
     fake_fetch(monkeypatch, {url: buffer.getvalue()})
     manifest = {}
     dl.get_kaggle("llm", "owner/set", "CC BY-NC-SA 4.0", ["llm-generated/legit.csv"], tmp_path, manifest)

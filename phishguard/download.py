@@ -126,6 +126,12 @@ def main():
             except Exception as error:
                 print(f"  skipped: {error}", flush=True)
             manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True), encoding="utf-8")
+    try:
+        from phishguard.generated import prepare_all
+        for path, rows in prepare_all(args.data_dir).items():
+            print(f"generated pairs: {path} ({rows} emails)", flush=True)
+    except Exception as error:
+        problems.append(f"generated pairs: {error}")
     status = {"finished": time.strftime("%Y-%m-%d %H:%M:%S"), "problems": problems}
     (root / "fetch_status.json").write_text(json.dumps(status, indent=2), encoding="utf-8")
     if problems:
