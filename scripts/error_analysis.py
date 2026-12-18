@@ -1,3 +1,4 @@
+import hashlib
 """Show why a model gets an outside dataset wrong.
 
 The problem on LLM mail is legitimate emails being marked as phishing. For each
@@ -42,7 +43,7 @@ def analyze(model_path, data_path, train_data_path=None, limit_examples=5, top_t
         terms = top_phishing_terms(model, text, limit=8)
         fp_term_counts.update(terms)
         if len(fp_examples) < limit_examples:
-            fp_examples.append({"snippet": text[:200], "driving_terms": terms})
+            fp_examples.append({"sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()[:16], "driving_terms": terms})
 
     summary = {
         "evaluated": int(len(emails)),

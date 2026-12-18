@@ -3,6 +3,11 @@ Copyright 2026 Theodore Fenn, Christian Worthen, Amaan Khan
 
 This software is licensed under the Apache License, Version 2.0 (see LICENSE).
 
+This fork (phishguard-tenable) is modified by Christian Worthen, 2026: the
+Streamlit app was removed, an MCP server was added, and the default training
+data was changed to datasets whose licenses allow commercial use. Changed
+files are listed in the git history.
+
 Third-party data
 ----------------
 

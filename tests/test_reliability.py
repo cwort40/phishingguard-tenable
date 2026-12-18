@@ -122,16 +122,6 @@ def test_reliable_workflow_and_disjoint_calibration(tmp_path):
     assert json.loads((tmp_path / "run/template_novel_test.json").read_text())["selected"] is None
 
 
-def test_streamlit_missing_model_smoke(tmp_path, monkeypatch):
-    from streamlit.testing.v1 import AppTest
-    from pathlib import Path
-    original = Path.is_file
-    monkeypatch.setattr(Path, "is_file", lambda self: False if self.name in {"baseline.joblib", "selected.joblib"} else original(self))
-    app = AppTest.from_file(str(Path("phishguard/app.py").resolve())).run(timeout=30)
-    assert not app.exception
-    assert len(app.error) == 1
-
-
 def test_plain_eml_skips_html_and_attachments(tmp_path):
     from email.message import EmailMessage
     from phishguard.text import read_email_file
@@ -162,24 +152,6 @@ def test_semicolon_spanish_input(tmp_path):
     pd.DataFrame({"subject": ["Reunión", "Urgente"], "body_text": ["Agenda de mañana", "Verifique su cuenta"], "Label": [0, 1]}).to_csv(path, sep=";", index=False)
     frame = load_emails(path, require_both_classes=False)
     assert len(frame) == 2 and "Reunión" in frame.iloc[0].text
-
-
-def test_streamlit_analysis_smoke(tmp_path):
-    from pathlib import Path
-    from streamlit.testing.v1 import AppTest
-    (tmp_path / "assets").mkdir()
-    (tmp_path / "assets/styles.css").write_text(Path("assets/styles.css").read_text())
-    (tmp_path / "models").mkdir()
-    model = make_model().fit(["meeting notes", "course agenda", "urgent password", "wire transfer"], [0, 0, 1, 1])
-    joblib.dump(model, tmp_path / "models/baseline.joblib")
-    source = Path("phishguard/app.py").read_text().replace('ROOT = Path(__file__).resolve().parents[1]', f'ROOT = Path({str(tmp_path)!r})')
-    app = AppTest.from_string(source).run(timeout=30)
-    assert not app.exception
-    app.text_input[0].set_value("Account notice")
-    app.text_area[0].set_value("Urgent verify your password")
-    app.button[0].click().run()
-    assert not app.exception
-    assert any("Analysis result" in element.value for element in app.markdown)
 
 
 def test_model_identity_mismatch_rejected(tmp_path):

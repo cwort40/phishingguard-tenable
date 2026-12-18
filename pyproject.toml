@@ -1,7 +1,7 @@
 [project]
 name = "phishguard"
 version = "0.1.0"
-description = "Phishing email classifier (TF-IDF + logistic regression) with a Streamlit analyzer, built for CS 410."
+description = "Local phishing email classifier (TF-IDF + linear model) exposed as an MCP server. Originally built for CS 410 at UIUC."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
@@ -12,7 +12,6 @@ dependencies = [
     "matplotlib>=3.8,<4.0",
     "pandas>=2.0,<3.0",
     "scikit-learn>=1.6,<2.0",
-    "streamlit>=1.36,<2.0",
 ]
 
 [project.scripts]
