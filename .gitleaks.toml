@@ -1,0 +1,8 @@
+# Reports store SHA-256 fingerprints of email records by design; they are not secrets.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "SHA-256 record fingerprints and dataset hashes"
+regexTarget = "match"
+regexes = ['''\b[0-9a-f]{64}\b''', '''\b[0-9a-f]{16}\b''']
