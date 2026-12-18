@@ -246,3 +246,20 @@ def test_tampered_model_is_refused(tmp_path):
     (tmp_path / "baseline.json").write_text(json.dumps({"model_sha256": "0" * 64}))
     with pytest.raises(ValueError, match="differs"):
         load_local_model(path)
+
+
+def test_tools_make_no_network_connections(server_env, monkeypatch):
+    import socket
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("network access attempted")
+
+    monkeypatch.setattr(socket.socket, "connect", refuse)
+    monkeypatch.setattr(socket, "create_connection", refuse)
+    monkeypatch.setattr(socket, "getaddrinfo", refuse)
+    html = (b"Subject: Invoice\nFrom: a@b.example\nContent-Type: text/html\n\n"
+            b"<img src='https://tracker.example/p.gif'><a href='https://evil.example'>www.bank.example</a>")
+    (server_env / "html.eml").write_bytes(html)
+    mcp_server.analyze_email(subject="Invoice", body="Pay at https://evil.example/pay")
+    result = mcp_server.analyze_eml_file(str(server_env / "html.eml"))
+    assert result["header_risk"] == "high"
