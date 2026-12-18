@@ -1,3 +1,10 @@
+> **Historical document.** This is the original CS 410 (UIUC) project write-up by
+> Theodore Fenn, Christian Worthen and Amaan Khan, kept for its experiments and
+> reasoning. It describes the original recipe, which trained on CC BY-NC-SA 4.0
+> data and shipped a Streamlit app. This fork removed the app and changed the
+> default training data; see the [README](../README.md) for the current project.
+> Relative links below point to files as they were in the original repository.
+
 # PhishingGuard
 
 A phishing email detector built on TF-IDF and logistic regression, with a focus
