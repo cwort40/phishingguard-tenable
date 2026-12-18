@@ -2,11 +2,26 @@
 
 This project predicts a **source-defined suspicious-email label**, not a verified universal phishing label. Historic corpora include generic spam and fraud. `original_label` is preserved; `label=1` maps the source's spam/phishing/fraud annotation to the positive class. A source lacking fine-grained annotations cannot support phishing-only performance claims. Sender and URL metadata are not silently inferred or fetched.
 
-## Existing sources
+## Training sources (this fork)
 
-The six Naser collection sources plus Greco's generated emails remain the recommended training data. Existing README/NOTICE attribution and CC BY-SA 4.0 / CC BY-NC-SA 4.0 restrictions remain applicable. Greco's internal numeric labels describe human/generated origin; the preparer derives legitimate/phishing labels from the filename. The prepared file now retains the source group. The combined Naser file remains available for historical experiments, rather than recommended app training.
+The default training data is the six source files from Champa et al.'s [Zenodo record 8339691](https://zenodo.org/records/8339691) (CC BY 4.0), plus email pairs this project generated (see [GENERATED_DATA.md](GENERATED_DATA.md)). Both allow commercial use. The combined file `phishing_email.csv` is still not used for training: its text was pre-cleaned and has sender and date merged in.
 
-Subhajournal remains **rejected as an independent test**: the original project's 120-character prefix comparison found roughly 90% overlap. Full-content matching finds fewer matches because truncation and reformatting change the remaining text. The audit reports both methods; neither a low full-content match count nor a new filename establishes independence. Its original license claim is retained, not interpreted as permission to relicense upstream emails.
+**The Kaggle corpus is a re-upload of the Zenodo files.** Comparing the SHA-256 of each file downloaded from both publishers on 2026-12-17:
+
+| File | Zenodo bytes | Kaggle bytes | Result |
+|---|---|---|---|
+| CEAS_08.csv | 67,902,056 | 67,902,056 | identical |
+| Nazario.csv | 7,811,841 | 7,811,841 | identical |
+| Nigerian_Fraud.csv | 9,192,393 | 9,192,393 | identical |
+| SpamAssasin.csv | 14,879,195 | 14,879,195 | identical |
+| Enron.csv | 44,837,129 | 45,557,673 | same 29,767 rows and labels; every body identical after normalizing line endings (Kaggle uses `\r\n`) |
+| Ling.csv | 9,337,509 | 9,342,985 | same 2,859 rows and labels; identical after normalizing line endings |
+
+The Zenodo record (published 2023-09-13) predates the Kaggle dataset's paper (May 2024), and both share the misspelled file name `SpamAssasin.csv`. The fork therefore uses the Zenodo original, which is licensed CC BY 4.0 rather than CC BY-SA 4.0. Hashes for every downloaded file are written to `data/MANIFEST.json`.
+
+**Research-only sources.** Greco et al.'s LLM emails (CC BY-NC-SA 4.0) and the Kaggle re-upload are fetched only as optional research data. `phishguard-train --research` reproduces the original CS 410 recipe with them and marks the model as not cleared for commercial use. Greco's internal numeric labels describe human/generated origin; `scripts/prep_llm_dataset.py` derives legitimate/phishing labels from the filename.
+
+**Subhajournal was dropped.** The original project's 120-character prefix comparison found roughly 90% overlap with the training corpus, so it never worked as an independent test, and its LGPL 3.0 label is an odd fit for data.
 
 ## New candidates
 
@@ -16,7 +31,7 @@ Subhajournal remains **rejected as an independent test**: the original project's
 | [SpaPhish v5](https://data.mendeley.com/datasets/hz2d6gz7pc/5), Bustio-Martinez and coauthors | Publisher describes 1,395 Spanish emails, 664 legitimate / 731 phishing, subject/body and 47 fields; anonymized inbox communications, expert annotations. | Publisher states CC BY 4.0. **Suitable for a separate out-of-language evaluation**, not English training. Download APIs returned HTTP 401/502 during this run, so no measurements or measured overlap are claimed. Manual version-5 CSV download is supported; retain source metadata. |
 | [TREC 2005–2007](https://trec.nist.gov/data/spam.html), NIST / Waterloo | Historical spam/ham labels; not phishing labels. TREC 2005 uses Enron legitimate messages, already represented here. | **Excluded**: source overlap and task mismatch; NIST says 2006/2007 are no longer distributed due to PII concerns. No third-party mirror used to bypass withdrawal. |
 
-No additional English training source passed these checks. Adding more rows would not by itself improve the research design. The accepted new data adds a distinct evaluation setting instead.
+No additional English human-email training source with a commercial-use license passed these checks; the LLM-era datasets checked are non-commercial (PhishFuzzer and phishing_pot are CC BY-NC 4.0, Greco is CC BY-NC-SA 4.0; E-PhishLLM's data license was not confirmed), which is why this fork generates its own pairs. Adding more rows would not by itself improve the research design. The accepted new data adds a distinct evaluation setting instead.
 
 ## Loading and provenance
 
@@ -30,4 +45,4 @@ Zenodo template IDs are preserved in the downloaded companion file. No templates
 
 SpaPhish CSVs are semicolon-separated. Save the official CSV under `data/spaphish/`, then use `--external 'spaphish=data/spaphish/Spaphish dataset - DiB.csv'`. The text model ignores persuasion annotations and technical columns so target-related annotations cannot leak into its features.
 
-Raw datasets and serialized model files stay excluded from Git. Reports contain aggregate errors and hashed record identifiers rather than newly copied private email excerpts. Existing historical excerpts and their attribution are preserved.
+Raw datasets and serialized model files stay excluded from Git. Reports contain aggregate errors and hashed record identifiers rather than newly copied private email excerpts. Historical excerpts were removed from tracked reports in this fork; they remain only in git history (see NOTICE).
