@@ -8,6 +8,9 @@ Everything runs locally: no email text leaves the machine and the server makes
 no network calls. Configure with environment variables:
   PHISHGUARD_MODEL        path to a trained model (default: models/selected.joblib,
                           then models/baseline.joblib, in the project folder)
+  PHISHGUARD_PROFILE      decision threshold: balanced (0.5, default), low_false_positives
+                          (about 1% of legitimate email flagged) or very_low_false_positives
+                          (about 0.1%); the last two need a model trained by this version
   PHISHGUARD_ALLOWED_DIR  the folder analyze_eml_file may read from. Required:
                           without it the tool refuses every path (deny by default),
                           so an agent can't be steered into reading arbitrary files.
@@ -26,6 +29,7 @@ from mcp.types import ToolAnnotations
 
 from phishguard.artifacts import load_local_model
 from phishguard.inference import assess_email
+from phishguard.operating import PROFILES
 from phishguard.eml import parse_file_bytes
 from phishguard.headers import analyze as analyze_headers
 from phishguard.text import MAX_EMAIL_CHARACTERS, combine_email
@@ -93,9 +97,24 @@ def model_summary(info):
     return {key: info[key] for key in keys if key in info}
 
 
+def operating_point(info):
+    profile = os.environ.get("PHISHGUARD_PROFILE", "balanced")
+    if profile not in PROFILES:
+        raise Refused(f"PHISHGUARD_PROFILE must be one of {', '.join(PROFILES)}.")
+    point = (info.get("operating_points") or {}).get(profile)
+    if point is None:
+        if profile != "balanced":
+            raise Refused(f"This model has no {profile} threshold; retrain it with phishguard-train.")
+        point = {"threshold": 0.5, "target_false_positive_rate": None}
+    return {"profile": profile, "threshold": point["threshold"],
+            "target_false_positive_rate": point.get("target_false_positive_rate")}
+
+
 def score(text):
     model, info = load_model()
-    result = assess_email(model, text)
+    point = operating_point(info)
+    result = assess_email(model, text, threshold=point["threshold"])
+    result["operating_point"] = point
     result["model"] = model_summary(info)
     return result
 

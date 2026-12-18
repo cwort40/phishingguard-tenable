@@ -5,7 +5,7 @@ from phishguard.signals import text_indicators, top_phishing_terms
 from phishguard.text import combine_email, MAX_EMAIL_CHARACTERS
 
 
-def assess_email(model, message):
+def assess_email(model, message, threshold=0.5):
     message = message.strip()
     if not message:
         raise ValueError("Enter an email subject or body.")
@@ -15,7 +15,7 @@ def assess_email(model, message):
 
     probability = float(model.predict_proba([message])[0, 1])
     return {
-        "classification": classification_label(probability),
+        "classification": classification_label(probability, threshold),
         "calibrated": hasattr(model, "calibrated_classifiers_"),
         "risk": risk_label(probability),
         "probability": round(probability, 4),

@@ -6,9 +6,9 @@ def validate_score(probability):
         raise ValueError("Risk score must be a finite number between 0 and 1.")
 
 
-def classification_label(probability):
+def classification_label(probability, threshold=0.5):
     validate_score(probability)
-    return "Phishing" if probability >= 0.5 else "Legitimate"
+    return "Phishing" if probability >= threshold else "Legitimate"
 
 
 def risk_label(probability):

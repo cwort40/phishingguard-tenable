@@ -14,6 +14,9 @@ def main():
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--text")
     source.add_argument("--file")
+    parser.add_argument("--profile", default="balanced",
+                        choices=["balanced", "low_false_positives", "very_low_false_positives"],
+                        help="decision threshold; the last two use thresholds stored with the model")
     parser.add_argument("--model", default="models/selected.joblib" if Path("models/selected.joblib").is_file() else "models/baseline.joblib")
     args = parser.parse_args()
 
@@ -34,7 +37,15 @@ def main():
 
     try:
         model = load_local_model(model_path)
-        result = assess_email(model, message)
+        threshold = 0.5
+        if args.profile != "balanced":
+            info_path = model_path.with_suffix(".json")
+            points = json.loads(info_path.read_text(encoding="utf-8")).get("operating_points", {}) if info_path.is_file() else {}
+            if args.profile not in points:
+                parser.error(f"This model has no {args.profile} threshold; retrain it with phishguard-train.")
+            threshold = points[args.profile]["threshold"]
+        result = assess_email(model, message, threshold=threshold)
+        result["threshold"] = threshold
     except (ValueError, OSError) as error:
         parser.error(str(error))
     if findings is not None:

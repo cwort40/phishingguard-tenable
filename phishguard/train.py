@@ -5,10 +5,13 @@ from pathlib import Path
 
 import joblib
 import pandas as pd
+from sklearn.calibration import CalibratedClassifierCV
+from sklearn.frozen import FrozenEstimator
 
 from phishguard.data import load_combined, split_emails
 from phishguard.evaluation import evaluate_model, save_report
 from phishguard.model import make_model
+from phishguard.operating import choose_operating_points, measure
 from phishguard.text import file_digest, fingerprint
 
 
@@ -66,12 +69,30 @@ def train(data_path, output_dir="models", reports_dir="reports/current", text_co
           research=False):
     emails = load_combined(data_path, text_column=text_column, label_column=label_column)
     train_emails, test_emails = split_emails(emails)
-    model = make_model()
-    model.fit(train_emails["text"], train_emails["label"])
+    # 80% train / 20% test; the training part is split again into fit (60% of all),
+    # calibration (10%) and threshold tuning (10%), so neither calibration nor the
+    # false-positive thresholds ever see the emails they are judged on. Tiny
+    # datasets (tests, quick experiments) skip calibration and keep only 0.5.
+    calibrate = bool(train_emails["label"].value_counts().min() >= 200)
+    if calibrate:
+        fit_emails, holdout = split_emails(train_emails, test_size=0.25, seed=42)
+        calibration_emails, tuning_emails = split_emails(holdout, test_size=0.5, seed=43)
+        base = make_model().fit(fit_emails["text"], fit_emails["label"])
+        model = CalibratedClassifierCV(FrozenEstimator(base), method="sigmoid")
+        model.fit(calibration_emails["text"], calibration_emails["label"])
+        tuning_scores = model.predict_proba(tuning_emails["text"])[:, 1]
+        operating_points = choose_operating_points(tuning_scores, tuning_emails["label"])
+    else:
+        fit_emails, calibration_emails, tuning_emails = train_emails, train_emails.iloc[:0], train_emails.iloc[:0]
+        model = make_model().fit(fit_emails["text"], fit_emails["label"])
+        operating_points = {"balanced": {"threshold": 0.5, "target_false_positive_rate": None}}
+    test_scores = model.predict_proba(test_emails["text"])[:, 1]
+    for point in operating_points.values():
+        point["measured_on_test"] = measure(test_scores, test_emails["label"], point["threshold"])
 
     source = data_path if isinstance(data_path, (str, Path)) else ", ".join(str(p) for p in data_path)
     results, matrix = evaluate_model(
-        model, test_emails["text"], test_emails["label"], emails, len(train_emails), source
+        model, test_emails["text"], test_emails["label"], emails, len(fit_emails), source
     )
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -94,7 +115,12 @@ def train(data_path, output_dir="models", reports_dir="reports/current", text_co
         "test_fingerprints": test_emails["text"].map(fingerprint).tolist(),
         "audit": emails.attrs.get("audit"),
         "source_audits": emails.attrs.get("source_audits"),
-        "calibrated": False,
+        "calibrated": calibrate,
+        "calibration": ("sigmoid on a separate 10% slice; thresholds chosen on another 10% slice" if calibrate
+                        else "none (too little data); only the 0.5 threshold"),
+        "split_rows": {"fit": len(fit_emails), "calibration": len(calibration_emails),
+                       "threshold_tuning": len(tuning_emails), "test": len(test_emails)},
+        "operating_points": operating_points,
         "label_policy": "1 = source-annotated phishing, fraud, or spam; not confirmed phishing in every source",
         "model_name": "baseline",
         "trained_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -132,6 +158,12 @@ def main():
     results = train(data, args.models_dir, args.reports_dir, args.text_column, args.label_column,
                     research=args.research)
     print(json.dumps(results, indent=2))
+    info = json.loads((Path(args.models_dir) / "baseline.json").read_text(encoding="utf-8"))
+    print("\nOperating points (threshold: measured false-positive rate / recall on the test split):")
+    for name, point in info["operating_points"].items():
+        m = point["measured_on_test"]
+        fpr, recall = m["false_positive_rate"], m["recall"]
+        print(f"  {name:26} {point['threshold']:.4f}: FPR {fpr if fpr is None else round(fpr, 4)} / recall {recall if recall is None else round(recall, 4)}")
     print("\nSaved model and evaluation reports.")
 
 
