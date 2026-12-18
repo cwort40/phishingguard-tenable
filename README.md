@@ -148,6 +148,8 @@ PhishingGuard's input is written by attackers, and its caller is an LLM agent th
 - **Bounded work.** Size limits, regexes without catastrophic backtracking, a fuzzed email parser, and FIFOs and devices rejected before reading.
 - **Supply chain.** Datasets must match pinned SHA-256 values; dependencies are locked and audited; CI runs bandit, pip-audit and gitleaks, pins every action to a commit, and publishes a CycloneDX SBOM.
 
+For a worked example of using PhishingGuard inside a larger agent workflow, see [docs/playbooks/exposure-aware-phishing-triage.md](docs/playbooks/exposure-aware-phishing-triage.md). It pairs PhishingGuard with the Tenable Hexa AI MCP server so a phishing report is prioritized by what the recipient's devices expose, and it treats PhishingGuard's injection-proof score as a guardrail on the agent's own judgment.
+
 Found a vulnerability? Open a private security advisory on the repository rather than a public issue.
 
 ## Training data
