@@ -3,7 +3,7 @@ import json
 import pandas as pd
 import pytest
 
-from phishguard.train import RECOMMENDED_DATA, load_combined, train
+from phishguard.train import COMMERCIAL_DATA, RESEARCH_DATA, license_summary, load_combined, train
 
 
 def test_training_outputs(tmp_path):
@@ -89,12 +89,23 @@ def test_source_files_are_read_as_subject_and_body_only(tmp_path):
     assert not text.str.contains("sender|reader@example.test|Aug 2008").any()
 
 
-def test_recommended_training_data_is_the_source_files_plus_the_llm_emails():
-    names = [path.rsplit("/", 1)[-1] for path in RECOMMENDED_DATA]
+def test_default_training_data_is_commercially_licensed():
+    names = [path.rsplit("/", 1)[-1] for path in COMMERCIAL_DATA]
 
     assert "phishing_email.csv" not in names  # the combined file is pre-cleaned and carries sender and date
     assert {"CEAS_08.csv", "Enron.csv", "Ling.csv", "Nazario.csv", "Nigerian_Fraud.csv", "SpamAssasin.csv"} <= set(names)
-    assert "llm_external.csv" in names
+    assert "llm_external.csv" not in names  # CC BY-NC-SA, research mode only
+    licenses, commercial = license_summary(COMMERCIAL_DATA)
+    assert commercial and all("NC" not in name for name in licenses)
+
+
+def test_research_data_is_flagged_non_commercial():
+    licenses, commercial = license_summary(RESEARCH_DATA)
+    assert "CC BY-NC-SA 4.0" in licenses and not commercial
+
+
+def test_unknown_data_is_not_cleared_for_commercial_use():
+    assert license_summary(["somewhere/else.csv"]) == (["unknown"], False)
 
 def test_conflicting_email_stays_excluded_across_files(tmp_path):
     first = tmp_path / "first.csv"

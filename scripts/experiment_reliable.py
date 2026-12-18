@@ -20,7 +20,7 @@ from phishguard.data import clean_emails, load_emails, split_emails
 from phishguard.evaluation import evaluate_model, save_report
 from phishguard.features import make_robust_model
 from phishguard.text import file_digest, fingerprint
-from phishguard.train import RECOMMENDED_DATA, load_combined
+from phishguard.train import COMMERCIAL_DATA, load_combined
 from scripts.experiment_models import MODELS
 
 BUILDERS = {
@@ -150,7 +150,7 @@ def run(data_paths, output, model_names=None, seed=42, external=None, developmen
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--data", nargs="+", default=list(RECOMMENDED_DATA))
+    p.add_argument("--data", nargs="+", default=list(COMMERCIAL_DATA))
     p.add_argument("--output", required=True, help="New run directory; existing runs are never overwritten")
     p.add_argument("--models", nargs="+", choices=list(BUILDERS))
     p.add_argument("--external", nargs="*", default=[], metavar="NAME=PATH")
