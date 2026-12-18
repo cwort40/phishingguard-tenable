@@ -1,4 +1,4 @@
-"""Standalone entry point for the dataset download (used by RUN_OVERNIGHT.bat).
+"""Standalone entry point for the dataset download, for a plain Python install without uv.
 
 Same as `uv run phishguard-download`, but runs with a plain Python install:
 python scripts/fetch_data.py

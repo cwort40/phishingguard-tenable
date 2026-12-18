@@ -19,7 +19,7 @@ from phishguard.text import file_digest, fingerprint
 # Default training data: licenses that allow commercial use. The six source
 # corpora come from Champa et al.'s Zenodo record (CC BY 4.0) and are read as
 # subject and body. The generated pairs are LLM-written legitimate and phishing
-# emails made with scripts/generate_llm_emails.py (Qwen4, Apache 2.0 model);
+# emails generated with Qwen4 (Apache 2.0 model; see docs/GENERATED_DATA.md);
 # they teach the model that polished, LLM-sounding email can be either class.
 SIX_SOURCES = ("CEAS_08.csv", "Enron.csv", "Ling.csv", "Nazario.csv", "Nigerian_Fraud.csv", "SpamAssasin.csv")
 GENERATED_DATA = "data/generated/qwen4_pairs_v1.csv"
