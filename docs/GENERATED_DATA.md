@@ -4,8 +4,28 @@ Two datasets in `datasets/` were made for this project. Both are licensed **CC B
 
 | File | Pairs | Emails | Written by | Used for |
 |---|---|---|---|---|
-| `qwen4_pairs_v1.jsonl` | STATS_PENDING | STATS_PENDING | Qwen4-35B-A3B (Apache 2.0 weights), UD-Q4_K_XL quantization, via llama.cpp | Training, plus held-out test splits |
+| `qwen4_pairs_v1.jsonl` | 999 | 1,998 | Qwen4-35B-A3B (Apache 2.0 weights), UD-Q4_K_XL quantization, via llama.cpp | Training, plus held-out test splits |
 | `claude_holdout_v1.jsonl` | 50 | 100 | Claude (Anthropic), written directly | Test only; never trained on |
+
+## Statistics (`qwen4_pairs_v1`)
+
+Generated on 2026-12-17 in about 4.7 hours on one consumer GPU (17 seconds a pair).
+
+| Measure | Value |
+|---|---|
+| Scenarios attempted | 1,000 |
+| Pairs kept | 999 (941 on the first attempt, 52 on the second, 6 on the third) |
+| Scenarios dropped | 1: the model kept producing a link to a non-`.example` host |
+| Pairs per category | 24 to 55 (24 categories) |
+| Pairs per phishing tactic | 102 to 143 (8 tactics) |
+| Body length, median (5th to 95th percentile) | legitimate 134 words (63 to 229), phishing 141 words (69 to 227) |
+| Links to anything but `.example` | 0 |
+| Refusal-like replies | 0 |
+| Hostname artifacts removed in prep | 77 |
+| Emails mentioning 2025 | 599 of 1,998 |
+| Emails sharing a subject line with another | 177 of 1,998 |
+
+The two classes have about the same length, so length isn't a shortcut the model can learn. Two legitimate emails mention the word "phishing", both as natural security reminders ("we will never ask for your password").
 
 ## Why they exist
 
