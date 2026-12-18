@@ -2,7 +2,7 @@
 name: "PhishingGuard"
 author: "cwort40"
 github_url: "https://github.com/cwort40/phishguard-tenable"
-description: "Local phishing email classifier exposed as an MCP server: returns a verdict, Low/Medium/High risk band, probability and the terms behind it. No email leaves the machine, and it can't be prompt-injected."
+description: "Local phishing classifier and .eml header/link checker as an MCP server: verdict, calibrated probability, false-positive-budget profiles and explainable findings. Offline, and its verdict can't be prompt-injected."
 license: "Apache-2.0"
 tier: "contributed"
 tags: ["phishing", "email-security", "machine-learning", "local-inference", "triage"]
@@ -19,7 +19,7 @@ tools_exposed:
   - name: "analyze_email"
     description: "Score an email's subject and body; returns classification, risk band, probability, text indicators and top contributing terms."
   - name: "analyze_eml_file"
-    description: "Score a saved .eml or .txt email file (plain-text parts only); same output as analyze_email."
+    description: "Score a saved .eml or .txt file inside an allowed folder and add SPF/DKIM/DMARC, sender, link and attachment checks."
 resources_exposed: []
 prompts_exposed: []
 ---
@@ -28,16 +28,20 @@ PhishingGuard is a fast, local first-pass phishing score that an analyst or an a
 
 ## What it does
 
-Two read-only tools. `analyze_email` scores a subject and body; `analyze_eml_file` scores a saved `.eml` or `.txt` file (limited to those file types, 5 MB, and optionally one allowed folder). Both return a classification, a Low/Medium/High risk band, a probability, five hand-written text indicators (urgency, credential requests, account warnings, payment requests, links) and the terms that pushed the score toward phishing. Each result also states what the model was trained on and whether that data allows commercial use.
+Two read-only tools. `analyze_email` scores a subject and body. `analyze_eml_file` scores a saved `.eml` or `.txt` file and adds rule-based checks: SPF/DKIM/DMARC failures, display-name spoofing, Reply-To mismatches, link text that names a different domain than the link, IP and look-alike-domain links, and risky or double-extension attachments. Results give a classification, calibrated probability, risk band, text indicators, the terms behind the score, a separate signal for phishing hidden under benign padding, and the training-data licenses of the model. Three threshold profiles target about 1.5%, 1% and 0.1% false positives.
 
 ## How it works
 
-Everything runs on the user's machine; the server makes no network calls. The default model trains in about a minute on six public corpora (Enron, Ling, CEAS 2008, Nazario, Nigerian Fraud, SpamAssassin; CC BY 4.0) plus matched legitimate/phishing email pairs that the project generated with a local open-weight model, so polished, LLM-written legitimate email isn't flagged just for sounding like an LLM. The repository reports accuracy on held-out data, on scenarios and an LLM never used in training, and on an outside dataset.
+Everything runs on the user's machine and makes no network calls. A word TF-IDF + logistic regression model, calibrated on held-out data, trains in about a minute on six public corpora (CC BY 4.0) plus 999 matched legitimate/phishing pairs the project generated with an open-weight model and published. On held-out data it reaches 98.6% accuracy at a 1.5% false-positive rate, and 92% on emails written by a different LLM than the one that made its training pairs. Invisible characters and Cyrillic look-alike letters are normalized away, so they don't evade it.
+
+## Security
+
+The file tool is off until the user names one folder, resolves paths before checking them and refuses symlink swaps, FIFOs and oversized files. Results never echo email text back to the agent. The repository includes a threat model mapping each threat to a test, 114 tests including fuzzing and regex-timing tests, and CI running bandit, pip-audit, gitleaks and a CycloneDX SBOM with SHA-pinned actions.
 
 ## Limitations
 
-It reads text only: no headers, sender authentication, link destinations, attachments, images or QR codes. Its positive class includes spam and fraud as well as phishing, it is English-only, and its risk bands are display thresholds, not tuned operating points. See the repository README for measured results and the full list.
+The model reads text, so attachment contents, images and QR codes aren't analyzed. Padding a phish with ordinary business text still lowers its score, and the separate padding signal catches only part of it. The positive class includes spam and fraud as well as phishing, and it is English-only. See the README for measured results and the full list.
 
 ## Setup
 
-`uv sync`, `uv run phishguard-download`, `uv run phishguard-train`, then add the server to a client, for example `claude mcp add --transport stdio phishguard -- uv --directory /path/to/phishguard-tenable run phishguard-mcp`. Configuration for Claude Desktop and Cursor is in the README.
+`uv sync`, `uv run phishguard-download`, `uv run phishguard-train`, then add the server to a client, for example `claude mcp add --transport stdio --env PHISHGUARD_ALLOWED_DIR=/path/to/emails phishguard -- uv --directory /path/to/phishguard-tenable run phishguard-mcp`. Configuration for Claude Desktop and Cursor is in the README.
