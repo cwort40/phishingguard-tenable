@@ -11,7 +11,8 @@ from sklearn.frozen import FrozenEstimator
 from phishguard.data import load_combined, split_emails
 from phishguard.evaluation import evaluate_model, save_report
 from phishguard.model import make_model
-from phishguard.operating import choose_operating_points, measure
+from phishguard.inference import window_scores
+from phishguard.operating import choose_operating_points, measure, threshold_for_fpr
 from phishguard.text import file_digest, fingerprint
 
 
@@ -82,7 +83,10 @@ def train(data_path, output_dir="models", reports_dir="reports/current", text_co
         model.fit(calibration_emails["text"], calibration_emails["label"])
         tuning_scores = model.predict_proba(tuning_emails["text"])[:, 1]
         operating_points = choose_operating_points(tuning_scores, tuning_emails["label"])
+        tuning_legit = tuning_emails.loc[tuning_emails["label"] == 0, "text"].tolist()
+        window_threshold = threshold_for_fpr(window_scores(model, tuning_legit), 0.01)
     else:
+        window_threshold = None
         fit_emails, calibration_emails, tuning_emails = train_emails, train_emails.iloc[:0], train_emails.iloc[:0]
         model = make_model().fit(fit_emails["text"], fit_emails["label"])
         operating_points = {"balanced": {"threshold": 0.5, "target_false_positive_rate": None}}
@@ -121,6 +125,7 @@ def train(data_path, output_dir="models", reports_dir="reports/current", text_co
         "split_rows": {"fit": len(fit_emails), "calibration": len(calibration_emails),
                        "threshold_tuning": len(tuning_emails), "test": len(test_emails)},
         "operating_points": operating_points,
+        "window_threshold": window_threshold,
         "label_policy": "1 = source-annotated phishing, fraud, or spam; not confirmed phishing in every source",
         "model_name": "baseline",
         "trained_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

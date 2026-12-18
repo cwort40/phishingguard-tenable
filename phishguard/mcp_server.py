@@ -113,7 +113,7 @@ def operating_point(info):
 def score(text):
     model, info = load_model()
     point = operating_point(info)
-    result = assess_email(model, text, threshold=point["threshold"])
+    result = assess_email(model, text, threshold=point["threshold"], window_threshold=info.get("window_threshold"))
     result["operating_point"] = point
     result["model"] = model_summary(info)
     return result

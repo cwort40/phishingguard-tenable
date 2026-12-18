@@ -263,3 +263,29 @@ def test_tools_make_no_network_connections(server_env, monkeypatch):
     mcp_server.analyze_email(subject="Invoice", body="Pay at https://evil.example/pay")
     result = mcp_server.analyze_eml_file(str(server_env / "html.eml"))
     assert result["header_risk"] == "high"
+
+
+def test_hidden_character_indicator_survives_normalization():
+    from phishguard.signals import text_indicators
+    assert "Hidden or look-alike characters" in text_indicators("Verify your p\u0430ypal account")
+    assert "Hidden or look-alike characters" in text_indicators("pass\u200bword reset")
+    assert "Hidden or look-alike characters" not in text_indicators("Normal email, caf\u00e9 at noon")
+    assert "Hidden or look-alike characters" not in text_indicators("\u041f\u0440\u0438\u0432\u0435\u0442 colleague")
+
+
+def test_suspicious_section_catches_padded_phishing():
+    from phishguard.inference import assess_email, windows
+    model = make_model().fit(PHISH * 3 + LEGIT * 3, [1] * len(PHISH * 3) + [0] * len(LEGIT * 3))
+    padded = PHISH[0] + " " + " ".join([LEGIT[0]] * 12)
+    assert len(windows(padded)) > 1
+    result = assess_email(model, padded, window_threshold=0.6)
+    assert result["suspicious_section"]["probability"] >= result["probability"]
+    assert "suspicious_section" not in assess_email(model, padded)
+
+
+@pytest.mark.parametrize("attack", ["a" * 199_000 + "\u0430", "\u0430" * 199_000 + "a", ("a\u200b" * 99_000)])
+def test_indicator_checks_are_linear_time(attack):
+    from phishguard.signals import text_indicators
+    started = time.perf_counter()
+    text_indicators(attack)
+    assert time.perf_counter() - started < 2

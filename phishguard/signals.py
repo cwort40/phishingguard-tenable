@@ -12,11 +12,25 @@ SIGNALS = (
 )
 
 
+# A Latin letter right next to a Cyrillic or Greek one ("p\u0430ypal"). Linear time:
+# no nested or overlapping repetition, so long inputs can't trigger backtracking.
+MIXED_SCRIPT = re.compile(r"[A-Za-z][\u0370-\u03ff\u0400-\u04ff]|[\u0370-\u03ff\u0400-\u04ff][A-Za-z]")
+
+
+def hidden_characters(message):
+    """Invisible characters, or a word mixing Latin with Cyrillic/Greek letters.
+    The model normalizes these away, so this indicator keeps the tell visible."""
+    from phishguard.text import INVISIBLE
+    return any(ord(c) in INVISIBLE for c in message) or bool(MIXED_SCRIPT.search(message))
+
+
 def text_indicators(message):
     found = []
     for pattern, label in SIGNALS:
         if re.search(pattern, message, flags=re.IGNORECASE):
             found.append(label)
+    if hidden_characters(message):
+        found.append("Hidden or look-alike characters")
     return found
 
 

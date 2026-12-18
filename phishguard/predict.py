@@ -38,13 +38,14 @@ def main():
     try:
         model = load_local_model(model_path)
         threshold = 0.5
+        info_path = model_path.with_suffix(".json")
+        info = json.loads(info_path.read_text(encoding="utf-8")) if info_path.is_file() else {}
         if args.profile != "balanced":
-            info_path = model_path.with_suffix(".json")
-            points = json.loads(info_path.read_text(encoding="utf-8")).get("operating_points", {}) if info_path.is_file() else {}
+            points = info.get("operating_points", {})
             if args.profile not in points:
                 parser.error(f"This model has no {args.profile} threshold; retrain it with phishguard-train.")
             threshold = points[args.profile]["threshold"]
-        result = assess_email(model, message, threshold=threshold)
+        result = assess_email(model, message, threshold=threshold, window_threshold=info.get("window_threshold"))
         result["threshold"] = threshold
     except (ValueError, OSError) as error:
         parser.error(str(error))
