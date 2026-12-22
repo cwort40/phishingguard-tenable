@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import joblib
+import numpy as np
 import pandas as pd
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.frozen import FrozenEstimator
@@ -29,6 +30,14 @@ COMMERCIAL_DATA = tuple(f"data/champa/{name}" for name in SIX_SOURCES) + (GENERA
 # Greco et al. LLM emails, which are licensed CC BY-NC-SA 4.0 (non-commercial).
 RESEARCH_DATA = tuple(f"data/naser/{name}" for name in SIX_SOURCES) + ("data/llm/llm_external.csv",)
 
+# Each generated email counts this many times in the fit. The generated pairs are
+# about 3% of the training rows, so at weight 1 the model barely learns from
+# them; weight 10 raised accuracy on unseen generated scenarios by 2.8-5.4
+# points across three seeds for 0.13-0.22 points of human false-positive rate
+# (reports/evaluation_v1/weighting*.json). Calibration and thresholds still use
+# unweighted data, so they reflect ordinary mail.
+GENERATED_WEIGHT = 10.0
+
 LICENSES = {
     "data/champa/": "CC BY 4.0",
     "data/zenodo_v3/": "CC BY 4.0",
@@ -52,6 +61,17 @@ def license_summary(paths):
     return names, commercial
 
 
+def is_generated(path):
+    """Generated pair files live in a folder named "generated" (data/generated/*.csv)."""
+    return Path(path).parent.name == "generated"
+
+
+def fit_weights(fit_emails, data_paths, weight):
+    generated = {Path(p).stem for p in data_paths if is_generated(p)}
+    mask = fit_emails["source"].isin(generated).to_numpy() if "source" in fit_emails else np.zeros(len(fit_emails), bool)
+    return np.where(mask, float(weight), 1.0), int(mask.sum())
+
+
 def resolve_default_data():
     """Use the commercial defaults; the generated file is optional."""
     paths = list(COMMERCIAL_DATA)
@@ -67,8 +87,9 @@ def resolve_default_data():
 
 
 def train(data_path, output_dir="models", reports_dir="reports/current", text_column=None, label_column=None,
-          research=False):
-    emails = load_combined(data_path, text_column=text_column, label_column=label_column)
+          research=False, generated_weight=GENERATED_WEIGHT):
+    data_paths = [data_path] if isinstance(data_path, (str, Path)) else list(data_path)
+    emails = load_combined(data_paths, text_column=text_column, label_column=label_column)
     train_emails, test_emails = split_emails(emails)
     # 80% train / 20% test; the training part is split again into fit (60% of all),
     # calibration (10%) and threshold tuning (10%), so neither calibration nor the
@@ -78,7 +99,8 @@ def train(data_path, output_dir="models", reports_dir="reports/current", text_co
     if calibrate:
         fit_emails, holdout = split_emails(train_emails, test_size=0.25, seed=42)
         calibration_emails, tuning_emails = split_emails(holdout, test_size=0.5, seed=43)
-        base = make_model().fit(fit_emails["text"], fit_emails["label"])
+        weights, weighted_rows = fit_weights(fit_emails, data_paths, generated_weight)
+        base = make_model().fit(fit_emails["text"], fit_emails["label"], classifier__sample_weight=weights)
         model = CalibratedClassifierCV(FrozenEstimator(base), method="sigmoid")
         model.fit(calibration_emails["text"], calibration_emails["label"])
         tuning_scores = model.predict_proba(tuning_emails["text"])[:, 1]
@@ -88,7 +110,8 @@ def train(data_path, output_dir="models", reports_dir="reports/current", text_co
     else:
         window_threshold = None
         fit_emails, calibration_emails, tuning_emails = train_emails, train_emails.iloc[:0], train_emails.iloc[:0]
-        model = make_model().fit(fit_emails["text"], fit_emails["label"])
+        weights, weighted_rows = fit_weights(fit_emails, data_paths, generated_weight)
+        model = make_model().fit(fit_emails["text"], fit_emails["label"], classifier__sample_weight=weights)
         operating_points = {"balanced": {"threshold": 0.5, "target_false_positive_rate": None}}
     test_scores = model.predict_proba(test_emails["text"])[:, 1]
     for point in operating_points.values():
@@ -103,7 +126,6 @@ def train(data_path, output_dir="models", reports_dir="reports/current", text_co
     joblib.dump(model, output_dir / "baseline.joblib")
     # Records which files the model learned from, so the dataset explorer can
     # tell training emails apart from held-out test emails.
-    data_paths = [data_path] if isinstance(data_path, (str, Path)) else data_path
     licenses, commercial = license_summary(data_paths)
     training_info = {
         "source_files": [str(Path(p).resolve()) for p in data_paths],
@@ -132,7 +154,8 @@ def train(data_path, output_dir="models", reports_dir="reports/current", text_co
         "training_licenses": licenses,
         "commercial_use_ok": commercial,
         "research_mode": research,
-
+        "generated_weight": float(generated_weight),
+        "generated_rows_weighted": weighted_rows,
     }
     (output_dir / "baseline.json").write_text(json.dumps(training_info, indent=2) + "\n", encoding="utf-8")
     save_report(results, matrix, reports_dir)
@@ -147,6 +170,9 @@ def main():
     parser.add_argument("--research", action="store_true",
                         help="Train the original CS 410 recipe, which includes CC BY-NC-SA 4.0 data. "
                              "The resulting model is for non-commercial research only.")
+    parser.add_argument("--generated-weight", type=float, default=GENERATED_WEIGHT,
+                        help=f"How many times each generated email counts in the fit (default {GENERATED_WEIGHT:g}; "
+                             "1 turns weighting off). Applies to CSVs in a folder named 'generated'.")
     parser.add_argument("--text-column")
     parser.add_argument("--label-column")
     parser.add_argument("--models-dir", default="models")
@@ -160,8 +186,10 @@ def main():
     if not commercial:
         print("WARNING: the training data includes " + ", ".join(licenses) + ". The model is NOT cleared "
               "for commercial use; see NOTICE.")
+    if args.generated_weight <= 0:
+        parser.error("--generated-weight must be positive")
     results = train(data, args.models_dir, args.reports_dir, args.text_column, args.label_column,
-                    research=args.research)
+                    research=args.research, generated_weight=args.generated_weight)
     print(json.dumps(results, indent=2))
     info = json.loads((Path(args.models_dir) / "baseline.json").read_text(encoding="utf-8"))
     print("\nOperating points (threshold: measured false-positive rate / recall on the test split):")

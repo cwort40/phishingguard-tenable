@@ -135,3 +135,39 @@ def test_conflicting_email_stays_excluded_across_files(tmp_path):
         assert audits[str(first)]["empty_normalized_rows"] == 1
         assert audits[str(first)]["unrecognized_labels"] == {"unknown": 1}
         assert audits[str(second)]["normalized_duplicate_rows"] == 1
+
+def test_generated_rows_are_weighted(tmp_path):
+    human = tmp_path / "human.csv"
+    pd.DataFrame({
+        "Email Text": ["class meeting tomorrow", "project meeting notes", "course schedule attached",
+                       "weekly team planning", "verify your password now", "urgent transfer money",
+                       "suspended account verify now", "immediately provide password"],
+        "Email Type": ["Safe Email"] * 4 + ["Phishing Email"] * 4,
+    }).to_csv(human, index=False)
+    generated = tmp_path / "generated" / "pairs.csv"
+    generated.parent.mkdir()
+    pd.DataFrame({
+        "subject": ["Gift card reward", "Your order shipped", "Buy gift cards for me today", "Open the invoice file now"],
+        "body": ["Your recognition gift card is already loaded, nothing to do.", "Tracking is on our site.",
+                 "Keep this quiet and send me the codes within the hour.", "Enable editing to view the overdue invoice."],
+        "label": [0, 0, 1, 1],
+    }).to_csv(generated, index=False)
+
+    def coefficients(weight, folder):
+        train([human, generated], tmp_path / folder, tmp_path / f"r_{folder}", generated_weight=weight)
+        info = json.loads((tmp_path / folder / "baseline.json").read_text())
+        model = __import__("joblib").load(tmp_path / folder / "baseline.joblib")
+        return info, model.named_steps["classifier"].coef_.copy()
+
+    plain_info, plain = coefficients(1, "plain")
+    weighted_info, weighted = coefficients(10, "weighted")
+    assert plain_info["generated_weight"] == 1.0 and weighted_info["generated_weight"] == 10.0
+    assert weighted_info["generated_rows_weighted"] > 0
+    assert plain.shape == weighted.shape and abs(weighted - plain).max() > 1e-3
+
+
+def test_generated_weight_must_be_positive(monkeypatch, tmp_path):
+    from phishguard import train as train_module
+    monkeypatch.setattr("sys.argv", ["train", "--data", str(tmp_path / "x.csv"), "--generated-weight", "0"])
+    with pytest.raises(SystemExit):
+        train_module.main()
