@@ -57,7 +57,7 @@ Run on 2026-12-18 against this repository:
 
 | Check | Tool | Result |
 |---|---|---|
-| Unit, integration and security tests | pytest, hypothesis (Python 3.11 and 3.15) | All 124 passed; see `tests/test_security.py`, `tests/test_headers.py`, `tests/test_mcp_server.py` |
+| Unit, integration and security tests | pytest, hypothesis (Python 3.11 and 3.15) | All 126 passed; see `tests/test_security.py`, `tests/test_headers.py`, `tests/test_mcp_server.py` |
 | Static analysis | bandit | No findings; three non-security uses (random splits, MD5 as a publisher transport check, pickle to measure size) annotated with reasons |
 | Dependency vulnerabilities | pip-audit (PyPI advisory data) | No known vulnerabilities on 2026-12-18. A Pillow advisory published afterwards was caught by CI on 2026-12-21 and handled as in the table above |
 | Secrets in history | detect-secrets over every blob in every commit | Only SHA-256 record fingerprints, which are intended; no credentials |

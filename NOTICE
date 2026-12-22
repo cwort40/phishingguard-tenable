@@ -52,15 +52,25 @@ Evaluation data:
    Licensed under CC BY 4.0. No message text from it is copied into tracked
    project reports.
 
+4. Cross-model LLM phishing emails by Rommel Gutierrez, William Villegas-Ch
+   and Jaime Govea (2026), "Cross-model evaluation of phishing detectors
+   against LLM-generated emails: dataset, code and results", used only as an
+   outside test set (data/llm_corpus_sampled.csv from the record's zip):
+
+    https://doi.org/10.5281/zenodo.20250116
+
+   Data licensed under CC BY 4.0. No message text from it is copied into
+   tracked project reports.
+
 Research mode only (not for commercial use):
 
-4. "Phishing Email Dataset" by Naser Abdullah Alam, a Kaggle re-upload of the
+5. "Phishing Email Dataset" by Naser Abdullah Alam, a Kaggle re-upload of the
    six files in (1), licensed CC BY-SA 4.0. Downloaded only to compare hashes
    and to reproduce the original CS 410 results:
 
     https://www.kaggle.com/datasets/naserabdullahalam/phishing-email-dataset
 
-5. "Human-LLM generated phishing-legitimate emails" by Francesco Greco,
+6. "Human-LLM generated phishing-legitimate emails" by Francesco Greco,
    licensed CC BY-NC-SA 4.0, which does not allow commercial use:
 
     https://www.kaggle.com/datasets/francescogreco97/human-llm-generated-phishing-legitimate-emails

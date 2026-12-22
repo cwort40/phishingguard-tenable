@@ -69,3 +69,37 @@ def test_kaggle_unzips_single_file(tmp_path, monkeypatch):
 def test_required_datasets_are_commercially_licensed():
     assert set(dl.ZENODO_RECORDS) == {"champa", "zenodo_v3"}
     assert all("NC" not in license for _, license, _ in [dl.KAGGLE["naser"]])
+
+
+def outside_archive(members):
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        for name, data in members.items():
+            archive.writestr(name, data)
+    return buffer.getvalue()
+
+
+def test_outside_test_set_reads_only_named_member(tmp_path, monkeypatch):
+    monkeypatch.setattr(dl, "PINNED_SHA256", {})
+    archive = outside_archive({"data/llm_corpus_sampled.csv": b"subject,body,label\n", "../evil.txt": b"x",
+                               "data/corpus_features.csv": b"not needed"})
+    fake_fetch(monkeypatch, {"https://zenodo.org/api/records/9": zenodo_record({"cross-model-phishing.zip": archive}),
+                             "https://zenodo.example/cross-model-phishing.zip": archive})
+    manifest = {}
+    spec = {"record": "9", "archive": "cross-model-phishing.zip",
+            "members": {"data/llm_corpus_sampled.csv": "llm_phishing.csv"}}
+    dl.get_outside("cross_model", spec, tmp_path, manifest)
+    assert sorted(p.name for p in (tmp_path / "cross_model").iterdir()) == ["llm_phishing.csv"]
+    assert not (tmp_path / "evil.txt").exists()
+    assert manifest["cross_model/llm_phishing.csv"]["use"] == "outside test set only"
+
+
+def test_outside_test_set_rejects_changed_pin(tmp_path, monkeypatch):
+    archive = outside_archive({"data/llm_corpus_sampled.csv": b"changed"})
+    monkeypatch.setattr(dl, "PINNED_SHA256", {"cross_model/llm_phishing.csv": "0" * 64})
+    fake_fetch(monkeypatch, {"https://zenodo.org/api/records/9": zenodo_record({"cross-model-phishing.zip": archive}),
+                             "https://zenodo.example/cross-model-phishing.zip": archive})
+    spec = {"record": "9", "archive": "cross-model-phishing.zip",
+            "members": {"data/llm_corpus_sampled.csv": "llm_phishing.csv"}}
+    with pytest.raises(ValueError, match="pinned"):
+        dl.get_outside("cross_model", spec, tmp_path, {})

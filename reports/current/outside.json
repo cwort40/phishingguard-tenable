@@ -72,6 +72,32 @@
       }
     }
   },
+  "cross_model_llm_phishing": {
+    "balanced": {
+      "all": 0.9559,
+      "deepseek3.2": 0.9856,
+      "gpt-4.1": 0.985,
+      "llama-3.3-70b": 0.8967
+    },
+    "low_false_positives": {
+      "all": 0.937,
+      "deepseek3.2": 0.9754,
+      "gpt-4.1": 0.9664,
+      "llama-3.3-70b": 0.869
+    },
+    "very_low_false_positives": {
+      "all": 0.8486,
+      "deepseek3.2": 0.9195,
+      "gpt-4.1": 0.8781,
+      "llama-3.3-70b": 0.7476
+    },
+    "n": {
+      "all": 4986,
+      "gpt-4.1": 1665,
+      "deepseek3.2": 1665,
+      "llama-3.3-70b": 1656
+    }
+  },
   "padding": {
     "window_threshold": 0.993973265225624,
     "other_generator/clean": {

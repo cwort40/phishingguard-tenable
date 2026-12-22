@@ -42,7 +42,7 @@ You need [uv](https://docs.astral.sh/uv/getting-started/installation/), which in
 
 ```bash
 uv sync                    # install dependencies (add --extra reports for charts and experiments)
-uv run phishguard-download # about 160 MB of public data from Zenodo (CC BY 4.0)
+uv run phishguard-download # about 170 MB of public data from Zenodo (CC BY 4.0)
 uv run phishguard-train    # about a minute; writes models/baseline.joblib
 uv run phishguard-predict --text "Urgent: verify your password now or your account will be closed"
 ```
@@ -160,6 +160,16 @@ Without generated pairs, the model missed a third of LLM-written phishing from u
 
 The shipped model itself (calibrated, [reports/current/outside.json](reports/current/outside.json)) scores 93% on the Claude-written emails with 4% false positives, against 91% and 10% for the previous unweighted model.
 
+**Phishing written by other LLMs** ([Gutierrez et al.](https://doi.org/10.5281/zenodo.20250116), 4,986 emails, never trained on), share caught by the shipped model:
+
+| Writing model | Emails | `balanced` | `low_false_positives` | `very_low_false_positives` |
+|---|---|---|---|---|
+| GPT-4.1 | 1,665 | 98.5% | 96.6% | 87.8% |
+| DeepSeek 3.2 | 1,665 | 98.6% | 97.5% | 92.0% |
+| LLaMA 3.3 70B | 1,656 | 89.7% | 86.9% | 74.8% |
+
+None of these models wrote any of its training data. The set has no legitimate emails, so it measures recall only.
+
 **Leave one human source out** (train on five corpora, test on the sixth): CEAS 92.0%, Enron 83.6%, Ling 96.1%, Nazario 61.5%, Nigerian Fraud 99.4%, SpamAssassin 92.2% ([leave_one_out.json](reports/commercial_v1/leave_one_out.json)). Email from a source unlike anything in training is much harder; Nazario's phishing is the clearest case.
 
 **Against an attacker** ([reports/robustness_v2](reports/robustness_v2/SUMMARY.md)), phishing caught on unseen generated scenarios:
@@ -209,6 +219,7 @@ Found a vulnerability? Open a private security advisory on the repository rather
 | Generated pairs, [`datasets/qwen4_pairs_v1.jsonl`](datasets/) | Training | CC BY 4.0 (made by this project) |
 | [Phishing validation emails v3](https://zenodo.org/records/23954793) | Outside test set only | CC BY 4.0 |
 | Claude-written pairs, [`datasets/claude_holdout_v1.jsonl`](datasets/) | Test set only, from a different model | CC BY 4.0 (made by this project) |
+| [Cross-model LLM phishing](https://doi.org/10.5281/zenodo.20250116): 4,986 phishing emails by GPT-4.1, DeepSeek 3.2 and LLaMA 3.3 | Outside test set only (optional download) | CC BY 4.0 |
 
 The [Kaggle "Phishing Email Dataset"](https://www.kaggle.com/datasets/naserabdullahalam/phishing-email-dataset) that the CS 410 project used is a re-upload of the same six Zenodo files: four are byte-for-byte identical and two differ only in line endings ([docs/DATASETS.md](docs/DATASETS.md)). This fork downloads the Zenodo original.
 
@@ -259,6 +270,7 @@ This repository contains no third-party datasets. Each dataset keeps its own lic
 
 - Champa, A. I., Rabbi, M. F., & Zibran, M. F. Curated Datasets and Feature Analysis for Phishing Email Detection with Machine Learning; and Why Phishing Emails Escape Detection: A Closer Look at the Failure Points (ISDFS 2024). Data: https://zenodo.org/records/8339691 (CC BY 4.0).
 - Phishing validation emails dataset v3, Zenodo record 23954793 (CC BY 4.0).
+- Gutierrez, R., Villegas-Ch, W., & Govea, J. (2026). Cross-model evaluation of phishing detectors against LLM-generated emails: dataset, code and results. https://doi.org/10.5281/zenodo.20250116 (data CC BY 4.0). Test set only.
 - Research mode only: Greco, F., Desolda, G., Esposito, A., & Carelli, A. (2024). David versus Goliath: Can Machine Learning Detect LLM-Generated Text? A Case Study in the Detection of Phishing Emails. ITASEC 2024. Data on Kaggle (CC BY-NC-SA 4.0).
 
 The six source corpora were originally collected by others (Enron, Ling-Spam, CEAS 2008, Nazario, Nigerian Fraud, SpamAssassin), and a curator's license can't grant more rights than those collections had. Check them yourself before relying on this for a commercial product.

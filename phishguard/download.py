@@ -4,6 +4,10 @@ Required (commercial-use licenses, CC BY 4.0):
   data/champa/     six source corpora from Champa et al., Zenodo record 8339691
   data/zenodo_v3/  phishing validation emails v3, Zenodo record 23954793 (outside test set)
 
+Optional outside test set (CC BY 4.0; measured on, never trained on; failures are reported, not fatal):
+  data/cross_model/  4,986 phishing emails written by GPT-4.1, DeepSeek 3.2 and LLaMA 3.3 70B,
+                     from Gutierrez et al., Zenodo record 20250116
+
 Optional research data (non-commercial or copyleft; failures are reported, not fatal):
   data/naser/  the Kaggle re-upload of the six corpora (CC BY-SA 4.0), kept to compare hashes
   data/llm/    Greco et al. LLM-written emails (CC BY-NC-SA 4.0), research mode only
@@ -31,6 +35,15 @@ ZENODO_RECORDS = {
         "files": {"Phishing_validation_emails_v3.csv", "phishing_v3_metadata.csv", "README.md", "data_dictionary.md"},
     },
 }
+# Outside test sets come as a zip on Zenodo; only the named members are read,
+# in memory, and written under fixed names. Nothing is extracted to disk as is.
+OUTSIDE_TESTS = {
+    "cross_model": {
+        "record": "20250116",
+        "archive": "cross-model-phishing.zip",
+        "members": {"data/llm_corpus_sampled.csv": "llm_phishing.csv"},
+    },
+}
 KAGGLE = {
     "naser": ("naserabdullahalam/phishing-email-dataset", "CC BY-SA 4.0",
               ["CEAS_08.csv", "Enron.csv", "Ling.csv", "Nazario.csv", "Nigerian_Fraud.csv", "SpamAssasin.csv"]),
@@ -56,6 +69,8 @@ PINNED_SHA256 = {
     'champa/SpamAssasin.csv': '3bfe8f8abff89f69a98456be50413c2fcb20a476141116dd84ee1507b980c00e',
     'zenodo_v3/Phishing_validation_emails_v3.csv': 'd09536161bc6d0e94c98f6c9bb24c0c2898ba94bf28eed8f89367297276eb320',
     'zenodo_v3/phishing_v3_metadata.csv': 'f1c10cd1dce580c7877ca450a2069007c561781b8d408da07ccd756f07a16732',
+    'cross_model/cross-model-phishing.zip': '8366769dd18e8c10a78dc5f30389caa70491116deeda8dd5ec27a361717c2d2d',
+    'cross_model/llm_phishing.csv': '6232d0c864839029500236ce807d060ecf642733452ce8b0f4f26754e2ed41f7',
 }
 
 
@@ -115,13 +130,54 @@ def get_zenodo(name, spec, root, manifest):
             if "md5:" + hashlib.md5(data, usedforsecurity=False).hexdigest() != item["checksum"]:
                 raise ValueError(f"{name}/{key}: checksum mismatch")
             target.write_bytes(data)
-        pinned = PINNED_SHA256.get(f"{name}/{key}")
-        if pinned and sha256(data) != pinned:
-            raise ValueError(f"{name}/{key}: SHA-256 differs from the pinned value; the publisher's file changed. "
-                             "Review it before use.")
+        check_pin(f"{name}/{key}", data)
         manifest[f"{name}/{key}"] = {"sha256": sha256(data), "bytes": len(data), "license": "CC BY 4.0",
                                      "source": f"https://zenodo.org/records/{spec['record']}"}
         print(f"  ok  {name}/{key}  {len(data) / 1e6:.1f} MB", flush=True)
+
+
+def check_pin(key, data):
+    pinned = PINNED_SHA256.get(key)
+    if pinned and sha256(data) != pinned:
+        raise ValueError(f"{key}: SHA-256 differs from the pinned value; the publisher's file changed. "
+                         "Review it before use.")
+
+
+def get_outside(name, spec, root, manifest):
+    folder = root / name
+    folder.mkdir(parents=True, exist_ok=True)
+    targets = {member: folder / target for member, target in spec["members"].items()}
+    source = f"https://zenodo.org/records/{spec['record']}"
+    if all(t.is_file() for t in targets.values()):
+        for member, target in targets.items():
+            data = target.read_bytes()
+            check_pin(f"{name}/{target.name}", data)
+            manifest[f"{name}/{target.name}"] = {"sha256": sha256(data), "bytes": len(data), "license": "CC BY 4.0",
+                                                 "source": source, "use": "outside test set only"}
+        return
+    record = json.loads(fetch(f"https://zenodo.org/api/records/{spec['record']}"))
+    license_id = record["metadata"].get("license", {}).get("id", "")
+    if license_id != "cc-by-4.0":
+        raise ValueError(f"{name}: license is {license_id!r}, expected cc-by-4.0. Review before use.")
+    item = next((f for f in record["files"] if f["key"] == spec["archive"]), None)
+    if item is None:
+        raise ValueError(f"{name}: {spec['archive']} is not in the record")
+    print(f"  downloading {name}/{spec['archive']} ...", flush=True)
+    archive_bytes = fetch(item["links"]["self"])
+    if "md5:" + hashlib.md5(archive_bytes, usedforsecurity=False).hexdigest() != item["checksum"]:
+        raise ValueError(f"{name}/{spec['archive']}: checksum mismatch")
+    check_pin(f"{name}/{spec['archive']}", archive_bytes)
+    with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
+        for member, target in targets.items():
+            info = archive.getinfo(member)
+            if info.file_size > MAX_DOWNLOAD_BYTES:
+                raise ValueError(f"{name}/{member}: too large")
+            data = archive.read(info)
+            check_pin(f"{name}/{target.name}", data)
+            target.write_bytes(data)
+            manifest[f"{name}/{target.name}"] = {"sha256": sha256(data), "bytes": len(data), "license": "CC BY 4.0",
+                                                 "source": source, "use": "outside test set only"}
+            print(f"  ok  {name}/{target.name}  {len(data) / 1e6:.1f} MB", flush=True)
 
 
 def get_kaggle(name, handle, license_name, files, root, manifest):
@@ -162,6 +218,13 @@ def main():
         except Exception as error:
             problems.append(f"{name}: {error}")
             print(f"  FAILED: {error}", flush=True)
+        manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True), encoding="utf-8")
+    for name, spec in OUTSIDE_TESTS.items():
+        print(f"{name} (Zenodo {spec['record']}, CC BY 4.0, optional outside test set)", flush=True)
+        try:
+            get_outside(name, spec, root, manifest)
+        except Exception as error:
+            print(f"  skipped: {error}", flush=True)
         manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True), encoding="utf-8")
     if not args.skip_research:
         for name, (handle, license_name, files) in KAGGLE.items():

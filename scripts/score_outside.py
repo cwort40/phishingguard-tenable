@@ -1,6 +1,7 @@
 """Score a trained model on the data it never saw: the generated pairs in its
-test split, the emails written by another model (Claude) and the Zenodo v3
-outside dataset. Uses the model's own operating points. Also measures the
+test split, the emails written by another model (Claude), the Zenodo v3
+outside dataset and, if downloaded, the cross-model LLM phishing set (GPT-4.1,
+DeepSeek 3.2, LLaMA 3.3; phishing only, so recall per generator). Uses the model's own operating points. Also measures the
 padding attack on the outside sets: the whole-email score and the separate
 suspicious_section (worst 50-word window) signal, clean and padded.
 
@@ -12,10 +13,12 @@ from pathlib import Path
 
 import joblib
 import numpy as np
+import pandas as pd
 from sklearn.metrics import roc_auc_score
 
 from phishguard.data import load_combined, load_emails, split_emails
 from phishguard.inference import window_scores
+from phishguard.text import combine_email
 from phishguard.train import COMMERCIAL_DATA, GENERATED_DATA
 from scripts.experiment_robustness import PADDING
 
@@ -35,6 +38,7 @@ def main():
     parser.add_argument("--models-dir", default="models")
     parser.add_argument("--other-generator", default="data/generated/claude_holdout_v1.csv")
     parser.add_argument("--zenodo", default="data/zenodo_v3/Phishing_validation_emails_v3.csv")
+    parser.add_argument("--cross-model", default="data/cross_model/llm_phishing.csv")
     parser.add_argument("--output", default="reports/current/outside.json")
     args = parser.parse_args()
 
@@ -50,6 +54,16 @@ def main():
         scores = model.predict_proba(frame["text"])[:, 1]
         report["results"][name] = {profile: measure(frame["label"], scores, point["threshold"])
                                    for profile, point in info["operating_points"].items()}
+    if Path(args.cross_model).is_file():
+        frame = pd.read_csv(args.cross_model)
+        texts = [combine_email(s, b) for s, b in zip(frame["subject"].fillna(""), frame["body"].fillna(""))]
+        scores = model.predict_proba(texts)[:, 1]
+        report["cross_model_llm_phishing"] = {
+            profile: {"all": round(float((scores >= point["threshold"]).mean()), 4),
+                      **{str(name): round(float((scores[group.index] >= point["threshold"]).mean()), 4)
+                         for name, group in frame.groupby("model")}}
+            for profile, point in info["operating_points"].items()}
+        report["cross_model_llm_phishing"]["n"] = {"all": len(frame), **frame["model"].value_counts().to_dict()}
     report["padding"] = {"window_threshold": info.get("window_threshold")}
     for name in ("other_generator", "zenodo_v3"):
         frame, labels = sets[name], sets[name]["label"].to_numpy()
