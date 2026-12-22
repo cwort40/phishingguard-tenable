@@ -1,3 +1,4 @@
+import csv
 import hashlib
 import io
 import json
@@ -103,3 +104,40 @@ def test_outside_test_set_rejects_changed_pin(tmp_path, monkeypatch):
             "members": {"data/llm_corpus_sampled.csv": "llm_phishing.csv"}}
     with pytest.raises(ValueError, match="pinned"):
         dl.get_outside("cross_model", spec, tmp_path, {})
+
+
+def sinabis_page(rows):
+    return {"rows": [{"row_idx": r["idx"], "row": r, "truncated_cells": []} for r in rows]}
+
+
+def sinabis_row(idx, lang="en", duplicate_of="", model="qwen"):
+    return {"idx": idx, "case_id": f"c{idx}", "case_kind": "thread", "model": model, "subject": f"s{idx}",
+            "text": f"body, with a comma\nand a line {idx}", "lang": lang, "duplicate_of": duplicate_of}
+
+
+def test_sinabis_keeps_english_originals_in_a_fixed_order(tmp_path, monkeypatch):
+    monkeypatch.setattr(dl, "PINNED_SHA256", {})
+    monkeypatch.setattr(dl, "SINABIS", {**dl.SINABIS, "page": 3, "samples": {"train_sample.csv": range(0, 6, 3)}})
+    pages = {0: [sinabis_row(2), sinabis_row(0, lang="de"), sinabis_row(1, duplicate_of="x.eml")],
+             3: [sinabis_row(3, model=""), sinabis_row(4), sinabis_row(5, lang="fr")]}
+    calls = fake_fetch(monkeypatch, {
+        f"https://datasets-server.huggingface.co/rows?dataset=sinabis-group%2Fsinabis-1m-synthetic-emails"
+        f"&config=default&split=train&offset={o}&length=3": sinabis_page(rows) for o, rows in pages.items()})
+    manifest = {}
+    dl.get_sinabis(tmp_path, manifest, pause=0)
+    with open(tmp_path / "sinabis" / "train_sample.csv", encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    assert [r["idx"] for r in rows] == ["2", "3", "4"]
+    assert rows[1]["model"] == "rule-based"  # empty model = rule-based calendar email
+    assert rows[0]["body"] == "body, with a comma\nand a line 2" and rows[0]["label"] == "0"
+    assert len(calls) == 2 and manifest["sinabis/train_sample.csv"]["license"] == "CC BY 4.0"
+
+
+def test_sinabis_refuses_truncated_rows(tmp_path, monkeypatch):
+    monkeypatch.setattr(dl, "SINABIS", {**dl.SINABIS, "page": 1, "samples": {"train_sample.csv": range(0, 1)}})
+    page = {"rows": [{"row_idx": 0, "row": sinabis_row(0), "truncated_cells": ["text"]}]}
+    fake_fetch(monkeypatch, {"https://datasets-server.huggingface.co/rows?dataset=sinabis-group%2Fsinabis-1m-"
+                             "synthetic-emails&config=default&split=train&offset=0&length=1": page})
+    with pytest.raises(ValueError, match="truncated"):
+        dl.get_sinabis(tmp_path, {}, pause=0)
+    assert not (tmp_path / "sinabis" / "train_sample.csv").exists()

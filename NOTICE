@@ -62,15 +62,25 @@ Evaluation data:
    Data licensed under CC BY 4.0. No message text from it is copied into
    tracked project reports.
 
+5. "Sinabis Oil – Synthetic Email Dataset (1M Emails)" by Sinabis GmbH
+   (2026), used for training and testing: a fixed sample of English emails
+   (dataset rows 0-99,999 and 600,000-699,999), read through the Hugging Face
+   dataset viewer:
+
+    https://huggingface.co/datasets/sinabis-group/sinabis-1m-synthetic-emails
+
+   Licensed under CC BY 4.0. No message text from it is copied into tracked
+   project reports.
+
 Research mode only (not for commercial use):
 
-5. "Phishing Email Dataset" by Naser Abdullah Alam, a Kaggle re-upload of the
+6. "Phishing Email Dataset" by Naser Abdullah Alam, a Kaggle re-upload of the
    six files in (1), licensed CC BY-SA 4.0. Downloaded only to compare hashes
    and to reproduce the original CS 410 results:
 
     https://www.kaggle.com/datasets/naserabdullahalam/phishing-email-dataset
 
-6. "Human-LLM generated phishing-legitimate emails" by Francesco Greco,
+7. "Human-LLM generated phishing-legitimate emails" by Francesco Greco,
    licensed CC BY-NC-SA 4.0, which does not allow commercial use:
 
     https://www.kaggle.com/datasets/francescogreco97/human-llm-generated-phishing-legitimate-emails

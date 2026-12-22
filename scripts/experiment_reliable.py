@@ -20,7 +20,7 @@ from phishguard.data import clean_emails, load_emails, split_emails
 from phishguard.evaluation import evaluate_model, save_report
 from phishguard.features import make_robust_model
 from phishguard.text import file_digest, fingerprint
-from phishguard.train import COMMERCIAL_DATA, load_combined
+from phishguard.train import load_combined, resolve_default_data
 from scripts.experiment_models import MODELS
 
 BUILDERS = {
@@ -150,14 +150,14 @@ def run(data_paths, output, model_names=None, seed=42, external=None, developmen
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--data", nargs="+", default=list(COMMERCIAL_DATA))
+    p.add_argument("--data", nargs="+", default=None, help='default: the commercial training data that is present')
     p.add_argument("--output", required=True, help="New run directory; existing runs are never overwritten")
     p.add_argument("--models", nargs="+", choices=list(BUILDERS))
     p.add_argument("--external", nargs="*", default=[], metavar="NAME=PATH")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--resume", action="store_true", help="Resume candidate results from an interrupted run with identical data and seed")
     args = p.parse_args()
-    report = run(args.data, args.output, args.models, args.seed, dict(x.split("=", 1) for x in args.external), resume=args.resume)
+    report = run(args.data or resolve_default_data(), args.output, args.models, args.seed, dict(x.split("=", 1) for x in args.external), resume=args.resume)
     print("Selected:", report["selected_model"], "test accuracy:", report["final_test"]["accuracy"])
 
 

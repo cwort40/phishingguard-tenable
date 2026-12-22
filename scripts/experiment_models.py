@@ -22,7 +22,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.svm import LinearSVC
 
 from phishguard.tfidf import make_vectorizer
-from phishguard.train import COMMERCIAL_DATA, load_combined
+from phishguard.train import load_combined, resolve_default_data
 from phishguard.data import split_emails
 
 
@@ -88,12 +88,12 @@ def _print_table(report):
 
 def main():
     parser = argparse.ArgumentParser(description="Compare classifiers on the same TF-IDF features")
-    parser.add_argument("--data", nargs="+", default=list(COMMERCIAL_DATA))
+    parser.add_argument("--data", nargs="+", default=None, help='default: the commercial training data that is present')
     parser.add_argument("--models", nargs="+", default=list(MODELS), choices=list(MODELS))
     parser.add_argument("--output", default="reports/experiments/models.json")
     args = parser.parse_args()
 
-    report = run(args.data, args.models)
+    report = run(args.data or resolve_default_data(), args.models)
     _print_table(report)
 
     output = Path(args.output)

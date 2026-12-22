@@ -4,6 +4,12 @@ Required (commercial-use licenses, CC BY 4.0):
   data/champa/     six source corpora from Champa et al., Zenodo record 8339691
   data/zenodo_v3/  phishing validation emails v3, Zenodo record 23954793 (outside test set)
 
+Optional LLM-written legitimate email (CC BY 4.0; failures are reported, not fatal):
+  data/sinabis/  English emails from Sinabis Oil, a fictional company whose mail was written by
+                 Qwen 3.6 and DeepSeek V4 Flash: train_sample.csv from rows 0-99,999 and
+                 test_sample.csv from rows 600,000-699,999 (disjoint business cases), read as
+                 JSON through the Hugging Face dataset viewer API
+
 Optional outside test set (CC BY 4.0; measured on, never trained on; failures are reported, not fatal):
   data/cross_model/  4,986 phishing emails written by GPT-4.1, DeepSeek 3.2 and LLaMA 3.3 70B,
                      from Gutierrez et al., Zenodo record 20250116
@@ -15,6 +21,7 @@ Optional research data (non-commercial or copyleft; failures are reported, not f
 Every file's SHA-256 goes into data/MANIFEST.json. Nothing downloaded is executed.
 """
 import argparse
+import csv
 import hashlib
 import io
 import json
@@ -44,6 +51,14 @@ OUTSIDE_TESTS = {
         "members": {"data/llm_corpus_sampled.csv": "llm_phishing.csv"},
     },
 }
+# Sinabis rows are read 100 at a time from fixed offsets, so the sample is the
+# same every time; its SHA-256 is pinned below like any other file.
+SINABIS = {
+    "dataset": "sinabis-group/sinabis-1m-synthetic-emails",
+    "page": 100,
+    "samples": {"train_sample.csv": range(0, 100_000, 1_000), "test_sample.csv": range(600_000, 700_000, 2_000)},
+}
+SINABIS_COLUMNS = ("idx", "case_id", "case_kind", "model", "subject", "body", "label")
 KAGGLE = {
     "naser": ("naserabdullahalam/phishing-email-dataset", "CC BY-SA 4.0",
               ["CEAS_08.csv", "Enron.csv", "Ling.csv", "Nazario.csv", "Nigerian_Fraud.csv", "SpamAssasin.csv"]),
@@ -55,7 +70,7 @@ KAGGLE = {
 
 # Downloads may only go to these hosts, over HTTPS, including after redirects
 # (Kaggle redirects file downloads to Google Cloud Storage).
-ALLOWED_HOSTS = {"zenodo.org", "www.kaggle.com", "storage.googleapis.com"}
+ALLOWED_HOSTS = {"zenodo.org", "www.kaggle.com", "storage.googleapis.com", "datasets-server.huggingface.co"}
 MAX_DOWNLOAD_BYTES = 1_000_000_000
 
 # SHA-256 of every required file as published on 2026-12-17. A change means the
@@ -69,6 +84,8 @@ PINNED_SHA256 = {
     'champa/SpamAssasin.csv': '3bfe8f8abff89f69a98456be50413c2fcb20a476141116dd84ee1507b980c00e',
     'zenodo_v3/Phishing_validation_emails_v3.csv': 'd09536161bc6d0e94c98f6c9bb24c0c2898ba94bf28eed8f89367297276eb320',
     'zenodo_v3/phishing_v3_metadata.csv': 'f1c10cd1dce580c7877ca450a2069007c561781b8d408da07ccd756f07a16732',
+    'sinabis/train_sample.csv': '11f1557d16ee65edacb681c0ceadca27500c9af9320c1ce4ffec30c1c1410366',
+    'sinabis/test_sample.csv': 'cd9b2abfa3b35cdd298980ddb41080d848ad094176d1b2b2645b5d1d3ad752b1',
     'cross_model/cross-model-phishing.zip': '8366769dd18e8c10a78dc5f30389caa70491116deeda8dd5ec27a361717c2d2d',
     'cross_model/llm_phishing.csv': '6232d0c864839029500236ce807d060ecf642733452ce8b0f4f26754e2ed41f7',
 }
@@ -180,6 +197,46 @@ def get_outside(name, spec, root, manifest):
             print(f"  ok  {name}/{target.name}  {len(data) / 1e6:.1f} MB", flush=True)
 
 
+def sinabis_csv(rows):
+    """English, non-duplicate rows as a CSV of the email's own text (no quoted history), labeled legitimate."""
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, lineterminator="\n")
+    writer.writerow(SINABIS_COLUMNS)
+    for row in sorted(rows, key=lambda r: int(r["idx"])):
+        if row["lang"] == "en" and not row["duplicate_of"]:
+            writer.writerow([int(row["idx"]), row["case_id"], row["case_kind"], row["model"] or "rule-based",
+                             row["subject"], row["text"], 0])
+    return buffer.getvalue().encode("utf-8")
+
+
+def get_sinabis(root, manifest, pause=0.3):
+    folder = root / "sinabis"
+    folder.mkdir(parents=True, exist_ok=True)
+    source = f"https://huggingface.co/datasets/{SINABIS['dataset']}"
+    for name, offsets in SINABIS["samples"].items():
+        target = folder / name
+        if target.is_file():
+            data = target.read_bytes()
+        else:
+            print(f"  reading sinabis/{name} ({len(offsets)} pages) ...", flush=True)
+            rows = []
+            for offset in offsets:
+                url = (f"https://datasets-server.huggingface.co/rows?dataset={quote(SINABIS['dataset'], safe='')}"
+                       f"&config=default&split=train&offset={offset}&length={SINABIS['page']}")
+                page = json.loads(fetch(url))
+                for item in page["rows"]:
+                    if item.get("truncated_cells"):
+                        raise ValueError(f"sinabis row {item.get('row_idx')}: the API truncated {item['truncated_cells']}")
+                    rows.append(item["row"])
+                time.sleep(pause)
+            data = sinabis_csv(rows)
+        check_pin(f"sinabis/{name}", data)
+        target.write_bytes(data)
+        manifest[f"sinabis/{name}"] = {"sha256": sha256(data), "bytes": len(data), "license": "CC BY 4.0",
+                                       "source": source}
+        print(f"  ok  sinabis/{name}  {len(data) / 1e6:.1f} MB", flush=True)
+
+
 def get_kaggle(name, handle, license_name, files, root, manifest):
     folder = root / name
     for file in files:
@@ -219,6 +276,12 @@ def main():
             problems.append(f"{name}: {error}")
             print(f"  FAILED: {error}", flush=True)
         manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True), encoding="utf-8")
+    print("sinabis (Hugging Face, CC BY 4.0, optional LLM-written legitimate email)", flush=True)
+    try:
+        get_sinabis(root, manifest)
+    except Exception as error:
+        print(f"  skipped: {error}", flush=True)
+    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True), encoding="utf-8")
     for name, spec in OUTSIDE_TESTS.items():
         print(f"{name} (Zenodo {spec['record']}, CC BY 4.0, optional outside test set)", flush=True)
         try:

@@ -40,11 +40,13 @@ from phishguard.data import load_emails, split_emails
 from phishguard.model import make_model
 from phishguard.text import fingerprint
 from phishguard.tfidf import make_vectorizer
-from phishguard.train import COMMERCIAL_DATA, SIX_SOURCES, load_combined
+from phishguard.train import SIX_SOURCES, load_combined
 from scripts.experiment_commercial import load_generated, split_generated
 
 SEED = 42
 PAIRS_JSONL = "datasets/qwen4_pairs_v1.jsonl"
+# The data the v1 evaluation ran on (reports/evaluation_v1): human corpora + v1 pairs.
+V1_DATA = tuple(f"data/champa/{name}" for name in SIX_SOURCES) + ("data/generated/qwen4_pairs_v1.csv",)
 
 
 # ---------------------------------------------------------------- data and metrics
@@ -251,7 +253,7 @@ def part_main(args, data):
     try:
         import joblib
         shipped = joblib.load("models/baseline.joblib")
-        emails = load_combined(list(COMMERCIAL_DATA))
+        emails = load_combined(list(V1_DATA))
         _, shipped_test = split_emails(emails)
         s = proba(shipped, shipped_test)
         result["shipped_model"] = {"test_split": metrics(shipped_test["label"], s),

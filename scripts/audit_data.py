@@ -6,7 +6,7 @@ from pathlib import Path
 from phishguard.audit import overlap_report, template_report
 from phishguard.data import load_emails
 from phishguard.text import file_digest
-from phishguard.train import load_combined, COMMERCIAL_DATA
+from phishguard.train import load_combined, resolve_default_data
 from scripts.check_overlap import fingerprint as prefix_fingerprint, fingerprints as prefix_fingerprints
 
 
@@ -29,11 +29,11 @@ def run(paths, external):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--data", nargs="+", default=list(COMMERCIAL_DATA))
+    p.add_argument("--data", nargs="+", default=None, help='default: the commercial training data that is present')
     p.add_argument("--external", nargs="*", default=[])
     p.add_argument("--output", default="reports/current/data_audit.json")
     args = p.parse_args()
-    report = run(args.data, dict(x.split("=", 1) for x in args.external))
+    report = run(args.data or resolve_default_data(), dict(x.split("=", 1) for x in args.external))
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2) + "\n")
