@@ -29,8 +29,12 @@ PhishingGuard began as a CS 410 project at the University of Illinois by Theodor
 |---|---|---|
 | `analyze_email` | `subject`, `body` (strings) | Scores pasted email text. |
 | `analyze_eml_file` | `path` to a `.eml` or `.txt` file | Scores a saved email (its plain text, or the visible text of its HTML when there is no plain text) and adds rule-based checks of its headers, links and attachments. |
+| `analyze_raw_email` | `raw_message`: the full message source, headers included | The same as `analyze_eml_file`, for an agent that read the message through a mailbox connector (Gmail's raw format, Microsoft Graph's `$value`, "show original"). No file access. |
+| `triage_folder` | optional `subfolder`, `limit` (up to 500), `recursive` | Scores every `.eml` and `.txt` file in the allowed folder and ranks them, most urgent first: a reported-phishing inbox export in one call. |
 
-Both tools are read-only and make no network calls. `analyze_eml_file` is **off until you set `PHISHGUARD_ALLOWED_DIR`**, and then reads only `.eml` and `.txt` files under 5 MB inside that folder, so an agent that's been prompt-injected by an email can't be steered into reading your other files. See [Security](#security).
+**How it fits an automated workflow.** PhishingGuard deliberately doesn't connect to mailboxes: it holds no credentials and makes no network calls, which is what keeps it safe to hand attacker-written email. The agent does the plumbing. One that already reads mail through a connector (Microsoft 365, Gmail, KnowBe4 PhishER, a SOAR) passes each reported message's source to `analyze_raw_email`; one working from an export folder calls `triage_folder`. See the [triage playbook](docs/playbooks/exposure-aware-phishing-triage.md) for a full workflow.
+
+All four tools are read-only and make no network calls. `analyze_eml_file` and `triage_folder` are **off until you set `PHISHGUARD_ALLOWED_DIR`**, and then read only `.eml` and `.txt` files under 5 MB inside that folder, so an agent that's been prompt-injected by an email can't be steered into reading your other files. See [Security](#security).
 
 ## Quick start
 
@@ -76,7 +80,7 @@ On Windows, write paths with forward slashes or doubled backslashes (`C:/Users/y
 | Environment variable | Default | Meaning |
 |---|---|---|
 | `PHISHGUARD_MODEL` | `models/selected.joblib`, then `models/baseline.joblib` | Model file to load |
-| `PHISHGUARD_ALLOWED_DIR` | not set, so `analyze_eml_file` is off | The only folder `analyze_eml_file` may read from |
+| `PHISHGUARD_ALLOWED_DIR` | not set, so the file tools are off | The only folder `analyze_eml_file` and `triage_folder` may read from |
 | `PHISHGUARD_PROFILE` | `balanced` | Decision threshold: `balanced`, `low_false_positives` or `very_low_false_positives` (see [Results](#results)) |
 
 ## Outputs
@@ -111,7 +115,7 @@ Both tools return the same JSON object:
 - `operating_point` is the profile and threshold that decided `classification`.
 - `model` says what the model was trained on, so an agent can tell a research-only model from a commercial one.
 
-`analyze_eml_file` adds three fields:
+`analyze_eml_file` and `analyze_raw_email` add three fields:
 
 ```json
 {
@@ -171,7 +175,7 @@ Caveats: positive labels in the human corpora include spam and fraud; the Claude
 
 ## Known limitations
 
-- **The model reads text only.** For `.eml` files the header checks cover sender authentication, links and attachment types, but nothing inspects attachment contents, images or QR codes, and `analyze_email` (pasted text) gets no header checks at all. Image-only and QR-code phishing get past it.
+- **The model reads text only.** For full messages (`analyze_eml_file`, `analyze_raw_email`, `triage_folder`) the header checks cover sender authentication, links and attachment types, but nothing inspects attachment contents, images or QR codes, and `analyze_email` (subject and body only) gets no header checks. Image-only and QR-code phishing get past it.
 - **Word patterns, not understanding.** It scores which words appear. Rewording can evade it, padding a phish with ordinary text usually does (see [Results](#results)), and email unlike its training data scores less reliably: trained without the Nazario corpus, it caught only 61.5% of Nazario's phishing.
 - **Mixed labels.** The human corpora label spam and fraud as positive alongside phishing, so it can't tell a phish from a newsletter-style spam.
 - **Old human email.** The human corpora span 1995 to 2022. Generated pairs add modern, LLM-style email, but they come from one model family (Qwen) and one prompt design.
@@ -183,7 +187,7 @@ Caveats: positive labels in the human corpora include spam and fraud; the Claude
 
 PhishingGuard's input is written by attackers, and its caller is an LLM agent that the same input can manipulate, so it's built defensively. [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) lists each threat, the defense and the test that checks it. In short:
 
-- **Deny by default.** The file tool is off until you name one folder; paths are resolved before checking, symlink swaps are refused, and only regular `.eml`/`.txt` files up to 5 MB are read.
+- **Deny by default.** The file tools are off until you name one folder; paths are resolved before checking, symlink swaps are refused, and only regular `.eml`/`.txt` files up to 5 MB are read.
 - **Nothing to inject.** Results contain fixed labels, numbers, at most five model-vocabulary terms and sanitized domains, never email text, so a result can't carry instructions back to the agent.
 - **Hard to disguise.** Zero-width characters, Cyrillic and Greek look-alike letters and fullwidth text are normalized before the model sees them ([robustness results](reports/robustness_v1/SUMMARY.md)).
 - **Bounded work.** Size limits, regexes without catastrophic backtracking, a fuzzed email parser, and FIFOs and devices rejected before reading.

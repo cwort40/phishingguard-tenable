@@ -51,7 +51,7 @@ def test_stdio_server_lists_and_runs_tools(model_file, tmp_path):
         assert init["result"]["serverInfo"]["name"] == "phishguard"
         rpc(proc, {"jsonrpc": "2.0", "method": "notifications/initialized"})
         tools = rpc(proc, {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})["result"]["tools"]
-        assert {tool["name"] for tool in tools} == {"analyze_email", "analyze_eml_file"}
+        assert {tool["name"] for tool in tools} == {"analyze_email", "analyze_eml_file", "analyze_raw_email", "triage_folder"}
         assert all(tool["annotations"]["readOnlyHint"] for tool in tools)
 
         call = rpc(proc, {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {

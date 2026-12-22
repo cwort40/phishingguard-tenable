@@ -20,6 +20,10 @@ tools_exposed:
     description: "Score an email's subject and body; returns classification, risk band, probability, text indicators and top contributing terms."
   - name: "analyze_eml_file"
     description: "Score a saved .eml or .txt file inside an allowed folder and add SPF/DKIM/DMARC, sender, link and attachment checks."
+  - name: "analyze_raw_email"
+    description: "Same as analyze_eml_file for raw message source from a mailbox connector, with no file access."
+  - name: "triage_folder"
+    description: "Score every saved email in the allowed folder and rank them most urgent first."
 resources_exposed: []
 prompts_exposed: []
 ---
@@ -28,7 +32,7 @@ PhishingGuard is a fast, local first-pass phishing score that an analyst or an a
 
 ## What it does
 
-Two read-only tools. `analyze_email` scores a subject and body. `analyze_eml_file` scores a saved `.eml` or `.txt` file and adds rule-based checks: SPF/DKIM/DMARC failures, display-name spoofing, Reply-To mismatches, link text that names a different domain than the link, IP and look-alike-domain links, and risky or double-extension attachments. Results give a classification, calibrated probability, risk band, text indicators, the terms behind the score, a separate signal for phishing hidden under benign padding, and the training-data licenses of the model. Three threshold profiles target about 1.5%, 1% and 0.1% false positives.
+Four read-only tools. `analyze_email` scores a subject and body. `analyze_raw_email` takes a full message as a mailbox connector returns it, so an agent already reading mail through Microsoft 365, Gmail or a SOAR gets a verdict with no files involved; `analyze_eml_file` and `triage_folder` do the same for saved emails, one file or a whole folder ranked most urgent first. Full messages get rule-based checks: SPF/DKIM/DMARC failures, display-name spoofing, Reply-To mismatches, link text that names a different domain than the link, IP and look-alike-domain links, and risky or double-extension attachments. Results give a classification, calibrated probability, risk band, text indicators, the terms behind the score, a separate signal for phishing hidden under benign padding, and the training-data licenses of the model. Three threshold profiles target about 1.5%, 1% and 0.1% false positives.
 
 ## How it works
 
@@ -36,7 +40,7 @@ Everything runs on the user's machine and makes no network calls. A word TF-IDF 
 
 ## Security
 
-The file tool is off until the user names one folder, resolves paths before checking them and refuses symlink swaps, FIFOs and oversized files. Results never echo email text back to the agent. The repository includes a threat model mapping each threat to a test, 114 tests including fuzzing and regex-timing tests, and CI running bandit, pip-audit, gitleaks and a CycloneDX SBOM with SHA-pinned actions.
+The file tool is off until the user names one folder, resolves paths before checking them and refuses symlink swaps, FIFOs and oversized files. Results never echo email text back to the agent. The repository includes a threat model mapping each threat to a test, 122 tests including fuzzing and regex-timing tests, and CI running bandit, pip-audit, gitleaks and a CycloneDX SBOM with SHA-pinned actions.
 
 ## Limitations
 
