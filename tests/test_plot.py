@@ -1,5 +1,9 @@
 import json
 
+import pytest
+
+pytest.importorskip("matplotlib")
+
 from scripts.plot_performance import draw
 
 

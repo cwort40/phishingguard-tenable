@@ -1,9 +1,6 @@
 import json
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 from sklearn.metrics import (
     ConfusionMatrixDisplay,
     accuracy_score,
@@ -80,6 +77,15 @@ def save_report(metrics, matrix, directory):
     directory.mkdir(parents=True, exist_ok=True)
     (directory / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
 
+    # The chart needs matplotlib, an optional extra (uv sync --extra reports), so
+    # the MCP server and training never pull in Pillow and its image decoders.
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+    except ImportError:
+        print("matplotlib not installed; skipping confusion_matrix.png (uv sync --extra reports)")
+        return
     display = ConfusionMatrixDisplay(matrix, display_labels=["Legitimate", "Phishing / Spam"])
     display.plot(cmap="Blues", values_format="d", colorbar=False)
     plt.title("PhishingGuard • Test set")

@@ -37,7 +37,7 @@ Both tools are read-only and make no network calls. `analyze_eml_file` is **off 
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/), which installs the right Python for you. Run these from the project folder:
 
 ```bash
-uv sync                    # install dependencies
+uv sync                    # install dependencies (add --extra reports for charts and experiments)
 uv run phishguard-download # about 160 MB of public data from Zenodo (CC BY 4.0)
 uv run phishguard-train    # about a minute; writes models/baseline.joblib
 uv run phishguard-predict --text "Urgent: verify your password now or your account will be closed"
@@ -222,6 +222,7 @@ The datasets are published in `datasets/` under CC BY 4.0, and `phishguard-downl
 ## Development
 
 ```bash
+uv sync --extra reports                                  # matplotlib, for charts in reports and experiments
 uv run pytest -q                                         # tests, including a stdio MCP round trip
 uv run python -m scripts.experiment_commercial           # the Results experiment
 uv run python -m scripts.experiment_robustness           # evasion and injection robustness

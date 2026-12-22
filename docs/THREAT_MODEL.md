@@ -43,6 +43,14 @@ PhishingGuard is an MCP server that an AI agent calls with email content an atta
 - **The allowed folder is only as safe as what's in it.** Anything saved there can be read by an agent, so point `PHISHGUARD_ALLOWED_DIR` at a folder that holds only emails.
 - **Pickle.** A safer model format (for example skops) would remove T9's residual risk; it isn't used yet.
 
+## Known dependency advisories
+
+| Advisory | Package | Where it's installed | Why it's accepted | Revisit |
+|---|---|---|---|---|
+| [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) / CVE-2026-137940 (published after 2026-12-18; no fixed release yet) | Pillow 13.0.0 | Only the optional `reports` extra, through matplotlib | The bug is a crash in `ImageMath` on a crafted TIFF. PhishingGuard never opens images; matplotlib only writes PNG charts. The MCP server and training don't install Pillow at all. | When Pillow publishes a fix, upgrade and remove the CI ignore |
+
+CI audits the runtime dependencies with no exceptions, and the `reports` extra with only the advisories in this table ignored.
+
 ## Security testing performed
 
 Run on 2026-12-18 against this repository:
@@ -51,5 +59,5 @@ Run on 2026-12-18 against this repository:
 |---|---|---|
 | Unit, integration and security tests | pytest, hypothesis (Python 3.11 and 3.15) | All 114 passed; see `tests/test_security.py`, `tests/test_headers.py`, `tests/test_mcp_server.py` |
 | Static analysis | bandit | No findings; three non-security uses (random splits, MD5 as a publisher transport check, pickle to measure size) annotated with reasons |
-| Dependency vulnerabilities | pip-audit (PyPI advisory data) on all 55 locked runtime packages | No known vulnerabilities |
+| Dependency vulnerabilities | pip-audit (PyPI advisory data) | No known vulnerabilities on 2026-12-18. A Pillow advisory published afterwards was caught by CI on 2026-12-21 and handled as in the table above |
 | Secrets in history | detect-secrets over every blob in every commit | Only SHA-256 record fingerprints, which are intended; no credentials |

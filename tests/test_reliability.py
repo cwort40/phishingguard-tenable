@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import subprocess
 import sys
@@ -18,6 +19,8 @@ from phishguard.model import make_model
 from phishguard.text import fingerprint
 from phishguard.tfidf import make_vectorizer
 from phishguard.train import load_combined, train
+
+HAS_MATPLOTLIB = importlib.util.find_spec("matplotlib") is not None  # optional "reports" extra
 
 
 def fixture_file(path, count=30):
@@ -116,10 +119,11 @@ def test_reliable_workflow_and_disjoint_calibration(tmp_path):
     info = json.loads((tmp_path / "run/selected.json").read_text())
     assert not set(info["train_fingerprints"]) & set(info["test_fingerprints"])
     assert report["selected_model"] == "logistic_regression"
-    assert (tmp_path / "run/test/confusion_matrix.png").is_file()
-    from scripts.report_reliable import generate
-    assert generate(tmp_path / "run").is_file()
-    assert json.loads((tmp_path / "run/template_novel_test.json").read_text())["selected"] is None
+    assert HAS_MATPLOTLIB == (tmp_path / "run/test/confusion_matrix.png").is_file()
+    if HAS_MATPLOTLIB:  # the report charts need the optional "reports" extra
+        from scripts.report_reliable import generate
+        assert generate(tmp_path / "run").is_file()
+        assert json.loads((tmp_path / "run/template_novel_test.json").read_text())["selected"] is None
 
 
 def test_plain_eml_skips_html_and_attachments(tmp_path):

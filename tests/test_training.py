@@ -1,9 +1,12 @@
+import importlib.util
 import json
 
 import pandas as pd
 import pytest
 
 from phishguard.train import COMMERCIAL_DATA, RESEARCH_DATA, license_summary, load_combined, train
+
+HAS_MATPLOTLIB = importlib.util.find_spec("matplotlib") is not None  # optional "reports" extra
 
 
 def test_training_outputs(tmp_path):
@@ -22,7 +25,7 @@ def test_training_outputs(tmp_path):
     results = train(path, tmp_path / "models", tmp_path / "reports")
     assert results["unique_emails_after_cleaning"] == 12
     assert (tmp_path / "models" / "baseline.joblib").is_file()
-    assert (tmp_path / "reports" / "confusion_matrix.png").is_file()
+    assert HAS_MATPLOTLIB == (tmp_path / "reports" / "confusion_matrix.png").is_file()
     loaded = json.loads((tmp_path / "reports" / "metrics.json").read_text())
     assert "f1_phishing" in loaded
 
