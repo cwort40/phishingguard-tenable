@@ -1,106 +1,106 @@
 {
-  "source_file": "data/champa/CEAS_08.csv, data/champa/Enron.csv, data/champa/Ling.csv, data/champa/Nazario.csv, data/champa/Nigerian_Fraud.csv, data/champa/SpamAssasin.csv, data/generated/qwen4_pairs_v1.csv",
+  "source_file": "data/champa/CEAS_08.csv, data/champa/Enron.csv, data/champa/Ling.csv, data/champa/Nazario.csv, data/champa/Nigerian_Fraud.csv, data/champa/SpamAssasin.csv, data/generated/qwen4_pairs_v1.csv, data/generated/qwen4_pairs_v2.csv, data/sinabis/train_sample.csv",
   "note": "Metrics describe this dataset split only; positive labels can include spam and fraud.",
-  "unique_emails_after_cleaning": 83340,
-  "train_rows": 50004,
-  "test_rows": 16668,
+  "unique_emails_after_cleaning": 90721,
+  "train_rows": 54432,
+  "test_rows": 18145,
   "class_counts": {
-    "legitimate": 40200,
-    "phishing_or_spam": 43140
+    "legitimate": 46589,
+    "phishing_or_spam": 44132
   },
   "test_support": {
-    "legitimate": 8040,
-    "phishing_or_spam": 8628
+    "legitimate": 9318,
+    "phishing_or_spam": 8827
   },
-  "accuracy": 0.985961,
-  "precision_phishing": 0.986552,
-  "recall_phishing": 0.986324,
-  "f1_phishing": 0.986438,
-  "macro_f1": 0.985944,
-  "false_positive_rate": 0.014428,
-  "false_negative_rate": 0.013676,
-  "roc_auc": 0.999015,
-  "pr_auc_average_precision": 0.999071,
-  "brier_score": 0.010643,
-  "ece_10_bins": 0.00229,
+  "accuracy": 0.984238,
+  "precision_phishing": 0.986002,
+  "recall_phishing": 0.981534,
+  "f1_phishing": 0.983763,
+  "macro_f1": 0.984225,
+  "false_positive_rate": 0.0132,
+  "false_negative_rate": 0.018466,
+  "roc_auc": 0.998612,
+  "pr_auc_average_precision": 0.997986,
+  "brier_score": 0.012154,
+  "ece_10_bins": 0.003757,
   "calibration_bins": [
     {
       "lower": 0.0,
       "upper": 0.1,
-      "count": 7673,
-      "mean_score": 0.004503073546209381,
-      "positive_fraction": 0.0033885051479212824
+      "count": 8930,
+      "mean_score": 0.0041853749810293,
+      "positive_fraction": 0.004031354983202688
     },
     {
       "lower": 0.1,
       "upper": 0.2,
-      "count": 147,
-      "mean_score": 0.14604905728500847,
-      "positive_fraction": 0.14965986394557823
+      "count": 182,
+      "mean_score": 0.14339315073127934,
+      "positive_fraction": 0.17582417582417584
     },
     {
       "lower": 0.2,
       "upper": 0.3,
-      "count": 93,
-      "mean_score": 0.24674215858900328,
-      "positive_fraction": 0.24731182795698925
+      "count": 95,
+      "mean_score": 0.24145202136924618,
+      "positive_fraction": 0.2631578947368421
     },
     {
       "lower": 0.3,
       "upper": 0.4,
-      "count": 69,
-      "mean_score": 0.3446201691315604,
-      "positive_fraction": 0.2753623188405797
+      "count": 91,
+      "mean_score": 0.345100752397142,
+      "positive_fraction": 0.42857142857142855
     },
     {
       "lower": 0.4,
       "upper": 0.5,
       "count": 60,
-      "mean_score": 0.4462831815308506,
-      "positive_fraction": 0.4666666666666667
+      "mean_score": 0.4515594710663772,
+      "positive_fraction": 0.5166666666666667
     },
     {
       "lower": 0.5,
       "upper": 0.6,
-      "count": 44,
-      "mean_score": 0.5530836804816791,
-      "positive_fraction": 0.5454545454545454
+      "count": 71,
+      "mean_score": 0.5567991636576181,
+      "positive_fraction": 0.6619718309859155
     },
     {
       "lower": 0.6,
       "upper": 0.7,
-      "count": 74,
-      "mean_score": 0.6534847698326717,
-      "positive_fraction": 0.6486486486486487
+      "count": 85,
+      "mean_score": 0.6520699394013327,
+      "positive_fraction": 0.7411764705882353
     },
     {
       "lower": 0.7,
       "upper": 0.8,
-      "count": 93,
-      "mean_score": 0.752523374417161,
-      "positive_fraction": 0.6989247311827957
+      "count": 107,
+      "mean_score": 0.7517575339984651,
+      "positive_fraction": 0.8411214953271028
     },
     {
       "lower": 0.8,
       "upper": 0.9,
-      "count": 152,
-      "mean_score": 0.8575564461603243,
-      "positive_fraction": 0.9276315789473685
+      "count": 212,
+      "mean_score": 0.8566558824611902,
+      "positive_fraction": 0.8443396226415094
     },
     {
       "lower": 0.9,
       "upper": 1.0,
-      "count": 8263,
-      "mean_score": 0.9954381172857792,
-      "positive_fraction": 0.9962483359554641
+      "count": 8312,
+      "mean_score": 0.9943323147471688,
+      "positive_fraction": 0.9967516843118384
     }
   ],
-  "inference_seconds": 17.490257,
-  "inference_ms_per_email": 1.049331,
+  "inference_seconds": 17.046468,
+  "inference_ms_per_email": 0.939458,
   "confusion_matrix": {
-    "true_legit_pred_legit": 7924,
-    "true_legit_pred_phish": 116,
-    "true_phish_pred_legit": 118,
-    "true_phish_pred_phish": 8510
+    "true_legit_pred_legit": 9195,
+    "true_legit_pred_phish": 123,
+    "true_phish_pred_legit": 163,
+    "true_phish_pred_phish": 8664
   }
 }

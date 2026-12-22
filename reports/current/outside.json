@@ -1,95 +1,141 @@
 {
-  "model_trained_at": "2026-12-22T15:05:21Z",
+  "model_trained_at": "2026-12-22T20:31:59Z",
   "generated_weight": 10.0,
   "results": {
     "generated_in_test_split": {
       "balanced": {
-        "n": 402,
-        "accuracy": 0.99,
-        "false_positive_rate": 0.0,
-        "recall": 0.9806,
-        "roc_auc": 0.9988
+        "n": 797,
+        "accuracy": 0.9837,
+        "false_positive_rate": 0.0026,
+        "recall": 0.9712,
+        "roc_auc": 0.9967
       },
       "low_false_positives": {
-        "n": 402,
-        "accuracy": 0.99,
-        "false_positive_rate": 0.0,
-        "recall": 0.9806,
-        "roc_auc": 0.9988
+        "n": 797,
+        "accuracy": 0.9787,
+        "false_positive_rate": 0.0026,
+        "recall": 0.9615,
+        "roc_auc": 0.9967
       },
       "very_low_false_positives": {
-        "n": 402,
-        "accuracy": 0.9453,
-        "false_positive_rate": 0.0,
-        "recall": 0.8932,
-        "roc_auc": 0.9988
+        "n": 797,
+        "accuracy": 0.9498,
+        "false_positive_rate": 0.0026,
+        "recall": 0.9062,
+        "roc_auc": 0.9967
       }
     },
     "other_generator": {
       "balanced": {
         "n": 100,
-        "accuracy": 0.93,
+        "accuracy": 0.97,
         "false_positive_rate": 0.04,
-        "recall": 0.9,
-        "roc_auc": 0.9856
+        "recall": 0.98,
+        "roc_auc": 0.9888
       },
       "low_false_positives": {
         "n": 100,
-        "accuracy": 0.93,
-        "false_positive_rate": 0.04,
+        "accuracy": 0.94,
+        "false_positive_rate": 0.02,
         "recall": 0.9,
-        "roc_auc": 0.9856
+        "roc_auc": 0.9888
       },
       "very_low_false_positives": {
         "n": 100,
-        "accuracy": 0.83,
+        "accuracy": 0.76,
         "false_positive_rate": 0.0,
-        "recall": 0.66,
-        "roc_auc": 0.9856
+        "recall": 0.52,
+        "roc_auc": 0.9888
       }
     },
     "zenodo_v3": {
       "balanced": {
         "n": 2000,
-        "accuracy": 0.896,
-        "false_positive_rate": 0.198,
-        "recall": 0.99,
-        "roc_auc": 0.9832
+        "accuracy": 0.9345,
+        "false_positive_rate": 0.111,
+        "recall": 0.98,
+        "roc_auc": 0.9866
       },
       "low_false_positives": {
         "n": 2000,
-        "accuracy": 0.9195,
-        "false_positive_rate": 0.134,
-        "recall": 0.973,
-        "roc_auc": 0.9832
+        "accuracy": 0.9505,
+        "false_positive_rate": 0.061,
+        "recall": 0.962,
+        "roc_auc": 0.9866
       },
       "very_low_false_positives": {
         "n": 2000,
-        "accuracy": 0.9175,
-        "false_positive_rate": 0.035,
-        "recall": 0.87,
-        "roc_auc": 0.9832
+        "accuracy": 0.8965,
+        "false_positive_rate": 0.013,
+        "recall": 0.806,
+        "roc_auc": 0.9866
+      }
+    },
+    "claude_focus": {
+      "balanced": {
+        "n": 80,
+        "accuracy": 0.8625,
+        "false_positive_rate": 0.175,
+        "recall": 0.9,
+        "roc_auc": 0.9531
+      },
+      "low_false_positives": {
+        "n": 80,
+        "accuracy": 0.8875,
+        "false_positive_rate": 0.1,
+        "recall": 0.875,
+        "roc_auc": 0.9531
+      },
+      "very_low_false_positives": {
+        "n": 80,
+        "accuracy": 0.8375,
+        "false_positive_rate": 0.025,
+        "recall": 0.7,
+        "roc_auc": 0.9531
+      }
+    },
+    "sinabis_legit": {
+      "balanced": {
+        "n": 2739,
+        "accuracy": 0.9982,
+        "false_positive_rate": 0.0018,
+        "recall": null,
+        "roc_auc": null
+      },
+      "low_false_positives": {
+        "n": 2739,
+        "accuracy": 0.9996,
+        "false_positive_rate": 0.0004,
+        "recall": null,
+        "roc_auc": null
+      },
+      "very_low_false_positives": {
+        "n": 2739,
+        "accuracy": 1.0,
+        "false_positive_rate": 0.0,
+        "recall": null,
+        "roc_auc": null
       }
     }
   },
   "cross_model_llm_phishing": {
     "balanced": {
-      "all": 0.9559,
-      "deepseek3.2": 0.9856,
-      "gpt-4.1": 0.985,
-      "llama-3.3-70b": 0.8967
+      "all": 0.9619,
+      "deepseek3.2": 0.991,
+      "gpt-4.1": 0.9862,
+      "llama-3.3-70b": 0.9082
     },
     "low_false_positives": {
-      "all": 0.937,
-      "deepseek3.2": 0.9754,
-      "gpt-4.1": 0.9664,
-      "llama-3.3-70b": 0.869
+      "all": 0.9503,
+      "deepseek3.2": 0.9874,
+      "gpt-4.1": 0.9736,
+      "llama-3.3-70b": 0.8895
     },
     "very_low_false_positives": {
-      "all": 0.8486,
-      "deepseek3.2": 0.9195,
-      "gpt-4.1": 0.8781,
-      "llama-3.3-70b": 0.7476
+      "all": 0.8365,
+      "deepseek3.2": 0.9171,
+      "gpt-4.1": 0.8703,
+      "llama-3.3-70b": 0.7216
     },
     "n": {
       "all": 4986,
@@ -99,29 +145,29 @@
     }
   },
   "padding": {
-    "window_threshold": 0.993973265225624,
+    "window_threshold": 0.9895296690250548,
     "other_generator/clean": {
-      "whole_email_recall": 0.9,
+      "whole_email_recall": 0.98,
       "whole_email_false_positive_rate": 0.04,
       "suspicious_section_recall": 0.42,
       "suspicious_section_legit_flag_rate": 0.0
     },
     "other_generator/padded": {
-      "whole_email_recall": 0.06,
+      "whole_email_recall": 0.04,
       "whole_email_false_positive_rate": 0.0,
-      "suspicious_section_recall": 0.4,
+      "suspicious_section_recall": 0.42,
       "suspicious_section_legit_flag_rate": 0.0
     },
     "zenodo_v3/clean": {
-      "whole_email_recall": 0.99,
-      "whole_email_false_positive_rate": 0.198,
+      "whole_email_recall": 0.98,
+      "whole_email_false_positive_rate": 0.111,
       "suspicious_section_recall": 0.0,
       "suspicious_section_legit_flag_rate": 0.0
     },
     "zenodo_v3/padded": {
-      "whole_email_recall": 0.004,
+      "whole_email_recall": 0.0,
       "whole_email_false_positive_rate": 0.0,
-      "suspicious_section_recall": 0.014,
+      "suspicious_section_recall": 0.016,
       "suspicious_section_legit_flag_rate": 0.0
     }
   }

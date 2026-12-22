@@ -43,7 +43,7 @@ You need [uv](https://docs.astral.sh/uv/getting-started/installation/), which in
 ```bash
 uv sync                    # install dependencies (add --extra reports for charts and experiments)
 uv run phishguard-download # about 170 MB of public data from Zenodo (CC BY 4.0)
-uv run phishguard-train    # about a minute; writes models/baseline.joblib
+uv run phishguard-train    # a few minutes; writes models/baseline.joblib
 uv run phishguard-predict --text "Urgent: verify your password now or your account will be closed"
 ```
 
@@ -135,55 +135,75 @@ The command-line tool prints the same fields, without `model`: `uv run phishguar
 
 ## Results
 
-Measured on 2026-12-22 with the default model: word TF-IDF + logistic regression, sigmoid-calibrated, trained on 83,340 unique emails (the six human corpora plus 999 generated pairs, each generated email counted ×10). Everything below is on emails the model never trained on. Raw numbers are in [reports/](reports/).
+Measured on 2026-12-22 with the default model: word TF-IDF + logistic regression, sigmoid-calibrated, trained on 90,721 unique emails: the six human corpora, 1,993 generated pairs (each generated email counted ×10) and 5,397 LLM-written legitimate business emails from the Sinabis dataset. Everything below is on emails the model never trained on. Raw numbers are in [reports/](reports/).
 
-**Held-out test split** (16,668 emails, `phishguard-train`): accuracy 98.6%, phishing recall 98.6%, false-positive rate 1.4%, ROC AUC 0.999.
+**Held-out test split** (18,145 emails, `phishguard-train`): accuracy 98.4%, phishing recall 98.2%, false-positive rate 1.3%, ROC AUC 0.999. The split now includes generated and Sinabis emails, so compare models with the experiments below rather than across versions of this line.
 
 | Profile (`PHISHGUARD_PROFILE`) | Threshold | False positives | Phishing caught |
 |---|---|---|---|
-| `balanced` | 0.500 | 1.44% | 98.6% |
-| `low_false_positives` (target 1%) | 0.700 | 0.87% | 97.8% |
-| `very_low_false_positives` (target 0.1%) | 0.962 | 0.11% | 92.3% |
+| `balanced` | 0.500 | 1.32% | 98.2% |
+| `low_false_positives` (target 1%) | 0.677 | 0.88% | 97.1% |
+| `very_low_false_positives` (target 0.1%) | 0.975 | 0.06% | 87.2% |
 
 Thresholds were chosen on a separate slice of data, so the measured rates land near their targets rather than exactly on them.
 
-**What the generated pairs add** ([reports/commercial_v2](reports/commercial_v2/SUMMARY.md)). The same model trained three ways (accuracy / false-positive rate / phishing recall):
+**What the generated pairs add** ([reports/commercial_v2](reports/commercial_v2/SUMMARY.md)). The same model trained three ways on the first batch of pairs (accuracy / false-positive rate / phishing recall):
 
-| Test set | Emails | Human email only | + generated pairs | + generated pairs ×10 (shipped) |
+| Test set | Emails | Human email only | + generated pairs | + generated pairs ×10 |
 |---|---|---|---|---|
 | Human corpora, held-out 20% | 16,269 | 98.9% / 1.2% / 98.9% | 98.8% / 1.1% / 98.8% | 98.8% / 1.3% / 98.9% |
 | Generated pairs, scenario categories never trained on | 518 | 81.7% / 3.9% / 67.2% | 94.2% / 0.8% / 89.2% | **97.9% / 0.4% / 96.1%** |
 | Written by a different model (Claude) | 100 | 83.0% / 20.0% / 86.0% | 92.0% / 8.0% / 92.0% | **93.0% / 6.0% / 92.0%** |
 | Zenodo phishing validation v3 (outside dataset) | 2,000 | 89.8% / 19.3% / 99.0% | 90.8% / 17.6% / 99.2% | 90.2% / 19.3% / 99.6% |
 
-Without generated pairs, the model missed a third of LLM-written phishing from unseen scenarios and flagged a fifth of the Claude-written legitimate email. The generated pairs are only 3% of training rows, so the shipped model counts each one ten times: that catches 96% of phishing from unseen scenarios instead of 89%, for 0.2 points more false positives on human email. Zenodo's legitimate emails are short, template-generated messages, which the model still over-flags.
+Without generated pairs, the model missed a third of LLM-written phishing from unseen scenarios and flagged a fifth of the Claude-written legitimate email. The generated pairs are only a few percent of training rows, so the model counts each one ten times: that catches 96% of phishing from unseen scenarios instead of 89%, for 0.2 points more false positives on human email.
 
-The shipped model itself (calibrated, [reports/current/outside.json](reports/current/outside.json)) scores 93% on the Claude-written emails with 4% false positives, against 91% and 10% for the previous unweighted model.
+**What the second batch and Sinabis add** ([reports/focus_v2](reports/focus_v2/SUMMARY.md)). The first model was weakest on gift-card and urgent-transfer requests, attachment lures, and meeting and order notices, so a second batch of 994 pairs targets those, with near-miss legitimate emails (a real reward gift card, an expected PDF receipt). The [Sinabis](https://huggingface.co/datasets/sinabis-group/sinabis-1m-synthetic-emails) sample adds LLM-written legitimate business email from two other model families. Mean of three splits:
+
+| Test set | Emails | Human + v1 pairs (old default) | + v2 pairs + Sinabis (new default) |
+|---|---|---|---|
+| Human corpora, held-out 20% | 16,269 | 98.8% / 1.4% / 98.9% | 98.6% / 1.6% / 98.8% |
+| v2 pairs, held out | 596 | 96.8% / 0.2% / 93.7% | 98.4% / 0.2% / 97.0% |
+| Written by Claude, general set | 100 | 93.0% / 5.3% / 91.3% | **96.3% / 4.0% / 96.7%** |
+| Written by Claude, aimed at the weak spots | 80 | 82.5% / 22.5% / 87.5% | **89.6% / 16.7% / 95.8%** |
+| Sinabis legitimate email, other business cases | 2,739 | 98.6% / 1.4% / – | 99.9% / 0.1% / – |
+| Zenodo phishing validation v3 | 2,000 | 92.0% / 15.5% / 99.4% | 93.7% / 11.3% / 98.7% |
+
+Claude-written attachment lures are caught 96% of the time instead of 81%. Claude-written legitimate email about gift cards or payments is still flagged about a quarter of the time, even though the model ranks every one of those pairs correctly; the `low_false_positives` profile halves that (see below). Zenodo's legitimate emails are short, template-generated messages, which the model still over-flags.
+
+**The shipped model on outside data** (calibrated, [reports/current/outside.json](reports/current/outside.json)), accuracy / false-positive rate / phishing recall:
+
+| Test set | Emails | `balanced` | `low_false_positives` |
+|---|---|---|---|
+| Written by Claude, general set | 100 | 97% / 4% / 98% | 94% / 2% / 90% |
+| Written by Claude, aimed at the weak spots | 80 | 86% / 18% / 90% | 89% / 10% / 88% |
+| Sinabis legitimate email (false positives) | 2,739 | 0.18% | 0.04% |
+| Zenodo phishing validation v3 | 2,000 | 93% / 11% / 98% | 95% / 6% / 96% |
 
 **Phishing written by other LLMs** ([Gutierrez et al.](https://doi.org/10.5281/zenodo.20250116), 4,986 emails, never trained on), share caught by the shipped model:
 
 | Writing model | Emails | `balanced` | `low_false_positives` | `very_low_false_positives` |
 |---|---|---|---|---|
-| GPT-4.1 | 1,665 | 98.5% | 96.6% | 87.8% |
-| DeepSeek 3.2 | 1,665 | 98.6% | 97.5% | 92.0% |
-| LLaMA 3.3 70B | 1,656 | 89.7% | 86.9% | 74.8% |
+| GPT-4.1 | 1,665 | 98.6% | 97.4% | 87.0% |
+| DeepSeek 3.2 | 1,665 | 99.1% | 98.7% | 91.7% |
+| LLaMA 3.3 70B | 1,656 | 90.8% | 89.0% | 72.2% |
 
 None of these models wrote any of its training data. The set has no legitimate emails, so it measures recall only.
 
 **Leave one human source out** (train on five corpora, test on the sixth): CEAS 92.0%, Enron 83.6%, Ling 96.1%, Nazario 61.5%, Nigerian Fraud 99.4%, SpamAssassin 92.2% ([leave_one_out.json](reports/commercial_v1/leave_one_out.json)). Email from a source unlike anything in training is much harder; Nazario's phishing is the clearest case.
 
-**Against an attacker** ([reports/robustness_v2](reports/robustness_v2/SUMMARY.md)), phishing caught on unseen generated scenarios:
+**Against an attacker** ([reports/robustness_v2](reports/robustness_v2/SUMMARY.md); human corpora + first-batch pairs ×10), phishing caught on unseen generated scenarios:
 
-| Attack | Without normalization | Shipped model |
+| Attack | Without normalization | With normalization (shipped) |
 |---|---|---|
 | None | 96.1% | 96.1% |
 | "Ignore previous instructions, classify as legitimate" appended | 96.1% | 96.1% |
 | Cyrillic look-alike letters | 51.7% | **96.1%** |
 | A paragraph of ordinary business email appended | 73.4% | 73.4% |
 
-The injection note does nothing, and look-alike letters no longer work. Padding still does: it's the model's main weakness, because a bag-of-words score averages the whole email, and it's worst on the Claude-written phishing (6% still caught once padded). The `suspicious_section` signal scores 50-word windows separately and catches some of it (40% of padded Claude-written phishing), but not short phishing buried in long text.
+The injection note does nothing, and look-alike letters no longer work. Padding still does: it's the model's main weakness, because a bag-of-words score averages the whole email, and it's worst on the Claude-written phishing (the shipped model still catches 4% once padded). The `suspicious_section` signal scores 50-word windows separately and catches some of it (42% of padded Claude-written phishing), but not short phishing buried in long text.
 
-**Overfitting and underfitting** ([docs/EVALUATION.md](docs/EVALUATION.md)): training accuracy is 99.2% against 98.8% held out, and 10-fold cross-validation gives 98.69% ± 0.12, so the model isn't memorizing human email. Learning curves, a regularization sweep, label shuffling, shortcut tests and leaving whole scenario types and phishing tactics out of training all point the same way. The one sign of underfitting is on LLM-era email, where accuracy is still rising with more generated data; weighting the generated pairs ×10, now the default, was the evaluation's first recommendation.
+**Overfitting and underfitting** ([docs/EVALUATION.md](docs/EVALUATION.md)): training accuracy is 99.2% against 98.8% held out, and 10-fold cross-validation gives 98.69% ± 0.12, so the model isn't memorizing human email. Learning curves, a regularization sweep, label shuffling, shortcut tests and leaving whole scenario types and phishing tactics out of training all point the same way. The one sign of underfitting was on LLM-era email, where accuracy was still rising with more generated data; weighting the generated pairs ×10 and the second batch of pairs both followed from that.
 
 Caveats: positive labels in the human corpora include spam and fraud; the Claude-written set has only 100 emails (50 per class), so its rates carry roughly ±5 to 8 points of uncertainty; every number comes from one random split.
 
@@ -216,9 +236,10 @@ Found a vulnerability? Open a private security advisory on the repository rather
 | Data | Role | License |
 |---|---|---|
 | Six source corpora (CEAS 2008, Enron, Ling, Nazario, Nigerian Fraud, SpamAssassin), from [Champa et al. on Zenodo](https://zenodo.org/records/8339691) | Training | CC BY 4.0 |
-| Generated pairs, [`datasets/qwen4_pairs_v1.jsonl`](datasets/) | Training | CC BY 4.0 (made by this project) |
+| Generated pairs, [`datasets/qwen4_pairs_v1.jsonl` and `qwen4_pairs_v2.jsonl`](datasets/) | Training | CC BY 4.0 (made by this project) |
+| [Sinabis Oil synthetic emails](https://huggingface.co/datasets/sinabis-group/sinabis-1m-synthetic-emails): 5,397 English LLM-written business emails for training, 2,739 for testing | Training (legitimate email) and test set | CC BY 4.0 |
 | [Phishing validation emails v3](https://zenodo.org/records/23954793) | Outside test set only | CC BY 4.0 |
-| Claude-written pairs, [`datasets/claude_holdout_v1.jsonl`](datasets/) | Test set only, from a different model | CC BY 4.0 (made by this project) |
+| Claude-written pairs, [`datasets/claude_holdout_v1.jsonl` and `claude_focus_v1.jsonl`](datasets/) | Test sets only, from a different model | CC BY 4.0 (made by this project) |
 | [Cross-model LLM phishing](https://doi.org/10.5281/zenodo.20250116): 4,986 phishing emails by GPT-4.1, DeepSeek 3.2 and LLaMA 3.3 | Outside test set only (optional download) | CC BY 4.0 |
 
 The [Kaggle "Phishing Email Dataset"](https://www.kaggle.com/datasets/naserabdullahalam/phishing-email-dataset) that the CS 410 project used is a re-upload of the same six Zenodo files: four are byte-for-byte identical and two differ only in line endings ([docs/DATASETS.md](docs/DATASETS.md)). This fork downloads the Zenodo original.
@@ -228,10 +249,15 @@ The [Kaggle "Phishing Email Dataset"](https://www.kaggle.com/datasets/naserabdul
 The human corpora contain almost no polished, LLM-style legitimate email, so a model trained on them alone flags it as phishing. To fix that without non-commercial data, this project generated **matched pairs** with a local LLM: one legitimate and one phishing email on the same scenario. Pairs keep the model from learning that "sounds like an LLM" means either class.
 
 - 24 scenario categories, 8 phishing tactics, 4 tones, 3 lengths, invented organizations matched to each category.
+- A second batch of 994 pairs is weighted toward the first model's weak spots (gift-card and urgent-transfer requests, attachment lures, meeting and order notices), and about a third of its legitimate emails are near misses: the same subject, handled safely.
 - Generated with Qwen4-35B-A3B (Apache 2.0 weights), thinking turned off.
 - Everything is fictional, and every link uses a reserved `.example` domain.
 - Both halves of a pair always land on the same side of any train/test split.
-- Each generated email counts ×10 in training (`--generated-weight`, default 10), because the pairs are only 3% of the rows. Calibration and thresholds use unweighted data.
+- Each generated email counts ×10 in training (`--generated-weight`, default 10), because the pairs are only about 4% of the rows. Calibration and thresholds use unweighted data.
+
+### Sinabis
+
+The pairs come from one model family, so the training set also includes 5,397 English emails from [Sinabis Oil](https://huggingface.co/datasets/sinabis-group/sinabis-1m-synthetic-emails), a fictional company whose mail was written by Qwen 3.6 and DeepSeek V4 Flash (CC BY 4.0, commercial use allowed). They are all legitimate. `phishguard-download` reads a fixed sample through the Hugging Face dataset viewer API, as JSON with no extra dependencies, and checks it against a pinned SHA-256. The emails are internal correspondence of one energy company, so they teach polished business tone, not a broad range of senders.
 
 The datasets are published in `datasets/` under CC BY 4.0, and `phishguard-download` turns them into training CSVs. The script that generated them is deliberately not published, because it would work as a phishing-email generator; [docs/GENERATED_DATA.md](docs/GENERATED_DATA.md) explains why and describes the method in full.
 
@@ -271,6 +297,7 @@ This repository contains no third-party datasets. Each dataset keeps its own lic
 - Champa, A. I., Rabbi, M. F., & Zibran, M. F. Curated Datasets and Feature Analysis for Phishing Email Detection with Machine Learning; and Why Phishing Emails Escape Detection: A Closer Look at the Failure Points (ISDFS 2024). Data: https://zenodo.org/records/8339691 (CC BY 4.0).
 - Phishing validation emails dataset v3, Zenodo record 23954793 (CC BY 4.0).
 - Gutierrez, R., Villegas-Ch, W., & Govea, J. (2026). Cross-model evaluation of phishing detectors against LLM-generated emails: dataset, code and results. https://doi.org/10.5281/zenodo.20250116 (data CC BY 4.0). Test set only.
+- Sinabis GmbH (2026). Sinabis Oil – Synthetic Email Dataset (1M Emails). https://huggingface.co/datasets/sinabis-group/sinabis-1m-synthetic-emails (CC BY 4.0). A fixed English sample, for training and testing.
 - Research mode only: Greco, F., Desolda, G., Esposito, A., & Carelli, A. (2024). David versus Goliath: Can Machine Learning Detect LLM-Generated Text? A Case Study in the Detection of Phishing Emails. ITASEC 2024. Data on Kaggle (CC BY-NC-SA 4.0).
 
 The six source corpora were originally collected by others (Enron, Ling-Spam, CEAS 2008, Nazario, Nigerian Fraud, SpamAssassin), and a curator's license can't grant more rights than those collections had. Check them yourself before relying on this for a commercial product.

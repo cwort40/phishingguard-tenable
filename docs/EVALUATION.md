@@ -124,8 +124,8 @@ The shipped model is well calibrated on email like its training data (ECE 0.003)
 ## Recommendations
 
 1. **Weight the generated pairs ×10 in the default training.** It replicated on three splits, costs 0.13 to 0.22 points of extra human false positives, and fixes the main weakness this evaluation found. *Done; see below.*
-2. **Generate more pairs, aimed at the weak spots:** gift-card and urgent-transfer requests, attachment lures, and meeting and order notices. Accuracy was still rising at 592 training pairs.
-3. **Add a second generator family to the training pairs,** so the model doesn't settle on Qwen's style; the other model's emails are where gains are least certain.
+2. **Generate more pairs, aimed at the weak spots:** gift-card and urgent-transfer requests, attachment lures, and meeting and order notices. Accuracy was still rising at 592 training pairs. *Done; see [the second batch](#the-second-batch-and-sinabis).*
+3. **Add a second generator family to the training pairs,** so the model doesn't settle on Qwen's style; the other model's emails are where gains are least certain. *Partly done: the Sinabis sample adds legitimate email from Qwen 3.6 and DeepSeek V4 Flash. No commercially licensed matched phishing from another family was found (December 2026).*
 4. **Keep C = 1.** C = 10 scored slightly higher on these test sets, but it memorizes more and the gain didn't reach the other model's emails. Choosing it would mean picking a setting by looking at the test data.
 5. **Recalibrate per deployment.** The false-positive profiles hold on email like the training data; on unfamiliar email (Zenodo) they flag more legitimate mail than their targets.
 
@@ -142,11 +142,33 @@ The shipped model retrained with the generated pairs ×10, on the same split as 
 
 These use the calibrated model at the `balanced` threshold. Human email is unchanged within noise, the generated and Claude-written emails improve, and Zenodo gets 1.1 points more false positives. Retrained on the experiment's split (uncalibrated, [reports/commercial_v2](../reports/commercial_v2/SUMMARY.md)), weighting raised accuracy on unseen generated scenarios from 94.2% to 97.9% and padded-phishing recall there from 35.9% to 73.4% ([robustness_v2](../reports/robustness_v2/SUMMARY.md)). Claude-written phishing is still caught only 6% of the time once padded.
 
+## The second batch and Sinabis
+
+Run on 2026-12-22 with `scripts/experiment_focus.py` ([reports/focus_v2](../reports/focus_v2/SUMMARY.md)). Recommendation 2 became a second batch of 994 Qwen pairs, 35% gift-card or urgent-transfer requests and 36% attachment lures, with 26% set in meeting invites or order notices and 370 near-miss legitimate emails ([datasheet](GENERATED_DATA.md#the-second-batch-qwen4_pairs_v2)). Because a batch from the same generator can only be checked so far by its own held-out pairs, Claude wrote a 40-pair test set on the same weak spots (`claude_focus_v1`). Sinabis adds 5,397 legitimate emails written by Qwen 3.6 and DeepSeek V4 Flash.
+
+Four configurations on the same human split, mean of three generated-pair splits, generated rows ×10 (accuracy / false-positive rate / recall, %):
+
+| Test set | Human + v1 | + v2 | + Sinabis | + v2 + Sinabis |
+|---|---|---|---|---|
+| Human corpora, 16,269 | 98.8 / 1.4 / 98.9 | 98.7 / 1.4 / 98.8 | 98.8 / 1.4 / 98.9 | 98.6 / 1.6 / 98.8 |
+| v2 held out, 596 | 96.8 / 0.2 / 93.7 | 98.5 / 0.2 / 97.2 | 96.9 / 0.2 / 94.0 | 98.4 / 0.2 / 97.0 |
+| Claude-written, 100 | 93.0 / 5.3 / 91.3 | 96.7 / 4.0 / 97.3 | 93.7 / 4.7 / 92.0 | 96.3 / 4.0 / 96.7 |
+| Claude focus set, 80 | 82.5 / 22.5 / 87.5 | 87.1 / 20.0 / 94.2 | 84.6 / 19.2 / 88.3 | 89.6 / 16.7 / 95.8 |
+| Claude focus, attachment lures, 32 | 82.3 / 16.7 / 81.2 | 89.6 / 12.5 / 91.7 | 87.5 / 6.2 / 81.2 | 94.8 / 6.2 / 95.8 |
+| Claude focus, gift card or transfer, 28 | 88.1 / 23.8 / 100 | 85.7 / 28.6 / 100 | 86.9 / 26.2 / 100 | 85.7 / 28.6 / 100 |
+| Sinabis legitimate, 2,739 | 98.6 / 1.4 / – | 97.6 / 2.4 / – | 99.9 / 0.1 / – | 99.9 / 0.1 / – |
+| Zenodo v3, 2,000 | 92.0 / 15.5 / 99.4 | 93.2 / 12.5 / 98.8 | 92.7 / 14.1 / 99.4 | 93.7 / 11.3 / 98.7 |
+| Cross-model LLM phishing, 4,986 (recall) | 96.2 | 97.2 | 96.2 | 97.0 |
+
+**Decision: v2 and Sinabis both go into the default.** Together they give the best results on the Claude focus set, Sinabis and Zenodo, and come within half a point of the best everywhere else, for 0.2 points more false positives on human email. v2 does the recall work: Claude-written phishing goes from 91% to 97% caught, and Claude-written attachment lures from 81% to 96%. Neither generator wrote those. Sinabis does the false-positive work. On its own LLM-written business email the number is in-domain and optimistic, but the Zenodo and Claude focus false positives fall too. v2 alone raises Sinabis false positives (1.4% to 2.4%), which is why it ships with Sinabis.
+
+**What didn't improve:** Claude-written *legitimate* email about gift cards or payments. Three or four of the 14 such emails are flagged in every configuration, even though the new default ranks every Claude focus pair correctly (phishing half higher). The training pairs' near misses seem not to transfer to Claude's phrasing of a reward or an approved payment. The shipped model's `low_false_positives` profile halves the false positives on that set (18% to 10%) for 2.5 points of recall ([outside.json](../reports/current/outside.json)).
+
 ## Caveats
 
 - Most parts use one split (seed 42); cross-validation and the weighting replication use others.
-- The Claude-written set has 100 emails, so its rates move in steps of 1 to 2 points and carry wide intervals.
-- All generated training data comes from one model, so "unseen scenarios" are new topics in a familiar style.
+- The Claude-written sets have 100 and 80 emails, so their rates move in steps of 1 to 3 points and carry wide intervals; the 14-pair slices are anecdotes with numbers attached.
+- All generated training pairs come from one model, so "unseen scenarios" are new topics in a familiar style. Sinabis adds two more families, but only for legitimate email from one fictional company.
 - Positive labels in the human corpora include spam and fraud, not only phishing.
 
 ## Reproduce
@@ -155,6 +177,7 @@ These use the calibrated model at the `balanced` threshold. Human email is uncha
 uv sync --extra reports
 uv run python -m scripts.evaluate_fit --part main      # also: learning, complexity, cv, ablation, groups, weighting
 uv run python -m scripts.evaluate_fit --part summary   # charts
+uv run python -m scripts.experiment_focus              # the second batch and Sinabis (about 20 minutes)
 ```
 
 Each part takes 3 to 10 minutes on two CPU cores.

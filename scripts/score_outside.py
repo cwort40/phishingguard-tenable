@@ -19,7 +19,7 @@ from sklearn.metrics import roc_auc_score
 from phishguard.data import load_combined, load_emails, split_emails
 from phishguard.inference import window_scores
 from phishguard.text import combine_email
-from phishguard.train import COMMERCIAL_DATA, GENERATED_DATA
+from phishguard.train import GENERATED_FILES, resolve_default_data
 from scripts.experiment_robustness import PADDING
 
 
@@ -38,16 +38,21 @@ def main():
     parser.add_argument("--models-dir", default="models")
     parser.add_argument("--other-generator", default="data/generated/claude_holdout_v1.csv")
     parser.add_argument("--zenodo", default="data/zenodo_v3/Phishing_validation_emails_v3.csv")
+    parser.add_argument("--claude-focus", default="data/generated/claude_focus_v1.csv")
+    parser.add_argument("--sinabis", default="data/sinabis/test_sample.csv")
     parser.add_argument("--cross-model", default="data/cross_model/llm_phishing.csv")
     parser.add_argument("--output", default="reports/current/outside.json")
     args = parser.parse_args()
 
     model = joblib.load(Path(args.models_dir) / "baseline.joblib")
     info = json.loads((Path(args.models_dir) / "baseline.json").read_text(encoding="utf-8"))
-    _, test = split_emails(load_combined(list(COMMERCIAL_DATA)))
-    sets = {"generated_in_test_split": test[test["source"] == Path(GENERATED_DATA).stem],
+    _, test = split_emails(load_combined(resolve_default_data()))
+    sets = {"generated_in_test_split": test[test["source"].isin({Path(p).stem for p in GENERATED_FILES})],
             "other_generator": load_emails(args.other_generator),
             "zenodo_v3": load_emails(args.zenodo)}
+    for name, path in (("claude_focus", args.claude_focus), ("sinabis_legit", args.sinabis)):
+        if Path(path).is_file():
+            sets[name] = load_emails(path, require_both_classes=False)
     report = {"model_trained_at": info["trained_at"], "generated_weight": info.get("generated_weight", 1.0),
               "results": {}}
     for name, frame in sets.items():

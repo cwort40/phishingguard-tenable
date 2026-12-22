@@ -38,7 +38,7 @@ PhishingGuard is an MCP server that an AI agent calls with email content an atta
 
 ## Residual risks
 
-- **Padding and rewording still evade the model.** Appending one paragraph of ordinary business email cut recall from 96% to 73% on unseen generated scenarios, and from 92% to 6% on Claude-written phishing. The `suspicious_section` signal recovers some padded phishing (40% of padded Claude-written phishing), not all of it. Synonyms and paraphrasing aren't defended at all.
+- **Padding and rewording still evade the model.** Appending one paragraph of ordinary business email cut recall from 96% to 73% on unseen generated scenarios, and with the shipped model from 98% to 4% on Claude-written phishing. The `suspicious_section` signal recovers some padded phishing (42% of padded Claude-written phishing), not all of it. Synonyms and paraphrasing aren't defended at all.
 - **Header checks trust the receiving server.** `Authentication-Results` is only as good as the mail server that added it. Only the topmost header is read, but a file saved from an untrusted source can carry a forged one.
 - **The allowed folder is only as safe as what's in it.** Anything saved there can be read by an agent, so point `PHISHGUARD_ALLOWED_DIR` at a folder that holds only emails.
 - **Pickle.** A safer model format (for example skops) would remove T9's residual risk; it isn't used yet.
@@ -57,7 +57,7 @@ Run on 2026-12-18 against this repository:
 
 | Check | Tool | Result |
 |---|---|---|
-| Unit, integration and security tests | pytest, hypothesis (Python 3.11 and 3.15) | All 126 passed; see `tests/test_security.py`, `tests/test_headers.py`, `tests/test_mcp_server.py` |
+| Unit, integration and security tests | pytest, hypothesis (Python 3.11 and 3.15) | All 128 passed; see `tests/test_security.py`, `tests/test_headers.py`, `tests/test_mcp_server.py` |
 | Static analysis | bandit | No findings; three non-security uses (random splits, MD5 as a publisher transport check, pickle to measure size) annotated with reasons |
 | Dependency vulnerabilities | pip-audit (PyPI advisory data) | No known vulnerabilities on 2026-12-18. A Pillow advisory published afterwards was caught by CI on 2026-12-21 and handled as in the table above |
 | Secrets in history | detect-secrets over every blob in every commit | Only SHA-256 record fingerprints, which are intended; no credentials |

@@ -64,7 +64,7 @@ def client_errors(tool):
     return wrapper
 
 
-server = MCPServer("phishguard", instructions=INSTRUCTIONS, version="0.3.0")
+server = MCPServer("phishguard", instructions=INSTRUCTIONS, version="0.4.0")
 _cache = {}
 
 
