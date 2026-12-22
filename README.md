@@ -212,7 +212,8 @@ Caveats: positive labels in the human corpora include spam and fraud; the Claude
 - **The model reads text only.** For full messages (`analyze_eml_file`, `analyze_raw_email`, `triage_folder`) the header checks cover sender authentication, links and attachment types, but nothing inspects attachment contents, images or QR codes, and `analyze_email` (subject and body only) gets no header checks. Image-only and QR-code phishing get past it.
 - **Word patterns, not understanding.** It scores which words appear. Rewording can evade it, padding a phish with ordinary text usually does (see [Results](#results)), and email unlike its training data scores less reliably: trained without the Nazario corpus, it caught only 61.5% of Nazario's phishing.
 - **Mixed labels.** The human corpora label spam and fraud as positive alongside phishing, so it can't tell a phish from a newsletter-style spam.
-- **Old human email.** The human corpora span 1995 to 2022. Generated pairs add modern, LLM-style email, but they come from one model family (Qwen) and one prompt design.
+- **Old human email.** The human corpora span 1995 to 2022. Generated pairs add modern, LLM-style email, but they come from one model family (Qwen) and one prompt design; the Sinabis sample adds legitimate email from two more families, all from one fictional company.
+- **Legitimate money talk.** Genuine emails about gift cards or payments, in a style it hasn't seen, are still flagged often: 4 of 14 Claude-written examples at `balanced`, 3 of 14 at `low_false_positives`. The matching phishing is always caught.
 - **English only.**
 - **No organization context.** It doesn't know your domains, vendors or allowlists.
 - **Thresholds are estimates.** The false-positive profiles were tuned on one data slice and measured on another; expect your own mail to differ. The Low/Medium/High bands are display bands, not tuned thresholds.
