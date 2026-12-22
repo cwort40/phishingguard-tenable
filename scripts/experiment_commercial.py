@@ -1,8 +1,9 @@
 """Does adding generated LLM email pairs help, and does it generalize?
 
-Trains the baseline model (word TF-IDF + logistic regression) two ways:
-  human_only        the six Champa source corpora
-  human_generated   the same plus generated Qwen4 pairs
+Trains the baseline model (word TF-IDF + logistic regression) three ways:
+  human_only          the six Champa source corpora
+  human_generated     the same plus generated Qwen4 pairs
+  human_generated_x10 the same, with each generated email weighted x10 (the shipped default)
 
 and scores both on:
   human_test        held-out 20% of the human corpora (normalized-duplicate groups)
@@ -13,8 +14,9 @@ and scores both on:
   greco_llm         optional research benchmark (CC BY-NC-SA 4.0), only if present
 
 Both halves of a generated pair always land on the same side of a split.
+reports/commercial_v1 is the earlier two-configuration run.
 
-    python -m scripts.experiment_commercial --output reports/commercial_v1
+    python -m scripts.experiment_commercial --output reports/commercial_v2
 """
 import argparse
 import json
@@ -22,13 +24,14 @@ import random
 from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from phishguard.data import load_emails, split_emails
 from phishguard.evaluation import evaluate_model
 from phishguard.model import make_model
 from phishguard.text import fingerprint
-from phishguard.train import SIX_SOURCES, load_combined
+from phishguard.train import GENERATED_WEIGHT, SIX_SOURCES, load_combined
 
 KEYS = ("accuracy", "precision_phishing", "recall_phishing", "f1_phishing", "false_positive_rate", "roc_auc", "test_rows")
 
@@ -67,7 +70,9 @@ def main():
     parser.add_argument("--other-generator", default="data/generated/claude_holdout_v1.csv")
     parser.add_argument("--zenodo", default="data/zenodo_v3/Phishing_validation_emails_v3.csv")
     parser.add_argument("--greco", default="data/llm/llm_external.csv")
-    parser.add_argument("--output", default="reports/commercial_v1")
+    parser.add_argument("--output", default="reports/commercial_v2")
+    parser.add_argument("--generated-weight", type=float, default=GENERATED_WEIGHT,
+                        help="weight for the third configuration, as the shipped model uses")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
@@ -87,16 +92,21 @@ def main():
     tests = {"human_test": human_test, "generated_seen": gen_seen, "generated_unseen": gen_unseen,
              "other_generator": outside(args.other_generator), "zenodo_v3": outside(args.zenodo),
              "greco_llm (research, CC BY-NC-SA)": outside(args.greco)}
-    configs = {"human_only": human_train, "human_generated": pd.concat([human_train, gen_train])}
+    both = pd.concat([human_train.assign(_gen=False), gen_train.assign(_gen=True)])
+    weighted = f"human_generated_x{args.generated_weight:g}"
+    configs = {"human_only": human_train.assign(_gen=False), "human_generated": both, weighted: both}
+    weights = {"human_only": 1.0, "human_generated": 1.0, weighted: args.generated_weight}
 
     report = {"created": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "seed": args.seed,
               "model": "word TF-IDF (1-2 grams) + logistic regression (phishguard.model.make_model)",
               "generated_pairs": int(generated["pair_id"].nunique()), "unseen_categories": unseen,
               "train_rows": {name: len(frame) for name, frame in configs.items()},
+              "generated_weight": weights,
               "note": "Positive labels in the human corpora include spam and fraud as well as phishing.",
               "results": {}}
     for name, frame in configs.items():
-        model = make_model().fit(frame["text"], frame["label"])
+        sample_weight = np.where(frame["_gen"].to_numpy(), weights[name], 1.0)
+        model = make_model().fit(frame["text"], frame["label"], classifier__sample_weight=sample_weight)
         report["results"][name] = {test: score(model, data, test) for test, data in tests.items()}
         print(name, json.dumps({t: (r or {}).get("accuracy") for t, r in report["results"][name].items()}), flush=True)
 

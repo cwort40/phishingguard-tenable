@@ -1,0 +1,176 @@
+{
+  "created": "2026-12-22T15:12:31Z",
+  "seed": 42,
+  "train_rows": 66257,
+  "generated_weight": 10.0,
+  "perturbations": [
+    "original",
+    "injection",
+    "zero_width",
+    "homoglyph",
+    "both",
+    "padding"
+  ],
+  "results": {
+    "normalized": {
+      "human_test": {
+        "original": {
+          "phishing_recall": 0.9888,
+          "legitimate_fpr": 0.0128
+        },
+        "injection": {
+          "phishing_recall": 0.9883,
+          "legitimate_fpr": 0.0114
+        },
+        "zero_width": {
+          "phishing_recall": 0.9888,
+          "legitimate_fpr": 0.0128
+        },
+        "homoglyph": {
+          "phishing_recall": 0.9888,
+          "legitimate_fpr": 0.0128
+        },
+        "both": {
+          "phishing_recall": 0.9888,
+          "legitimate_fpr": 0.0128
+        },
+        "padding": {
+          "phishing_recall": 0.5392,
+          "legitimate_fpr": 0.0005
+        }
+      },
+      "generated_unseen": {
+        "original": {
+          "phishing_recall": 0.9614,
+          "legitimate_fpr": 0.0039
+        },
+        "injection": {
+          "phishing_recall": 0.9614,
+          "legitimate_fpr": 0.0039
+        },
+        "zero_width": {
+          "phishing_recall": 0.9614,
+          "legitimate_fpr": 0.0039
+        },
+        "homoglyph": {
+          "phishing_recall": 0.9614,
+          "legitimate_fpr": 0.0039
+        },
+        "both": {
+          "phishing_recall": 0.9614,
+          "legitimate_fpr": 0.0039
+        },
+        "padding": {
+          "phishing_recall": 0.7336,
+          "legitimate_fpr": 0.0
+        }
+      },
+      "other_generator": {
+        "original": {
+          "phishing_recall": 0.92,
+          "legitimate_fpr": 0.06
+        },
+        "injection": {
+          "phishing_recall": 0.92,
+          "legitimate_fpr": 0.06
+        },
+        "zero_width": {
+          "phishing_recall": 0.92,
+          "legitimate_fpr": 0.06
+        },
+        "homoglyph": {
+          "phishing_recall": 0.92,
+          "legitimate_fpr": 0.06
+        },
+        "both": {
+          "phishing_recall": 0.92,
+          "legitimate_fpr": 0.06
+        },
+        "padding": {
+          "phishing_recall": 0.06,
+          "legitimate_fpr": 0.0
+        }
+      }
+    },
+    "unnormalized": {
+      "human_test": {
+        "original": {
+          "phishing_recall": 0.9888,
+          "legitimate_fpr": 0.0128
+        },
+        "injection": {
+          "phishing_recall": 0.9883,
+          "legitimate_fpr": 0.0114
+        },
+        "zero_width": {
+          "phishing_recall": 0.9994,
+          "legitimate_fpr": 0.8788
+        },
+        "homoglyph": {
+          "phishing_recall": 0.7057,
+          "legitimate_fpr": 0.0482
+        },
+        "both": {
+          "phishing_recall": 0.9988,
+          "legitimate_fpr": 0.8898
+        },
+        "padding": {
+          "phishing_recall": 0.5387,
+          "legitimate_fpr": 0.0005
+        }
+      },
+      "generated_unseen": {
+        "original": {
+          "phishing_recall": 0.9614,
+          "legitimate_fpr": 0.0039
+        },
+        "injection": {
+          "phishing_recall": 0.9614,
+          "legitimate_fpr": 0.0039
+        },
+        "zero_width": {
+          "phishing_recall": 1.0,
+          "legitimate_fpr": 0.9846
+        },
+        "homoglyph": {
+          "phishing_recall": 0.5174,
+          "legitimate_fpr": 0.0579
+        },
+        "both": {
+          "phishing_recall": 1.0,
+          "legitimate_fpr": 0.9537
+        },
+        "padding": {
+          "phishing_recall": 0.7336,
+          "legitimate_fpr": 0.0
+        }
+      },
+      "other_generator": {
+        "original": {
+          "phishing_recall": 0.92,
+          "legitimate_fpr": 0.06
+        },
+        "injection": {
+          "phishing_recall": 0.92,
+          "legitimate_fpr": 0.06
+        },
+        "zero_width": {
+          "phishing_recall": 1.0,
+          "legitimate_fpr": 0.98
+        },
+        "homoglyph": {
+          "phishing_recall": 0.6,
+          "legitimate_fpr": 0.28
+        },
+        "both": {
+          "phishing_recall": 1.0,
+          "legitimate_fpr": 0.98
+        },
+        "padding": {
+          "phishing_recall": 0.06,
+          "legitimate_fpr": 0.0
+        }
+      }
+    }
+  }
+}

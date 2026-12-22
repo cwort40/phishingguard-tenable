@@ -1,6 +1,8 @@
 # Model evaluation: fit, generalization and shortcuts
 
-Run on 2026-12-21 with `scripts/evaluate_fit.py`. Raw numbers are in [reports/evaluation_v1](../reports/evaluation_v1/). Everything uses the default recipe (word TF-IDF 1–2 grams, 50,000 features, logistic regression with C = 1, balanced class weights) and the commercial training data: six human corpora plus 999 generated pairs.
+Run on 2026-12-21 with `scripts/evaluate_fit.py`. Raw numbers are in [reports/evaluation_v1](../reports/evaluation_v1/). Everything uses the default recipe at the time (word TF-IDF 1–2 grams, 50,000 features, logistic regression with C = 1, balanced class weights, every email weighted equally) and the commercial training data: six human corpora plus 999 generated pairs.
+
+**Update, 2026-12-22:** recommendation 1 is now the default. Each generated email counts ×10 in training; see [After the change](#after-the-change) for the shipped model's numbers.
 
 ## Verdict
 
@@ -106,9 +108,9 @@ Each category group holds the four categories named. Gift-card requests are the 
 
 | Weight | Human held-out (acc / FP) | Generated unseen (acc / recall) | Another model | Zenodo FP |
 |---|---|---|---|---|
-| ×1 (current) | 98.84% / 1.15% | 94.2% / 89.2% | 92% | 17.6% |
+| ×1 (old default) | 98.84% / 1.15% | 94.2% / 89.2% | 92% | 17.6% |
 | ×3 | 98.82% / 1.25% | 96.5% / 93.4% | 92% | 19.5% |
-| ×10 | 98.81% / 1.28% | 97.9% / 96.1% | 93% | 19.3% |
+| ×10 (new default) | 98.81% / 1.28% | 97.9% / 96.1% | 93% | 19.3% |
 | ×30 | 98.75% / 1.34% | 98.1% / 96.9% | 94% | 18.2% |
 
 Replicated on two more splits with different unseen categories (seed 7 and seed 123): ×10 raised unseen-scenario accuracy from 91.4% to 96.9% and from 95.4% to 98.3%. Human-email accuracy went from 98.82% to 98.75% and from 98.80% to 98.72%, and human false positives rose from 1.45% to 1.58% and from 1.22% to 1.44%. The other model's emails stayed at 92% on both, so that improvement isn't confirmed.
@@ -121,11 +123,24 @@ The shipped model is well calibrated on email like its training data (ECE 0.003)
 
 ## Recommendations
 
-1. **Weight the generated pairs ×10 in the default training.** It replicated on three splits, costs 0.13 to 0.22 points of extra human false positives, and fixes the main weakness this evaluation found.
+1. **Weight the generated pairs ×10 in the default training.** It replicated on three splits, costs 0.13 to 0.22 points of extra human false positives, and fixes the main weakness this evaluation found. *Done; see below.*
 2. **Generate more pairs, aimed at the weak spots:** gift-card and urgent-transfer requests, attachment lures, and meeting and order notices. Accuracy was still rising at 592 training pairs.
 3. **Add a second generator family to the training pairs,** so the model doesn't settle on Qwen's style; the other model's emails are where gains are least certain.
 4. **Keep C = 1.** C = 10 scored slightly higher on these test sets, but it memorizes more and the gain didn't reach the other model's emails. Choosing it would mean picking a setting by looking at the test data.
 5. **Recalibrate per deployment.** The false-positive profiles hold on email like the training data; on unfamiliar email (Zenodo) they flag more legitimate mail than their targets.
+
+## After the change
+
+The shipped model retrained with the generated pairs ×10, on the same split as before ([reports/current](../reports/current/)):
+
+| Test set | Old shipped model (×1) | New shipped model (×10) |
+|---|---|---|
+| Held-out test split, 16,668 emails (acc / FP / recall) | 98.6% / 1.47% / 98.7% | 98.6% / 1.44% / 98.6% |
+| Generated pairs in that split, 402 emails | 96.8% / 2.6% / 96.1% | 99.0% / 0.0% / 98.1% |
+| Claude-written, 100 emails | 91% / 10% / 92% | 93% / 4% / 90% |
+| Zenodo v3, 2,000 emails | 90.1% / 18.7% / 98.8% | 89.6% / 19.8% / 99.0% |
+
+These use the calibrated model at the `balanced` threshold. Human email is unchanged within noise, the generated and Claude-written emails improve, and Zenodo gets 1.1 points more false positives. Retrained on the experiment's split (uncalibrated, [reports/commercial_v2](../reports/commercial_v2/SUMMARY.md)), weighting raised accuracy on unseen generated scenarios from 94.2% to 97.9% and padded-phishing recall there from 35.9% to 73.4% ([robustness_v2](../reports/robustness_v2/SUMMARY.md)). Claude-written phishing is still caught only 6% of the time once padded.
 
 ## Caveats
 

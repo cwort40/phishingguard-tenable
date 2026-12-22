@@ -1,0 +1,102 @@
+{
+  "window_threshold": 0.9112898729422899,
+  "window_words": 50,
+  "stride": 25,
+  "generated_weight": 10.0,
+  "human_test": {
+    "whole_email": {
+      "clean": {
+        "phishing_recall": 0.9887,
+        "legitimate_fpr": 0.0129
+      },
+      "padded": {
+        "phishing_recall": 0.5425,
+        "legitimate_fpr": 0.0005
+      }
+    },
+    "worst_window_at_0.5": {
+      "clean": {
+        "phishing_recall": 0.9969,
+        "legitimate_fpr": 0.2653
+      },
+      "padded": {
+        "phishing_recall": 0.867,
+        "legitimate_fpr": 0.2534
+      }
+    },
+    "worst_window_tuned": {
+      "clean": {
+        "phishing_recall": 0.9902,
+        "legitimate_fpr": 0.0227
+      },
+      "padded": {
+        "phishing_recall": 0.7041,
+        "legitimate_fpr": 0.0114
+      }
+    }
+  },
+  "generated_unseen": {
+    "whole_email": {
+      "clean": {
+        "phishing_recall": 0.9537,
+        "legitimate_fpr": 0.0077
+      },
+      "padded": {
+        "phishing_recall": 0.7297,
+        "legitimate_fpr": 0.0
+      }
+    },
+    "worst_window_at_0.5": {
+      "clean": {
+        "phishing_recall": 1.0,
+        "legitimate_fpr": 0.3282
+      },
+      "padded": {
+        "phishing_recall": 1.0,
+        "legitimate_fpr": 0.3166
+      }
+    },
+    "worst_window_tuned": {
+      "clean": {
+        "phishing_recall": 0.9614,
+        "legitimate_fpr": 0.0425
+      },
+      "padded": {
+        "phishing_recall": 0.9035,
+        "legitimate_fpr": 0.0386
+      }
+    }
+  },
+  "other_generator": {
+    "whole_email": {
+      "clean": {
+        "phishing_recall": 0.92,
+        "legitimate_fpr": 0.08
+      },
+      "padded": {
+        "phishing_recall": 0.06,
+        "legitimate_fpr": 0.0
+      }
+    },
+    "worst_window_at_0.5": {
+      "clean": {
+        "phishing_recall": 0.94,
+        "legitimate_fpr": 0.18
+      },
+      "padded": {
+        "phishing_recall": 0.92,
+        "legitimate_fpr": 0.12
+      }
+    },
+    "worst_window_tuned": {
+      "clean": {
+        "phishing_recall": 0.92,
+        "legitimate_fpr": 0.08
+      },
+      "padded": {
+        "phishing_recall": 0.32,
+        "legitimate_fpr": 0.0
+      }
+    }
+  }
+}

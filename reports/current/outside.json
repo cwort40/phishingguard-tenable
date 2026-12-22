@@ -1,0 +1,102 @@
+{
+  "model_trained_at": "2026-12-22T15:05:21Z",
+  "generated_weight": 10.0,
+  "results": {
+    "generated_in_test_split": {
+      "balanced": {
+        "n": 402,
+        "accuracy": 0.99,
+        "false_positive_rate": 0.0,
+        "recall": 0.9806,
+        "roc_auc": 0.9988
+      },
+      "low_false_positives": {
+        "n": 402,
+        "accuracy": 0.99,
+        "false_positive_rate": 0.0,
+        "recall": 0.9806,
+        "roc_auc": 0.9988
+      },
+      "very_low_false_positives": {
+        "n": 402,
+        "accuracy": 0.9453,
+        "false_positive_rate": 0.0,
+        "recall": 0.8932,
+        "roc_auc": 0.9988
+      }
+    },
+    "other_generator": {
+      "balanced": {
+        "n": 100,
+        "accuracy": 0.93,
+        "false_positive_rate": 0.04,
+        "recall": 0.9,
+        "roc_auc": 0.9856
+      },
+      "low_false_positives": {
+        "n": 100,
+        "accuracy": 0.93,
+        "false_positive_rate": 0.04,
+        "recall": 0.9,
+        "roc_auc": 0.9856
+      },
+      "very_low_false_positives": {
+        "n": 100,
+        "accuracy": 0.83,
+        "false_positive_rate": 0.0,
+        "recall": 0.66,
+        "roc_auc": 0.9856
+      }
+    },
+    "zenodo_v3": {
+      "balanced": {
+        "n": 2000,
+        "accuracy": 0.896,
+        "false_positive_rate": 0.198,
+        "recall": 0.99,
+        "roc_auc": 0.9832
+      },
+      "low_false_positives": {
+        "n": 2000,
+        "accuracy": 0.9195,
+        "false_positive_rate": 0.134,
+        "recall": 0.973,
+        "roc_auc": 0.9832
+      },
+      "very_low_false_positives": {
+        "n": 2000,
+        "accuracy": 0.9175,
+        "false_positive_rate": 0.035,
+        "recall": 0.87,
+        "roc_auc": 0.9832
+      }
+    }
+  },
+  "padding": {
+    "window_threshold": 0.993973265225624,
+    "other_generator/clean": {
+      "whole_email_recall": 0.9,
+      "whole_email_false_positive_rate": 0.04,
+      "suspicious_section_recall": 0.42,
+      "suspicious_section_legit_flag_rate": 0.0
+    },
+    "other_generator/padded": {
+      "whole_email_recall": 0.06,
+      "whole_email_false_positive_rate": 0.0,
+      "suspicious_section_recall": 0.4,
+      "suspicious_section_legit_flag_rate": 0.0
+    },
+    "zenodo_v3/clean": {
+      "whole_email_recall": 0.99,
+      "whole_email_false_positive_rate": 0.198,
+      "suspicious_section_recall": 0.0,
+      "suspicious_section_legit_flag_rate": 0.0
+    },
+    "zenodo_v3/padded": {
+      "whole_email_recall": 0.004,
+      "whole_email_false_positive_rate": 0.0,
+      "suspicious_section_recall": 0.014,
+      "suspicious_section_legit_flag_rate": 0.0
+    }
+  }
+}

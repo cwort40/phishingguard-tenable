@@ -1,0 +1,171 @@
+{
+  "created": "2026-12-22T15:07:44Z",
+  "seed": 42,
+  "model": "word TF-IDF (1-2 grams) + logistic regression (phishguard.model.make_model)",
+  "generated_pairs": 999,
+  "unseen_categories": [
+    "IT helpdesk ticket or system maintenance",
+    "conference or webinar registration",
+    "invoice or accounts payable",
+    "job application or recruiter outreach",
+    "team announcement or policy reminder from HR",
+    "travel booking or itinerary change"
+  ],
+  "train_rows": {
+    "human_only": 65073,
+    "human_generated": 66257,
+    "human_generated_x10": 66257
+  },
+  "generated_weight": {
+    "human_only": 1.0,
+    "human_generated": 1.0,
+    "human_generated_x10": 10.0
+  },
+  "note": "Positive labels in the human corpora include spam and fraud as well as phishing.",
+  "results": {
+    "human_only": {
+      "human_test": {
+        "accuracy": 0.98869,
+        "precision_phishing": 0.989085,
+        "recall_phishing": 0.989085,
+        "f1_phishing": 0.989085,
+        "false_positive_rate": 0.011735,
+        "roc_auc": 0.999436,
+        "test_rows": 16269
+      },
+      "generated_seen": {
+        "accuracy": 0.800676,
+        "precision_phishing": 0.766467,
+        "recall_phishing": 0.864865,
+        "f1_phishing": 0.812698,
+        "false_positive_rate": 0.263514,
+        "roc_auc": 0.879702,
+        "test_rows": 296
+      },
+      "generated_unseen": {
+        "accuracy": 0.816602,
+        "precision_phishing": 0.945652,
+        "recall_phishing": 0.671815,
+        "f1_phishing": 0.785553,
+        "false_positive_rate": 0.03861,
+        "roc_auc": 0.928952,
+        "test_rows": 518
+      },
+      "other_generator": {
+        "accuracy": 0.83,
+        "precision_phishing": 0.811321,
+        "recall_phishing": 0.86,
+        "f1_phishing": 0.834951,
+        "false_positive_rate": 0.2,
+        "roc_auc": 0.8836,
+        "test_rows": 100
+      },
+      "zenodo_v3": {
+        "accuracy": 0.8985,
+        "precision_phishing": 0.836855,
+        "recall_phishing": 0.99,
+        "f1_phishing": 0.907009,
+        "false_positive_rate": 0.193,
+        "roc_auc": 0.96767,
+        "test_rows": 2000
+      },
+      "greco_llm (research, CC BY-NC-SA)": null
+    },
+    "human_generated": {
+      "human_test": {
+        "accuracy": 0.988383,
+        "precision_phishing": 0.989311,
+        "recall_phishing": 0.988255,
+        "f1_phishing": 0.988783,
+        "false_positive_rate": 0.01148,
+        "roc_auc": 0.99942,
+        "test_rows": 16269
+      },
+      "generated_seen": {
+        "accuracy": 0.962838,
+        "precision_phishing": 0.972414,
+        "recall_phishing": 0.952703,
+        "f1_phishing": 0.962457,
+        "false_positive_rate": 0.027027,
+        "roc_auc": 0.995617,
+        "test_rows": 296
+      },
+      "generated_unseen": {
+        "accuracy": 0.942085,
+        "precision_phishing": 0.991416,
+        "recall_phishing": 0.891892,
+        "f1_phishing": 0.939024,
+        "false_positive_rate": 0.007722,
+        "roc_auc": 0.992591,
+        "test_rows": 518
+      },
+      "other_generator": {
+        "accuracy": 0.92,
+        "precision_phishing": 0.92,
+        "recall_phishing": 0.92,
+        "f1_phishing": 0.92,
+        "false_positive_rate": 0.08,
+        "roc_auc": 0.956,
+        "test_rows": 100
+      },
+      "zenodo_v3": {
+        "accuracy": 0.908,
+        "precision_phishing": 0.849315,
+        "recall_phishing": 0.992,
+        "f1_phishing": 0.915129,
+        "false_positive_rate": 0.176,
+        "roc_auc": 0.978721,
+        "test_rows": 2000
+      },
+      "greco_llm (research, CC BY-NC-SA)": null
+    },
+    "human_generated_x10": {
+      "human_test": {
+        "accuracy": 0.988075,
+        "precision_phishing": 0.988145,
+        "recall_phishing": 0.988848,
+        "f1_phishing": 0.988496,
+        "false_positive_rate": 0.012755,
+        "roc_auc": 0.999396,
+        "test_rows": 16269
+      },
+      "generated_seen": {
+        "accuracy": 0.989865,
+        "precision_phishing": 1.0,
+        "recall_phishing": 0.97973,
+        "f1_phishing": 0.989761,
+        "false_positive_rate": 0.0,
+        "roc_auc": 0.998585,
+        "test_rows": 296
+      },
+      "generated_unseen": {
+        "accuracy": 0.978764,
+        "precision_phishing": 0.996,
+        "recall_phishing": 0.96139,
+        "f1_phishing": 0.978389,
+        "false_positive_rate": 0.003861,
+        "roc_auc": 0.998673,
+        "test_rows": 518
+      },
+      "other_generator": {
+        "accuracy": 0.93,
+        "precision_phishing": 0.938776,
+        "recall_phishing": 0.92,
+        "f1_phishing": 0.929293,
+        "false_positive_rate": 0.06,
+        "roc_auc": 0.9864,
+        "test_rows": 100
+      },
+      "zenodo_v3": {
+        "accuracy": 0.9015,
+        "precision_phishing": 0.837679,
+        "recall_phishing": 0.996,
+        "f1_phishing": 0.910005,
+        "false_positive_rate": 0.193,
+        "roc_auc": 0.985125,
+        "test_rows": 2000
+      },
+      "greco_llm (research, CC BY-NC-SA)": null
+    }
+  }
+}

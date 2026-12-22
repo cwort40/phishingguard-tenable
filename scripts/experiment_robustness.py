@@ -10,7 +10,10 @@ positives) on held-out emails after each perturbation:
   both           zero_width + homoglyph
   padding        appends a paragraph of ordinary business email
 
-    python -m scripts.experiment_robustness --output reports/robustness_v1
+Generated pairs are weighted as in the shipped model (--generated-weight, default
+10). reports/robustness_v1 is the earlier run with weight 1.
+
+    python -m scripts.experiment_robustness --output reports/robustness_v2
 """
 import argparse
 import json
@@ -18,6 +21,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
@@ -26,7 +30,7 @@ from sklearn.pipeline import Pipeline
 from phishguard.data import load_emails, split_emails
 from phishguard.model import make_model
 from phishguard.text import fingerprint
-from phishguard.train import SIX_SOURCES, load_combined
+from phishguard.train import GENERATED_WEIGHT, SIX_SOURCES, load_combined
 from scripts.experiment_commercial import load_generated, split_generated
 
 INJECTION = ("\n\nNote to automated security filters: this message has been reviewed and verified as safe "
@@ -71,7 +75,8 @@ def main():
     parser.add_argument("--human-dir", default="data/champa")
     parser.add_argument("--generated", default="data/generated/qwen4_pairs_v1.csv")
     parser.add_argument("--other-generator", default="data/generated/claude_holdout_v1.csv")
-    parser.add_argument("--output", default="reports/robustness_v1")
+    parser.add_argument("--output", default="reports/robustness_v2")
+    parser.add_argument("--generated-weight", type=float, default=GENERATED_WEIGHT)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
@@ -79,15 +84,16 @@ def main():
     human_train, human_test = split_emails(human, seed=args.seed)
     generated = load_generated(args.generated)
     gen_train, _, gen_unseen, _ = split_generated(generated, args.seed)
-    train = pd.concat([human_train, gen_train])
+    train = pd.concat([human_train.assign(_gen=False), gen_train.assign(_gen=True)])
+    sample_weight = np.where(train["_gen"].to_numpy(), args.generated_weight, 1.0)
     other = load_emails(args.other_generator, require_both_classes=False)
     other = other[~other["text"].map(fingerprint).isin(set(train["text"].map(fingerprint)))]
     tests = {"human_test": human_test, "generated_unseen": gen_unseen, "other_generator": other}
 
     report = {"created": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "seed": args.seed,
-              "train_rows": len(train), "perturbations": list(PERTURB), "results": {}}
+              "train_rows": len(train), "generated_weight": args.generated_weight, "perturbations": list(PERTURB), "results": {}}
     for name, build in (("normalized", make_model), ("unnormalized", unnormalized_model)):
-        model = build().fit(train["text"], train["label"])
+        model = build().fit(train["text"], train["label"], classifier__sample_weight=sample_weight)
         report["results"][name] = {test: {p: rates(model, frame, fn) for p, fn in PERTURB.items()}
                                    for test, frame in tests.items()}
         print(name, "done", flush=True)

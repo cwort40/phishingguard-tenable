@@ -36,7 +36,7 @@ Four read-only tools. `analyze_email` scores a subject and body. `analyze_raw_em
 
 ## How it works
 
-Everything runs on the user's machine and makes no network calls. A word TF-IDF + logistic regression model, calibrated on held-out data, trains in about a minute on six public corpora (CC BY 4.0) plus 999 matched legitimate/phishing pairs the project generated with an open-weight model and published. On held-out data it reaches 98.6% accuracy at a 1.5% false-positive rate, and 92% on emails written by a different LLM than the one that made its training pairs. Invisible characters and Cyrillic look-alike letters are normalized away, so they don't evade it.
+Everything runs on the user's machine and makes no network calls. A word TF-IDF + logistic regression model, calibrated on held-out data, trains in about a minute on six public corpora (CC BY 4.0) plus 999 matched legitimate/phishing pairs the project generated with an open-weight model and published. On held-out data it reaches 98.6% accuracy at a 1.4% false-positive rate, and 93% on emails written by a different LLM than the one that made its training pairs. Invisible characters and Cyrillic look-alike letters are normalized away, so they don't evade it.
 
 ## Security
 
