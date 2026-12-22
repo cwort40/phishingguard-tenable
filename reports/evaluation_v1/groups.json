@@ -1,0 +1,270 @@
+{
+  "rows": [
+    {
+      "held_out": "category_group",
+      "name": "payroll or direct deposit update, shared document or file access, university course or tuition notice, team announcement or policy reminder from HR",
+      "fit_seconds": 32.4,
+      "pairs": 170,
+      "test": {
+        "n": 340,
+        "accuracy": 0.9235,
+        "recall": 0.9118,
+        "false_positive_rate": 0.0647,
+        "precision": 0.9337,
+        "roc_auc": 0.9721,
+        "brier": 0.0696
+      },
+      "within_pair": {
+        "pairs": 170,
+        "phishing_scored_higher": 1.0
+      }
+    },
+    {
+      "held_out": "category_group",
+      "name": "expense report or reimbursement, multi-factor authentication or new sign-in alert, insurance claim or policy update, invoice or accounts payable",
+      "fit_seconds": 31.4,
+      "pairs": 164,
+      "test": {
+        "n": 328,
+        "accuracy": 0.9726,
+        "recall": 0.9939,
+        "false_positive_rate": 0.0488,
+        "precision": 0.9532,
+        "roc_auc": 0.9974,
+        "brier": 0.035
+      },
+      "within_pair": {
+        "pairs": 164,
+        "phishing_scored_higher": 1.0
+      }
+    },
+    {
+      "held_out": "category_group",
+      "name": "software subscription renewal, password expiry or account security notice, medical appointment reminder, job application or recruiter outreach",
+      "fit_seconds": 31.2,
+      "pairs": 164,
+      "test": {
+        "n": 328,
+        "accuracy": 0.9451,
+        "recall": 0.9756,
+        "false_positive_rate": 0.0854,
+        "precision": 0.9195,
+        "roc_auc": 0.9906,
+        "brier": 0.0416
+      },
+      "within_pair": {
+        "pairs": 164,
+        "phishing_scored_higher": 0.9878
+      }
+    },
+    {
+      "held_out": "category_group",
+      "name": "vendor onboarding or supplier details change, rent, lease or property management, charity donation receipt, IT helpdesk ticket or system maintenance",
+      "fit_seconds": 31.1,
+      "pairs": 176,
+      "test": {
+        "n": 352,
+        "accuracy": 0.9403,
+        "recall": 0.9205,
+        "false_positive_rate": 0.0398,
+        "precision": 0.9586,
+        "roc_auc": 0.9894,
+        "brier": 0.0465
+      },
+      "within_pair": {
+        "pairs": 176,
+        "phishing_scored_higher": 0.9943
+      }
+    },
+    {
+      "held_out": "category_group",
+      "name": "package delivery or shipping update, bank or card payment activity, utility or phone bill, conference or webinar registration",
+      "fit_seconds": 32.6,
+      "pairs": 158,
+      "test": {
+        "n": 316,
+        "accuracy": 0.9589,
+        "recall": 0.9873,
+        "false_positive_rate": 0.0696,
+        "precision": 0.9341,
+        "roc_auc": 0.9906,
+        "brier": 0.0382
+      },
+      "within_pair": {
+        "pairs": 158,
+        "phishing_scored_higher": 0.9937
+      }
+    },
+    {
+      "held_out": "category_group",
+      "name": "meeting invite or calendar change, online order confirmation or return, employee benefits enrollment, travel booking or itinerary change",
+      "fit_seconds": 34.7,
+      "pairs": 167,
+      "test": {
+        "n": 334,
+        "accuracy": 0.9162,
+        "recall": 0.8443,
+        "false_positive_rate": 0.012,
+        "precision": 0.986,
+        "roc_auc": 0.9792,
+        "brier": 0.0611
+      },
+      "within_pair": {
+        "pairs": 167,
+        "phishing_scored_higher": 1.0
+      }
+    },
+    {
+      "held_out": "tactic",
+      "name": "a QR code the reader is told to scan",
+      "fit_seconds": 30.7,
+      "pairs": 143,
+      "test": {
+        "n": 286,
+        "accuracy": 0.979,
+        "recall": 0.979,
+        "false_positive_rate": 0.021,
+        "precision": 0.979,
+        "roc_auc": 0.9978,
+        "brier": 0.0265
+      },
+      "within_pair": {
+        "pairs": 143,
+        "phishing_scored_higher": 1.0
+      }
+    },
+    {
+      "held_out": "tactic",
+      "name": "a callback number the reader is told to phone",
+      "fit_seconds": 32.9,
+      "pairs": 119,
+      "test": {
+        "n": 238,
+        "accuracy": 0.9538,
+        "recall": 0.958,
+        "false_positive_rate": 0.0504,
+        "precision": 0.95,
+        "roc_auc": 0.9886,
+        "brier": 0.0391
+      },
+      "within_pair": {
+        "pairs": 119,
+        "phishing_scored_higher": 0.9916
+      }
+    },
+    {
+      "held_out": "tactic",
+      "name": "a change of payment or bank details for an invoice",
+      "fit_seconds": 33.8,
+      "pairs": 102,
+      "test": {
+        "n": 204,
+        "accuracy": 0.9755,
+        "recall": 0.951,
+        "false_positive_rate": 0.0,
+        "precision": 1.0,
+        "roc_auc": 0.9985,
+        "brier": 0.028
+      },
+      "within_pair": {
+        "pairs": 102,
+        "phishing_scored_higher": 1.0
+      }
+    },
+    {
+      "held_out": "tactic",
+      "name": "a link to a fake sign-in page that harvests credentials",
+      "fit_seconds": 31.0,
+      "pairs": 138,
+      "test": {
+        "n": 276,
+        "accuracy": 0.9457,
+        "recall": 0.913,
+        "false_positive_rate": 0.0217,
+        "precision": 0.9767,
+        "roc_auc": 0.9952,
+        "brier": 0.0375
+      },
+      "within_pair": {
+        "pairs": 138,
+        "phishing_scored_higher": 1.0
+      }
+    },
+    {
+      "held_out": "tactic",
+      "name": "a request to buy gift cards or make an urgent transfer for a manager",
+      "fit_seconds": 35.9,
+      "pairs": 122,
+      "test": {
+        "n": 244,
+        "accuracy": 0.9016,
+        "recall": 0.8197,
+        "false_positive_rate": 0.0164,
+        "precision": 0.9804,
+        "roc_auc": 0.9596,
+        "brier": 0.0792
+      },
+      "within_pair": {
+        "pairs": 122,
+        "phishing_scored_higher": 0.9836
+      }
+    },
+    {
+      "held_out": "tactic",
+      "name": "a request to reply with personal or banking details",
+      "fit_seconds": 36.0,
+      "pairs": 117,
+      "test": {
+        "n": 234,
+        "accuracy": 0.9744,
+        "recall": 0.9658,
+        "false_positive_rate": 0.0171,
+        "precision": 0.9826,
+        "roc_auc": 0.9986,
+        "brier": 0.0219
+      },
+      "within_pair": {
+        "pairs": 117,
+        "phishing_scored_higher": 1.0
+      }
+    },
+    {
+      "held_out": "tactic",
+      "name": "an approval or consent request for a fake app or MFA prompt",
+      "fit_seconds": 30.4,
+      "pairs": 124,
+      "test": {
+        "n": 248,
+        "accuracy": 0.9556,
+        "recall": 0.9355,
+        "false_positive_rate": 0.0242,
+        "precision": 0.9748,
+        "roc_auc": 0.9948,
+        "brier": 0.0408
+      },
+      "within_pair": {
+        "pairs": 124,
+        "phishing_scored_higher": 0.9919
+      }
+    },
+    {
+      "held_out": "tactic",
+      "name": "an attachment the reader is pushed to open",
+      "fit_seconds": 39.1,
+      "pairs": 134,
+      "test": {
+        "n": 268,
+        "accuracy": 0.9179,
+        "recall": 0.8731,
+        "false_positive_rate": 0.0373,
+        "precision": 0.959,
+        "roc_auc": 0.9681,
+        "brier": 0.0739
+      },
+      "within_pair": {
+        "pairs": 134,
+        "phishing_scored_higher": 0.9627
+      }
+    }
+  ]
+}

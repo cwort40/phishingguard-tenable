@@ -1,0 +1,210 @@
+{
+  "7": {
+    "unseen_categories": [
+      "bank or card payment activity",
+      "charity donation receipt",
+      "employee benefits enrollment",
+      "meeting invite or calendar change",
+      "online order confirmation or return",
+      "travel booking or itinerary change"
+    ],
+    "x1": {
+      "train": {
+        "n": 66317,
+        "accuracy": 0.9921,
+        "recall": 0.9925,
+        "false_positive_rate": 0.0083,
+        "precision": 0.9922,
+        "roc_auc": 0.9996,
+        "brier": 0.0103
+      },
+      "human_test": {
+        "n": 16269,
+        "accuracy": 0.9882,
+        "recall": 0.9907,
+        "false_positive_rate": 0.0145,
+        "precision": 0.9865,
+        "roc_auc": 0.9992,
+        "brier": 0.0121
+      },
+      "generated_unseen": {
+        "n": 444,
+        "accuracy": 0.9144,
+        "recall": 0.8829,
+        "false_positive_rate": 0.0541,
+        "precision": 0.9423,
+        "roc_auc": 0.9621,
+        "brier": 0.0713
+      },
+      "other_generator": {
+        "n": 100,
+        "accuracy": 0.92,
+        "recall": 0.92,
+        "false_positive_rate": 0.08,
+        "precision": 0.92,
+        "roc_auc": 0.9428,
+        "brier": 0.0951
+      },
+      "zenodo_v3": {
+        "n": 2000,
+        "accuracy": 0.905,
+        "recall": 0.992,
+        "false_positive_rate": 0.182,
+        "precision": 0.845,
+        "roc_auc": 0.9725,
+        "brier": 0.0841
+      }
+    },
+    "x10": {
+      "train": {
+        "n": 66317,
+        "accuracy": 0.9915,
+        "recall": 0.9927,
+        "false_positive_rate": 0.0098,
+        "precision": 0.9909,
+        "roc_auc": 0.9996,
+        "brier": 0.0104
+      },
+      "human_test": {
+        "n": 16269,
+        "accuracy": 0.9875,
+        "recall": 0.9906,
+        "false_positive_rate": 0.0158,
+        "precision": 0.9854,
+        "roc_auc": 0.9992,
+        "brier": 0.0125
+      },
+      "generated_unseen": {
+        "n": 444,
+        "accuracy": 0.9685,
+        "recall": 0.9505,
+        "false_positive_rate": 0.0135,
+        "precision": 0.986,
+        "roc_auc": 0.9906,
+        "brier": 0.0261
+      },
+      "other_generator": {
+        "n": 100,
+        "accuracy": 0.92,
+        "recall": 0.92,
+        "false_positive_rate": 0.08,
+        "precision": 0.92,
+        "roc_auc": 0.9776,
+        "brier": 0.0663
+      },
+      "zenodo_v3": {
+        "n": 2000,
+        "accuracy": 0.9095,
+        "recall": 0.993,
+        "false_positive_rate": 0.174,
+        "precision": 0.8509,
+        "roc_auc": 0.98,
+        "brier": 0.0804
+      }
+    }
+  },
+  "123": {
+    "unseen_categories": [
+      "bank or card payment activity",
+      "charity donation receipt",
+      "conference or webinar registration",
+      "job application or recruiter outreach",
+      "package delivery or shipping update",
+      "utility or phone bill"
+    ],
+    "x1": {
+      "train": {
+        "n": 66305,
+        "accuracy": 0.9916,
+        "recall": 0.9912,
+        "false_positive_rate": 0.0079,
+        "precision": 0.9926,
+        "roc_auc": 0.9996,
+        "brier": 0.0108
+      },
+      "human_test": {
+        "n": 16269,
+        "accuracy": 0.988,
+        "recall": 0.9881,
+        "false_positive_rate": 0.0122,
+        "precision": 0.9886,
+        "roc_auc": 0.9992,
+        "brier": 0.0128
+      },
+      "generated_unseen": {
+        "n": 460,
+        "accuracy": 0.9543,
+        "recall": 0.9565,
+        "false_positive_rate": 0.0478,
+        "precision": 0.9524,
+        "roc_auc": 0.9889,
+        "brier": 0.0429
+      },
+      "other_generator": {
+        "n": 100,
+        "accuracy": 0.92,
+        "recall": 0.94,
+        "false_positive_rate": 0.1,
+        "precision": 0.9038,
+        "roc_auc": 0.9484,
+        "brier": 0.0935
+      },
+      "zenodo_v3": {
+        "n": 2000,
+        "accuracy": 0.907,
+        "recall": 0.989,
+        "false_positive_rate": 0.175,
+        "precision": 0.8497,
+        "roc_auc": 0.9727,
+        "brier": 0.0845
+      }
+    },
+    "x10": {
+      "train": {
+        "n": 66305,
+        "accuracy": 0.9921,
+        "recall": 0.9933,
+        "false_positive_rate": 0.0092,
+        "precision": 0.9915,
+        "roc_auc": 0.9996,
+        "brier": 0.0101
+      },
+      "human_test": {
+        "n": 16269,
+        "accuracy": 0.9872,
+        "recall": 0.9887,
+        "false_positive_rate": 0.0144,
+        "precision": 0.9866,
+        "roc_auc": 0.9991,
+        "brier": 0.0129
+      },
+      "generated_unseen": {
+        "n": 460,
+        "accuracy": 0.9826,
+        "recall": 0.987,
+        "false_positive_rate": 0.0217,
+        "precision": 0.9784,
+        "roc_auc": 0.995,
+        "brier": 0.0158
+      },
+      "other_generator": {
+        "n": 100,
+        "accuracy": 0.92,
+        "recall": 0.92,
+        "false_positive_rate": 0.08,
+        "precision": 0.92,
+        "roc_auc": 0.9776,
+        "brier": 0.0648
+      },
+      "zenodo_v3": {
+        "n": 2000,
+        "accuracy": 0.907,
+        "recall": 0.995,
+        "false_positive_rate": 0.181,
+        "precision": 0.8461,
+        "roc_auc": 0.9819,
+        "brier": 0.0826
+      }
+    }
+  }
+}

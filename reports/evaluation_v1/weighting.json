@@ -1,0 +1,236 @@
+{
+  "rows": [
+    {
+      "generated_weight": 1,
+      "fit_seconds": 33.8,
+      "train": {
+        "n": 66257,
+        "accuracy": 0.9915,
+        "recall": 0.9915,
+        "false_positive_rate": 0.0084,
+        "precision": 0.9921,
+        "roc_auc": 0.9995,
+        "brier": 0.0108
+      },
+      "human_test": {
+        "n": 16269,
+        "accuracy": 0.9884,
+        "recall": 0.9883,
+        "false_positive_rate": 0.0115,
+        "precision": 0.9893,
+        "roc_auc": 0.9994,
+        "brier": 0.0123
+      },
+      "generated_seen": {
+        "n": 296,
+        "accuracy": 0.9628,
+        "recall": 0.9527,
+        "false_positive_rate": 0.027,
+        "precision": 0.9724,
+        "roc_auc": 0.9956,
+        "brier": 0.0365
+      },
+      "generated_unseen": {
+        "n": 518,
+        "accuracy": 0.9421,
+        "recall": 0.8919,
+        "false_positive_rate": 0.0077,
+        "precision": 0.9914,
+        "roc_auc": 0.9926,
+        "brier": 0.0483
+      },
+      "other_generator": {
+        "n": 100,
+        "accuracy": 0.92,
+        "recall": 0.92,
+        "false_positive_rate": 0.08,
+        "precision": 0.92,
+        "roc_auc": 0.956,
+        "brier": 0.0901
+      },
+      "zenodo_v3": {
+        "n": 2000,
+        "accuracy": 0.908,
+        "recall": 0.992,
+        "false_positive_rate": 0.176,
+        "precision": 0.8493,
+        "roc_auc": 0.9787,
+        "brier": 0.079
+      }
+    },
+    {
+      "generated_weight": 3,
+      "fit_seconds": 34.8,
+      "train": {
+        "n": 66257,
+        "accuracy": 0.9923,
+        "recall": 0.9932,
+        "false_positive_rate": 0.0087,
+        "precision": 0.9919,
+        "roc_auc": 0.9996,
+        "brier": 0.0102
+      },
+      "human_test": {
+        "n": 16269,
+        "accuracy": 0.9882,
+        "recall": 0.9888,
+        "false_positive_rate": 0.0125,
+        "precision": 0.9884,
+        "roc_auc": 0.9994,
+        "brier": 0.0121
+      },
+      "generated_seen": {
+        "n": 296,
+        "accuracy": 0.9831,
+        "recall": 0.973,
+        "false_positive_rate": 0.0068,
+        "precision": 0.9931,
+        "roc_auc": 0.9985,
+        "brier": 0.0209
+      },
+      "generated_unseen": {
+        "n": 518,
+        "accuracy": 0.9653,
+        "recall": 0.9344,
+        "false_positive_rate": 0.0039,
+        "precision": 0.9959,
+        "roc_auc": 0.9971,
+        "brier": 0.0309
+      },
+      "other_generator": {
+        "n": 100,
+        "accuracy": 0.92,
+        "recall": 0.92,
+        "false_positive_rate": 0.08,
+        "precision": 0.92,
+        "roc_auc": 0.9728,
+        "brier": 0.0731
+      },
+      "zenodo_v3": {
+        "n": 2000,
+        "accuracy": 0.9,
+        "recall": 0.995,
+        "false_positive_rate": 0.195,
+        "precision": 0.8361,
+        "roc_auc": 0.9829,
+        "brier": 0.0802
+      }
+    },
+    {
+      "generated_weight": 10,
+      "fit_seconds": 35.0,
+      "train": {
+        "n": 66257,
+        "accuracy": 0.9923,
+        "recall": 0.9935,
+        "false_positive_rate": 0.009,
+        "precision": 0.9916,
+        "roc_auc": 0.9996,
+        "brier": 0.0101
+      },
+      "human_test": {
+        "n": 16269,
+        "accuracy": 0.9881,
+        "recall": 0.9888,
+        "false_positive_rate": 0.0128,
+        "precision": 0.9881,
+        "roc_auc": 0.9994,
+        "brier": 0.0123
+      },
+      "generated_seen": {
+        "n": 296,
+        "accuracy": 0.9899,
+        "recall": 0.9797,
+        "false_positive_rate": 0.0,
+        "precision": 1.0,
+        "roc_auc": 0.9986,
+        "brier": 0.0127
+      },
+      "generated_unseen": {
+        "n": 518,
+        "accuracy": 0.9788,
+        "recall": 0.9614,
+        "false_positive_rate": 0.0039,
+        "precision": 0.996,
+        "roc_auc": 0.9987,
+        "brier": 0.0204
+      },
+      "other_generator": {
+        "n": 100,
+        "accuracy": 0.93,
+        "recall": 0.92,
+        "false_positive_rate": 0.06,
+        "precision": 0.9388,
+        "roc_auc": 0.9864,
+        "brier": 0.0594
+      },
+      "zenodo_v3": {
+        "n": 2000,
+        "accuracy": 0.9015,
+        "recall": 0.996,
+        "false_positive_rate": 0.193,
+        "precision": 0.8377,
+        "roc_auc": 0.9851,
+        "brier": 0.0803
+      }
+    },
+    {
+      "generated_weight": 30,
+      "fit_seconds": 32.2,
+      "train": {
+        "n": 66257,
+        "accuracy": 0.9898,
+        "recall": 0.9909,
+        "false_positive_rate": 0.0114,
+        "precision": 0.9894,
+        "roc_auc": 0.9994,
+        "brier": 0.0115
+      },
+      "human_test": {
+        "n": 16269,
+        "accuracy": 0.9875,
+        "recall": 0.9883,
+        "false_positive_rate": 0.0134,
+        "precision": 0.9876,
+        "roc_auc": 0.9993,
+        "brier": 0.0132
+      },
+      "generated_seen": {
+        "n": 296,
+        "accuracy": 0.9932,
+        "recall": 0.9932,
+        "false_positive_rate": 0.0068,
+        "precision": 0.9932,
+        "roc_auc": 0.9988,
+        "brier": 0.0097
+      },
+      "generated_unseen": {
+        "n": 518,
+        "accuracy": 0.9807,
+        "recall": 0.9691,
+        "false_positive_rate": 0.0077,
+        "precision": 0.9921,
+        "roc_auc": 0.9992,
+        "brier": 0.0145
+      },
+      "other_generator": {
+        "n": 100,
+        "accuracy": 0.94,
+        "recall": 0.94,
+        "false_positive_rate": 0.06,
+        "precision": 0.94,
+        "roc_auc": 0.9904,
+        "brier": 0.0494
+      },
+      "zenodo_v3": {
+        "n": 2000,
+        "accuracy": 0.906,
+        "recall": 0.994,
+        "false_positive_rate": 0.182,
+        "precision": 0.8452,
+        "roc_auc": 0.9869,
+        "brier": 0.0773
+      }
+    }
+  ]
+}

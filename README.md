@@ -171,6 +171,8 @@ Without generated pairs, the model missed a third of LLM-written phishing from u
 
 The injection note does nothing, and look-alike letters no longer work. Padding still does: it's the model's main weakness, because a bag-of-words score averages the whole email. The `suspicious_section` signal scores 50-word windows separately and catches some of it (32% of padded Claude-written phishing, up from 4% for the whole-email score), but not short phishing buried in long text.
 
+**Overfitting and underfitting** ([docs/EVALUATION.md](docs/EVALUATION.md)): training accuracy is 99.2% against 98.8% held out, and 10-fold cross-validation gives 98.69% ± 0.12, so the model isn't memorizing human email. Learning curves, a regularization sweep, label shuffling, shortcut tests and leaving whole scenario types and phishing tactics out of training all point the same way. The one sign of underfitting is on LLM-era email, where accuracy is still rising with more generated data.
+
 Caveats: positive labels in the human corpora include spam and fraud; the Claude-written set has only 100 emails (50 per class), so its rates carry roughly ±5 to 8 points of uncertainty; every number comes from one random split.
 
 ## Known limitations
@@ -231,6 +233,7 @@ uv run pytest -q                                         # tests, including a st
 uv run python -m scripts.experiment_commercial           # the Results experiment
 uv run python -m scripts.experiment_robustness           # evasion and injection robustness
 uv run python -m scripts.experiment_windows              # padding defense trade-off
+uv run python -m scripts.evaluate_fit --part main        # fit diagnostics; see docs/EVALUATION.md for all parts
 uv run python -m scripts.experiment_leave_one_out --data-dir data/champa
 ```
 
