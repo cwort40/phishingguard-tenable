@@ -212,3 +212,10 @@ def test_sinabis_resumes_from_pages_already_read(tmp_path, monkeypatch):
     assert not cache.exists()
     with open(tmp_path / "sinabis" / "train_sample.csv", encoding="utf-8", newline="") as handle:
         assert [r["idx"] for r in csv.DictReader(handle)] == ["0", "1", "2"]
+
+
+@pytest.mark.parametrize("name", ["../escape.csv", "/etc/passwd", "a/../../b.csv", ".", ""])
+def test_writes_stay_inside_the_data_folder(tmp_path, name):
+    with pytest.raises(ValueError, match="outside"):
+        dl.contained(tmp_path, name)
+    assert dl.contained(tmp_path, "sub/ok.csv") == (tmp_path / "sub" / "ok.csv").resolve()
