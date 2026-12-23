@@ -30,6 +30,7 @@ import time
 import zipfile
 from pathlib import Path
 from urllib.parse import quote, urlparse
+from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ZENODO_RECORDS = {
@@ -107,19 +108,45 @@ class SafeRedirects(HTTPRedirectHandler):
 OPENER = build_opener(SafeRedirects)
 
 
-def fetch(url, tries=3):
+RATE_LIMITED = {429, 503}
+
+
+def retry_delay(error, waits):
+    """Seconds to wait after a rate-limit answer: the server's Retry-After if it gives one, else doubling."""
+    try:
+        return min(max(float(error.headers.get("Retry-After")), 1.0), 300.0)
+    except (AttributeError, TypeError, ValueError):
+        return min(30.0 * 2 ** waits, 300.0)
+
+
+def fetch(url, tries=3, rate_limit_waits=8):
+    """GET an allowed HTTPS URL. Network errors and 5xx answers are retried, rate limits (429, 503) are
+    waited out, other 4xx answers and oversized bodies fail at once."""
     check_url(url)
-    for attempt in range(tries):
+    failures = waits = 0
+    while True:
         try:
             with OPENER.open(Request(url, headers={"User-Agent": "phishguard-fetch/1.0"}), timeout=300) as response:  # nosec B310  (check_url above)
                 data = response.read(MAX_DOWNLOAD_BYTES + 1)
-                if len(data) > MAX_DOWNLOAD_BYTES:
-                    raise ValueError(f"{url}: larger than {MAX_DOWNLOAD_BYTES:,} bytes")
-                return data
-        except Exception:
-            if attempt == tries - 1:
+            if len(data) > MAX_DOWNLOAD_BYTES:
+                raise ValueError(f"{url}: larger than {MAX_DOWNLOAD_BYTES:,} bytes")
+            return data
+        except HTTPError as error:
+            if error.code in RATE_LIMITED and waits < rate_limit_waits:
+                delay = retry_delay(error, waits)
+                waits += 1
+                print(f"  rate limited ({error.code}); waiting {delay:.0f} s", flush=True)
+                time.sleep(delay)
+                continue
+            failures += 1
+            if error.code < 500 or failures >= tries:
                 raise
-            time.sleep(5 * (attempt + 1))
+            time.sleep(5 * failures)
+        except OSError:
+            failures += 1
+            if failures >= tries:
+                raise
+            time.sleep(5 * failures)
 
 
 def sha256(data):
@@ -209,29 +236,49 @@ def sinabis_csv(rows):
     return buffer.getvalue().encode("utf-8")
 
 
-def get_sinabis(root, manifest, pause=0.3):
+def sinabis_pages(name, offsets, cache, pause):
+    """Rows for each offset. Pages already read are kept in a cache file, so a run that stops
+    (for example on a rate limit) picks up where it left off."""
+    pages = {}
+    if cache.is_file():
+        for line in cache.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                entry = json.loads(line)
+                pages[int(entry["offset"])] = entry["rows"]
+    todo = [offset for offset in offsets if offset not in pages]
+    if todo:
+        print(f"  reading sinabis/{name}: {len(todo)} of {len(offsets)} pages to go ...", flush=True)
+    with cache.open("a", encoding="utf-8") as handle:
+        for count, offset in enumerate(todo, 1):
+            url = (f"https://datasets-server.huggingface.co/rows?dataset={quote(SINABIS['dataset'], safe='')}"
+                   f"&config=default&split=train&offset={offset}&length={SINABIS['page']}")
+            rows = []
+            for item in json.loads(fetch(url))["rows"]:
+                if item.get("truncated_cells"):
+                    raise ValueError(f"sinabis row {item.get('row_idx')}: the API truncated {item['truncated_cells']}")
+                rows.append(item["row"])
+            handle.write(json.dumps({"offset": offset, "rows": rows}) + "\n")
+            handle.flush()
+            pages[offset] = rows
+            if count % 25 == 0:
+                print(f"    {count} of {len(todo)}", flush=True)
+            time.sleep(pause)
+    return [row for offset in offsets for row in pages[offset]]
+
+
+def get_sinabis(root, manifest, pause=1.0):
     folder = root / "sinabis"
     folder.mkdir(parents=True, exist_ok=True)
     source = f"https://huggingface.co/datasets/{SINABIS['dataset']}"
     for name, offsets in SINABIS["samples"].items():
-        target = folder / name
+        target, cache = folder / name, folder / f".{name}.pages.jsonl"
         if target.is_file():
             data = target.read_bytes()
         else:
-            print(f"  reading sinabis/{name} ({len(offsets)} pages) ...", flush=True)
-            rows = []
-            for offset in offsets:
-                url = (f"https://datasets-server.huggingface.co/rows?dataset={quote(SINABIS['dataset'], safe='')}"
-                       f"&config=default&split=train&offset={offset}&length={SINABIS['page']}")
-                page = json.loads(fetch(url))
-                for item in page["rows"]:
-                    if item.get("truncated_cells"):
-                        raise ValueError(f"sinabis row {item.get('row_idx')}: the API truncated {item['truncated_cells']}")
-                    rows.append(item["row"])
-                time.sleep(pause)
-            data = sinabis_csv(rows)
+            data = sinabis_csv(sinabis_pages(name, offsets, cache, pause))
         check_pin(f"sinabis/{name}", data)
         target.write_bytes(data)
+        cache.unlink(missing_ok=True)
         manifest[f"sinabis/{name}"] = {"sha256": sha256(data), "bytes": len(data), "license": "CC BY 4.0",
                                        "source": source}
         print(f"  ok  sinabis/{name}  {len(data) / 1e6:.1f} MB", flush=True)
@@ -280,7 +327,8 @@ def main():
     try:
         get_sinabis(root, manifest)
     except Exception as error:
-        print(f"  skipped: {error}", flush=True)
+        print(f"  skipped: {error}. Training will go ahead without it; run phishguard-download again "
+              "later to finish it (pages already read are kept).", flush=True)
     manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True), encoding="utf-8")
     for name, spec in OUTSIDE_TESTS.items():
         print(f"{name} (Zenodo {spec['record']}, CC BY 4.0, optional outside test set)", flush=True)

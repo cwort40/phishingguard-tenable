@@ -141,3 +141,74 @@ def test_sinabis_refuses_truncated_rows(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="truncated"):
         dl.get_sinabis(tmp_path, {}, pause=0)
     assert not (tmp_path / "sinabis" / "train_sample.csv").exists()
+
+
+class FakeOpener:
+    """Raises the queued errors in turn, then returns the body."""
+
+    def __init__(self, errors, body=b"ok"):
+        self.errors, self.body, self.calls = list(errors), body, 0
+
+    def open(self, request, timeout=None):
+        self.calls += 1
+        if self.errors:
+            raise self.errors.pop(0)
+        return io.BytesIO(self.body)
+
+
+def http_error(code, retry_after=None):
+    from email.message import Message
+    from urllib.error import HTTPError
+    headers = Message()
+    if retry_after is not None:
+        headers["Retry-After"] = retry_after
+    return HTTPError("https://zenodo.org/x", code, "error", headers, io.BytesIO())
+
+
+def test_fetch_waits_out_rate_limits(monkeypatch):
+    sleeps = []
+    monkeypatch.setattr(dl.time, "sleep", sleeps.append)
+    opener = FakeOpener([http_error(429, "7"), http_error(429), http_error(503, "not-a-number")])
+    monkeypatch.setattr(dl, "OPENER", opener)
+    assert dl.fetch("https://zenodo.org/x") == b"ok"
+    assert opener.calls == 4 and sleeps == [7.0, 60.0, 120.0]
+
+
+def test_fetch_gives_up_on_client_errors_and_endless_rate_limits(monkeypatch):
+    monkeypatch.setattr(dl.time, "sleep", lambda seconds: None)
+    opener = FakeOpener([http_error(404)])
+    monkeypatch.setattr(dl, "OPENER", opener)
+    with pytest.raises(Exception, match="404"):
+        dl.fetch("https://zenodo.org/x")
+    assert opener.calls == 1
+    opener = FakeOpener([http_error(429)] * 20)
+    monkeypatch.setattr(dl, "OPENER", opener)
+    with pytest.raises(Exception, match="429"):
+        dl.fetch("https://zenodo.org/x", rate_limit_waits=3)
+    assert opener.calls == 4
+
+
+def test_sinabis_resumes_from_pages_already_read(tmp_path, monkeypatch):
+    monkeypatch.setattr(dl, "PINNED_SHA256", {})
+    monkeypatch.setattr(dl, "SINABIS", {**dl.SINABIS, "page": 1, "samples": {"train_sample.csv": range(0, 3)}})
+    base = ("https://datasets-server.huggingface.co/rows?dataset=sinabis-group%2Fsinabis-1m-synthetic-emails"
+            "&config=default&split=train&offset={}&length=1")
+    pages = {base.format(o): sinabis_page([sinabis_row(o)]) for o in range(3)}
+    seen = []
+
+    def flaky(url, tries=3):
+        seen.append(url)
+        if len(seen) == 2:
+            raise OSError("rate limited for too long")
+        return json.dumps(pages[url]).encode()
+
+    monkeypatch.setattr(dl, "fetch", flaky)
+    with pytest.raises(OSError):
+        dl.get_sinabis(tmp_path, {}, pause=0)
+    cache = tmp_path / "sinabis" / ".train_sample.csv.pages.jsonl"
+    assert cache.is_file() and not (tmp_path / "sinabis" / "train_sample.csv").exists()
+    dl.get_sinabis(tmp_path, {}, pause=0)
+    assert seen == [base.format(0), base.format(1), base.format(1), base.format(2)]
+    assert not cache.exists()
+    with open(tmp_path / "sinabis" / "train_sample.csv", encoding="utf-8", newline="") as handle:
+        assert [r["idx"] for r in csv.DictReader(handle)] == ["0", "1", "2"]
