@@ -16,7 +16,7 @@ from sklearn.calibration import CalibratedClassifierCV
 from sklearn.frozen import FrozenEstimator
 
 from phishguard.audit import overlap_mask, overlap_report, template_report
-from phishguard.data import clean_emails, load_emails, split_emails
+from phishguard.data import load_emails, split_emails
 from phishguard.evaluation import evaluate_model, save_report
 from phishguard.features import make_robust_model
 from phishguard.text import file_digest, fingerprint

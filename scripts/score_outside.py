@@ -61,7 +61,7 @@ def main():
                                    for profile, point in info["operating_points"].items()}
     if Path(args.cross_model).is_file():
         frame = pd.read_csv(args.cross_model)
-        texts = [combine_email(s, b) for s, b in zip(frame["subject"].fillna(""), frame["body"].fillna(""))]
+        texts = [combine_email(s, b) for s, b in zip(frame["subject"].fillna(""), frame["body"].fillna(""), strict=True)]
         scores = model.predict_proba(texts)[:, 1]
         report["cross_model_llm_phishing"] = {
             profile: {"all": round(float((scores >= point["threshold"]).mean()), 4),

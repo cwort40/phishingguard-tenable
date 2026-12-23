@@ -84,7 +84,7 @@ def read_email_rows(path, text_column=None, label_column=None):
             raise ValueError(f"Email text not found. Available columns: {list(frame.columns)}")
         subjects = frame[subject_name].fillna("").astype(str) if subject_name else pd.Series("", index=frame.index)
         bodies = frame[body_name].fillna("").astype(str) if body_name else pd.Series("", index=frame.index)
-        texts = pd.Series([combine_email(s, b) for s, b in zip(subjects, bodies)], index=frame.index)
+        texts = pd.Series([combine_email(s, b) for s, b in zip(subjects, bodies, strict=True)], index=frame.index)
 
     emails = pd.DataFrame({
         "text": texts.str.strip(),

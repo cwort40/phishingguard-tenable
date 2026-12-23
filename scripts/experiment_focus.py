@@ -123,7 +123,7 @@ def main():
     cross = None
     if Path(args.cross_model).is_file():
         cross = pd.read_csv(args.cross_model)
-        cross["text"] = [combine_email(s, b) for s, b in zip(cross["subject"].fillna(""), cross["body"].fillna(""))]
+        cross["text"] = [combine_email(s, b) for s, b in zip(cross["subject"].fillna(""), cross["body"].fillna(""), strict=True)]
         cross["label"] = 1
 
     report = {"created": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "configs": args.configs,

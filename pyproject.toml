@@ -40,3 +40,16 @@ build-backend = "uv_build"
 # The package lives at ./phishguard rather than ./src/phishguard.
 [tool.uv.build-backend]
 module-root = ""
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+# Correctness rules only (pyflakes, pycodestyle errors, bugbear, blind except); bandit owns security.
+select = ["F", "E9", "B", "BLE"]
+
+[tool.ruff.lint.per-file-ignores]
+# Optional or best-effort steps that report and carry on are deliberate there.
+"phishguard/download.py" = ["BLE001"]
+"scripts/*" = ["B023", "BLE001"]

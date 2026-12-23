@@ -14,7 +14,6 @@ The agent version of the same flow, with Claude choosing the calls, is in demo/R
 script exists so the flow is reproducible and testable without a model.
 """
 import asyncio
-import json
 import os
 import shutil
 import subprocess  # nosec B404 (fixed argv, our own scripts)
@@ -90,8 +89,8 @@ def actions(row, view, priority):
     if priority == "Close":
         return ["Tell the reporter it looks legitimate and thank them for reporting."]
     if priority.startswith("P3"):
-        steps = [f"Review it by hand: the model scored it {row['classification'].lower()}, but "
-                 f"{', '.join(row['header_checks']) or 'a signal'} fired."]
+        steps = [(f"Review it by hand: the model scored it {row['classification'].lower()}, but "
+                  f"{', '.join(row['header_checks']) or 'a signal'} fired.")]
     else:
         steps = ["Block the sender and any linked domains; search mailboxes for the same message."]
     for device in view.get("devices", []):

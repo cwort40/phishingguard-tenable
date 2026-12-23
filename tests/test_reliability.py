@@ -4,7 +4,6 @@ import subprocess
 import sys
 
 import joblib
-import numpy as np
 import pandas as pd
 import pytest
 from sklearn.svm import LinearSVC
@@ -15,7 +14,6 @@ from phishguard.data import load_emails, split_emails
 from phishguard.evaluation import evaluate_model
 from phishguard.explore import score_dataset, training_info
 from phishguard.inference import assess_email, combine_email
-from phishguard.model import make_model
 from phishguard.text import fingerprint
 from phishguard.tfidf import make_vectorizer
 from phishguard.train import load_combined, train

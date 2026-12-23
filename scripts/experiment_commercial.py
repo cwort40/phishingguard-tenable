@@ -40,7 +40,7 @@ def load_generated(path):
     raw = pd.read_csv(path)
     emails = load_emails(path, require_both_classes=False)
     # load_emails keeps row order for usable rows; carry the pair metadata across by fingerprint.
-    meta = raw.assign(fp=[fingerprint(f"Subject: {s}\n\n{b}".strip()) for s, b in zip(raw["subject"], raw["body"])])
+    meta = raw.assign(fp=[fingerprint(f"Subject: {s}\n\n{b}".strip()) for s, b in zip(raw["subject"], raw["body"], strict=True)])
     meta = meta.drop_duplicates("fp").set_index("fp")[["pair_id", "category"]]
     emails = emails.assign(fp=emails["text"].map(fingerprint)).join(meta, on="fp")
     return emails.dropna(subset=["pair_id"])
