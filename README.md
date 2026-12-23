@@ -158,7 +158,7 @@ Both tools return the same JSON object:
 }
 ```
 
-The header checks cover SPF, DKIM and DMARC failures (from the topmost `Authentication-Results` header, the one your mail server added), display names that show a different address than the real sender, `Reply-To` and `Return-Path` mismatches, link text that names a different domain than the link, links to IP addresses, punycode look-alike domains, `user@host` style links, URL shorteners and `javascript:` links, risky or double-extension attachments (`invoice.pdf.exe`), and, with `PHISHGUARD_INTERNAL_DOMAINS` set, outside senders whose address uses your organization's name (`j.smith.yourco@freemail.example`). `header_risk` is the highest severity found. These are reported next to the model's probability rather than mixed into it, so each finding stays explainable.
+The header checks cover SPF, DKIM and DMARC failures (from the topmost `Authentication-Results` header, the one your mail server added), display names that show a different address than the real sender, `Reply-To` and `Return-Path` mismatches, link text that names a different domain than the link, links to IP addresses, punycode look-alike domains, `user@host` style links, URL shorteners and `javascript:` links, risky or double-extension attachments (`invoice.pdf.exe`), links that can't be parsed, a missing sender, and, with `PHISHGUARD_INTERNAL_DOMAINS` set, outside senders whose address uses your organization's name (`j.smith.yourco@freemail.example`). `header_risk` is the highest severity found. These are reported next to the model's probability rather than mixed into it, so each finding stays explainable.
 
 The command-line tool prints the same fields, without `model`: `uv run phishguard-predict --file message.eml`.
 
@@ -269,6 +269,7 @@ The MCP server makes no network calls. These are every destination the other com
 | `phishguard-download` | `zenodo.org` (training and test data); `datasets-server.huggingface.co` (Sinabis sample); `www.kaggle.com` and `storage.googleapis.com` (optional research data, skipped with `--skip-research`) | Once, before training |
 | `phishguard-intake` | The IMAP server you name, or `login.microsoftonline.com` and `graph.microsoft.com` | Each scheduled run |
 | `uv sync` | PyPI | Installing |
+| `scripts/download_research.py` (research only, not part of setup) | `zenodo.org`, `data.mendeley.com`, `api.data.mendeley.com` | Only if you run it |
 
 Each downloader checks hosts against an allowlist, including after redirects.
 

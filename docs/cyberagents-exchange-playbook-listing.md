@@ -24,6 +24,8 @@ agents_used:
   - name: "Analyst approval"
     role: "Human decision point: approves password resets, asset tags or targeted scans. The agent proposes these, but its key is view-only, so it can't perform them."
     type: "info"
+# DRAFT: set both dates on the day you submit. contribution_agreement_date is when you accept the
+# Contribution Agreement, and must be after the repository was created (2026-12-22T04:07:01Z).
 date_added: 2026-12-21
 contribution_agreement_date: 2026-12-21T00:00:00Z
 works_with_tenable_hexa_mcp: true

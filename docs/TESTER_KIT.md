@@ -17,6 +17,8 @@ Thanks for testing. This takes about 30 minutes, most of it the first training r
 
 ## Steps
 
+The repository may still be private while it's being prepared. If the clone below asks for access, ask the author to add you as a collaborator.
+
 ```bash
 git clone https://github.com/cwort40/phishguard-tenable && cd phishguard-tenable
 uv sync --frozen

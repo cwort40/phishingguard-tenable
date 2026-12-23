@@ -8,6 +8,8 @@ tier: "contributed"
 tags: ["phishing", "email-security", "machine-learning", "local-inference", "triage"]
 domains: ["email-collaboration-security"]
 integrations: []
+# DRAFT: set both dates on the day you submit. contribution_agreement_date is when you accept the
+# Contribution Agreement, and must be after the repository was created (2026-12-22T04:07:01Z).
 date_added: 2026-12-18
 contribution_agreement_date: 2026-12-18T00:00:00Z
 works_with_tenable_hexa_mcp: false
