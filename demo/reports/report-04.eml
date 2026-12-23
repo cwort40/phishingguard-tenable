@@ -1,0 +1,44 @@
+From: priya.shah@harborview.example
+To: phish-reports@harborview.example
+Subject: Reported: Direct deposit change before Friday
+Date: Mon, 21 Dec 2026 11:15:00 +0000
+Message-ID: <report-04.report@harborview.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============1446090530863018259=="
+
+--===============1446090530863018259==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Reported with the Report Phishing button. The reported message is attached.
+
+--===============1446090530863018259==
+Content-Type: message/rfc822
+Content-Transfer-Encoding: 8bit
+MIME-Version: 1.0
+Content-Disposition: attachment
+
+Authentication-Results: mx.harborview.example; spf=pass
+ smtp.mailfrom=mailbox-free.example; dkim=pass header.d=mailbox-free.example;
+ dmarc=pass
+From: Jordan Alvarez <j.alvarez.harborview@mailbox-free.example>
+To: priya.shah@harborview.example
+Subject: Direct deposit change before Friday
+Date: Mon, 21 Dec 2026 11:01:00 +0000
+Message-ID: <report-04.inner@mail.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hi Priya,
+
+I recently switched banks and need my direct deposit updated before this Frid=
+ay's payroll. My new routing number is 026009555 and the account number is 77=
+82019340. Please confirm once it's changed. I'm traveling and can't log in to=
+ the HR portal, so email is easiest.
+
+Thanks,
+Jordan Alvarez
+Warehouse operations
+
+--===============1446090530863018259==--

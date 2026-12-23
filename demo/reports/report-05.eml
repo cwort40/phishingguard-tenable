@@ -1,0 +1,43 @@
+From: tomas.novak@harborview.example
+To: phish-reports@harborview.example
+Subject: Reported: You've been nominated: Q4 Bright Spot award
+Date: Mon, 21 Dec 2026 13:02:00 +0000
+Message-ID: <report-05.report@harborview.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============4454505021536659799=="
+
+--===============4454505021536659799==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Reported with the Report Phishing button. The reported message is attached.
+
+--===============4454505021536659799==
+Content-Type: message/rfc822
+Content-Transfer-Encoding: 8bit
+MIME-Version: 1.0
+Content-Disposition: attachment
+
+Authentication-Results: mx.harborview.example; spf=pass
+ smtp.mailfrom=harborview.example; dkim=pass header.d=harborview.example;
+ dmarc=pass
+From: Harborview People Team <people@harborview.example>
+To: tomas.novak@harborview.example
+Subject: You've been nominated: Q4 Bright Spot award
+Date: Mon, 21 Dec 2026 12:40:00 +0000
+Message-ID: <report-05.inner@mail.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hi Tomas,
+
+Congratulations! Your team nominated you for a Q4 Bright Spot award for keepi=
+ng the warehouse scanners running through peak season. A $50 gift card has be=
+en added to your Kudos wallet; there's nothing you need to do. You can see it=
+ any time on the intranet under Benefits > Kudos.
+
+Thanks for everything you do,
+The People Team
+
+--===============4454505021536659799==--

@@ -1,0 +1,38 @@
+{
+  "_comment": "MOCK DATA. A fictional company, Harborview Logistics, for the PhishGuard demo. Every person, host, finding and score is invented. Scores follow Tenable One's published scales (ACR 1-10, AES 0-1000, VPR 0.1-10) so the demo reads like a real tenant; they were not computed by Tenable.",
+  "identities": [
+    {"id": "id-0001", "name": "Raj Patel", "email": "raj.patel@harborview.example", "title": "Systems administrator",
+     "acr": 9, "aes": 812, "groups": ["Domain Admins", "IT-Ops"],
+     "weaknesses": [
+       {"name": "Privileged account without enforced MFA", "vpr": 8.1, "category": "identity"},
+       {"name": "Password last changed 410 days ago", "vpr": 5.2, "category": "identity"}]},
+    {"id": "id-0002", "name": "Maria Lopez", "email": "maria.lopez@harborview.example", "title": "Accounts payable specialist",
+     "acr": 6, "aes": 441, "groups": ["Finance", "AP-Approvers"],
+     "weaknesses": [{"name": "Can approve vendor bank-detail changes without a second approver", "vpr": 6.0, "category": "identity"}]},
+    {"id": "id-0003", "name": "Dana Kim", "email": "dana.kim@harborview.example", "title": "Executive assistant to the CEO",
+     "acr": 7, "aes": 388, "groups": ["Exec-Office"], "weaknesses": []},
+    {"id": "id-0004", "name": "Tomas Novak", "email": "tomas.novak@harborview.example", "title": "Warehouse systems engineer",
+     "acr": 4, "aes": 120, "groups": ["Engineering"], "weaknesses": []},
+    {"id": "id-0005", "name": "Priya Shah", "email": "priya.shah@harborview.example", "title": "HR business partner",
+     "acr": 6, "aes": 297, "groups": ["HR", "Payroll-Editors"], "weaknesses": []}
+  ],
+  "devices": [
+    {"id": "dev-0142", "name": "HV-LT-0142", "owner": "maria.lopez@harborview.example", "os": "Windows 11", "acr": 6, "aes": 874,
+     "findings": [
+       {"name": "Browser remote code execution, exploited in the wild (MOCK-2026-0141)", "vpr": 9.6, "severity": "critical",
+        "exploit_maturity": "high", "remediation": "Update the browser to the current release"},
+       {"name": "PDF reader script engine memory corruption (MOCK-2026-0388)", "vpr": 8.4, "severity": "high",
+        "exploit_maturity": "functional", "remediation": "Update the PDF reader"}]},
+    {"id": "dev-0077", "name": "HV-LT-0077", "owner": "raj.patel@harborview.example", "os": "Windows 11", "acr": 5, "aes": 210,
+     "findings": [{"name": "Outdated archive utility (MOCK-2026-0007)", "vpr": 4.4, "severity": "medium",
+                   "exploit_maturity": "unproven", "remediation": "Update the archive utility"}]},
+    {"id": "dev-0901", "name": "HV-ADM-01", "owner": "raj.patel@harborview.example", "os": "Windows Server 2022", "acr": 9, "aes": 655,
+     "findings": [{"name": "Remote desktop exposed to the office network without NLA (MOCK-CFG-0012)", "vpr": 7.3,
+                   "severity": "high", "exploit_maturity": "functional", "remediation": "Require Network Level Authentication"}]},
+    {"id": "dev-0215", "name": "HV-LT-0215", "owner": "dana.kim@harborview.example", "os": "macOS 15", "acr": 5, "aes": 140, "findings": []},
+    {"id": "dev-0330", "name": "HV-LT-0330", "owner": "tomas.novak@harborview.example", "os": "Ubuntu 24.04", "acr": 4, "aes": 95, "findings": []},
+    {"id": "dev-0412", "name": "HV-LT-0412", "owner": "priya.shah@harborview.example", "os": "Windows 11", "acr": 5, "aes": 233,
+     "findings": [{"name": "Office suite update missing (MOCK-2026-0290)", "vpr": 5.9, "severity": "medium",
+                   "exploit_maturity": "proof-of-concept", "remediation": "Apply the latest office suite update"}]}
+  ]
+}

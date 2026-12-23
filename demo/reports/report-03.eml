@@ -1,0 +1,44 @@
+From: dana.kim@harborview.example
+To: phish-reports@harborview.example
+Subject: Reported: Quick favor
+Date: Mon, 21 Dec 2026 10:30:00 +0000
+Message-ID: <report-03.report@harborview.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============8547548330965905278=="
+
+--===============8547548330965905278==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Reported with the Report Phishing button. The reported message is attached.
+
+--===============8547548330965905278==
+Content-Type: message/rfc822
+Content-Transfer-Encoding: 8bit
+MIME-Version: 1.0
+Content-Disposition: attachment
+
+Authentication-Results: mx.harborview.example; spf=pass
+ smtp.mailfrom=quickmail-box.example; dkim=pass
+ header.d=quickmail-box.example; dmarc=pass
+From: Elena Brooks <elena.brooks.office@quickmail-box.example>
+To: dana.kim@harborview.example
+Subject: Quick favor
+Date: Mon, 21 Dec 2026 10:02:00 +0000
+Message-ID: <report-03.inner@mail.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Dana,
+
+Are you at your desk? I'm stuck in back-to-back board meetings and need a fav=
+or. I want to send thank-you gifts to a few clients today. Please buy six $20=
+0 gift cards, scratch off the backs and email me photos of the codes as soon =
+as you have them. Keep this between us for now, it's a surprise. I'll make su=
+re you're reimbursed.
+
+Sent from my phone
+Elena
+
+--===============8547548330965905278==--

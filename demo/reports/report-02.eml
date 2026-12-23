@@ -1,0 +1,59 @@
+From: maria.lopez@harborview.example
+To: phish-reports@harborview.example
+Subject: Reported: Overdue invoice INV-20418: final notice before collections
+Date: Mon, 21 Dec 2026 09:05:00 +0000
+Message-ID: <report-02.report@harborview.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============9003504641232972021=="
+
+--===============9003504641232972021==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Reported with the Report Phishing button. The reported message is attached.
+
+--===============9003504641232972021==
+Content-Type: message/rfc822
+Content-Transfer-Encoding: 8bit
+MIME-Version: 1.0
+Content-Disposition: attachment
+
+Authentication-Results: mx.harborview.example; spf=pass
+ smtp.mailfrom=kestrel-supply-invoices.example; dkim=none; dmarc=none
+From: Kestrel Supply Billing <billing@kestrel-supply-invoices.example>
+To: maria.lopez@harborview.example
+Reply-To: accounts@kestrel-remit.example
+Subject: Overdue invoice INV-20418: final notice before collections
+Date: Mon, 21 Dec 2026 07:58:00 +0000
+Message-ID: <report-02.inner@mail.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============2460949766293968693=="
+
+--===============2460949766293968693==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hi Maria,
+
+Our records show invoice INV-20418 for $18,240.00 is now 45 days overdue. Ple=
+ase open the attached remittance document to review the balance and our updat=
+ed bank details, and arrange payment today to avoid collections and a late fe=
+e.
+
+The document is protected; enable editing when prompted.
+
+Regards,
+Kestrel Supply Billing
+
+--===============2460949766293968693==
+Content-Type: text/html
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="Invoice_INV-20418.htm"
+MIME-Version: 1.0
+
+PGh0bWw+PGJvZHk+PGZvcm0gYWN0aW9uPSdodHRwczovL2tlc3RyZWwtcmVtaXQuZXhhbXBsZS9w
+YXknPjwvZm9ybT48L2JvZHk+PC9odG1sPg==
+
+--===============2460949766293968693==--
+
+--===============9003504641232972021==--

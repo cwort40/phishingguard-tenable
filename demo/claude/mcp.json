@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "phishguard": {
+      "command": "uv",
+      "args": ["run", "--frozen", "phishguard-mcp"],
+      "env": {
+        "PHISHGUARD_ALLOWED_DIR": "demo/work/allowed",
+        "PHISHGUARD_INCLUDE_RECIPIENTS": "1",
+        "PHISHGUARD_INTERNAL_DOMAINS": "harborview.example"
+      }
+    },
+    "tenable": {
+      "command": "uv",
+      "args": ["run", "--frozen", "python", "demo/mock_tenable/server.py"],
+      "env": {"MOCK_TENABLE_ROLE": "read"}
+    }
+  }
+}

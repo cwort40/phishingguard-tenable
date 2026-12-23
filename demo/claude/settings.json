@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__phishguard__triage_folder",
+      "mcp__phishguard__analyze_eml_file",
+      "mcp__tenable__tenable_one_search_assets",
+      "mcp__tenable__tenable_one_search_findings"
+    ],
+    "deny": [
+      "Bash",
+      "Read",
+      "Glob",
+      "Grep",
+      "Edit",
+      "Write",
+      "NotebookEdit",
+      "WebFetch",
+      "WebSearch"
+    ]
+  }
+}

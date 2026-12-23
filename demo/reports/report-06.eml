@@ -1,0 +1,56 @@
+From: priya.shah@harborview.example
+To: phish-reports@harborview.example
+Subject: Reported: Agenda: office move planning, Thursday 10:00
+Date: Mon, 21 Dec 2026 14:20:00 +0000
+Message-ID: <report-06.report@harborview.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============3988825539460098895=="
+
+--===============3988825539460098895==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Reported with the Report Phishing button. The reported message is attached.
+
+--===============3988825539460098895==
+Content-Type: message/rfc822
+Content-Transfer-Encoding: 8bit
+MIME-Version: 1.0
+Content-Disposition: attachment
+
+Authentication-Results: mx.harborview.example; spf=pass
+ smtp.mailfrom=harborview.example; dkim=pass header.d=harborview.example;
+ dmarc=pass
+From: Harborview Facilities <facilities@harborview.example>
+To: priya.shah@harborview.example
+Subject: Agenda: office move planning, Thursday 10:00
+Date: Mon, 21 Dec 2026 14:00:00 +0000
+Message-ID: <report-06.inner@mail.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============0038295518403880918=="
+
+--===============0038295518403880918==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hi Priya,
+
+The agenda for Thursday's office move planning meeting is attached as a PDF. =
+We'll go over the floor plan for the new site, the move weekend schedule and =
+how desks will be assigned. The meeting is in Room 3B and on the usual video =
+link in the calendar invite.
+
+See you then,
+Facilities
+
+--===============0038295518403880918==
+Content-Type: application/pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="Office_move_agenda.pdf"
+MIME-Version: 1.0
+
+JVBERi0xLjcKJSBmaWN0aW9uYWwgYWdlbmRhCg==
+
+--===============0038295518403880918==--
+
+--===============3988825539460098895==--

@@ -1,0 +1,63 @@
+From: raj.patel@harborview.example
+To: phish-reports@harborview.example
+Subject: Reported: Mailbox storage full: sign in to keep receiving email
+Date: Mon, 21 Dec 2026 08:41:00 +0000
+Message-ID: <report-01.report@harborview.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============6207374711839612071=="
+
+--===============6207374711839612071==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Reported with the Report Phishing button. The reported message is attached.
+
+--===============6207374711839612071==
+Content-Type: message/rfc822
+Content-Transfer-Encoding: 8bit
+MIME-Version: 1.0
+Content-Disposition: attachment
+
+Authentication-Results: mx.harborview.example; spf=fail
+ smtp.mailfrom=harborview-mail.example; dkim=none; dmarc=fail
+ header.from=harborview-mail.example
+From: Harborview IT Helpdesk <it-helpdesk@harborview-mail.example>
+To: raj.patel@harborview.example
+Subject: Mailbox storage full: sign in to keep receiving email
+Date: Mon, 21 Dec 2026 08:12:00 +0000
+Message-ID: <report-01.inner@mail.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============1430420419649466738=="
+
+--===============1430420419649466738==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hello Raj,
+
+Your mailbox has reached 99% of its storage limit. Incoming messages will be =
+rejected after 5:00 PM today. To keep receiving email, sign in and confirm yo=
+ur account so we can expand your storage:
+
+https://harborview-mail.example/owa/verify
+
+If you do not confirm today, your mailbox will be suspended.
+
+Harborview IT Helpdesk
+
+--===============1430420419649466738==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<p>Hello Raj,</p><p>Your mailbox has reached 99% of its storage limit. Incomi=
+ng messages will be rejected after 5:00 PM today. To keep receiving email, si=
+gn in and confirm your account so we can expand your storage:</p><p><a href=
+=3D"https://harborview-mail.example/owa/verify">https://mail.harborview.examp=
+le</a></p><p>If you do not confirm today, your mailbox will be suspended.</p>=
+<p>Harborview IT Helpdesk</p>
+
+--===============1430420419649466738==--
+
+--===============6207374711839612071==--
