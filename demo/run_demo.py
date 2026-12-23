@@ -171,7 +171,7 @@ async def main(work=WORK, output=OUTPUT):
     lines += [f"**Closed:** {', '.join(closed)}. Tell each reporter it looks legitimate.", "",
               "## Write attempt", "", tag_note, "",
               "The agent holds a read-only key, so tagging is left to a person with the Write role.", ""]
-    output.write_text("\n".join(lines), encoding="utf-8")
+    output.write_text("\n".join(lines), encoding="utf-8", newline="\n")  # same bytes on Windows
     print("\n".join(lines))
     return {"rows": rows, "tag_note": tag_note}
 
