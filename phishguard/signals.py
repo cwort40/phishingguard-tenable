@@ -8,6 +8,8 @@ SIGNALS = (
     (r"\b(verify (your )?(account|password)|confirm (your )?identity|reset (your )?password|enter your password)\b", "Credential request"),
     (r"\b(account.{0,35}(suspended|locked|disabled)|suspended account)\b", "Account warning"),
     (r"\b(gift cards?|wire transfers?|send (the )?payment|bank details|banking details)\b", "Payment request"),
+    (r"\b(direct deposit|routing number|account number|(new|updated|changed?) (bank|banking|payment|remittance) "
+     r"(details|information|info|account)|switched banks)\b", "Payment detail change"),
     (r"https?://\S+", "Contains a link"),
 )
 

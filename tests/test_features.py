@@ -7,7 +7,7 @@ def test_signal_features_counts():
         "urgent: verify your password at https://example.test",
         "lunch tomorrow at noon",
     ])
-    assert features.shape == (2, 5)
+    assert features.shape == (2, 6)
     # phishing-looking message fires several signals; benign one fires none
     assert features[0].sum() >= 3
     assert features[1].sum() == 0

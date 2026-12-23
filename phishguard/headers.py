@@ -88,6 +88,26 @@ def check_sender(headers):
     return found
 
 
+def check_internal_lookalike(headers, internal_domains):
+    """An outside sender whose address uses the organization's name: j.smith.acme@freemail.example or
+    acme-payroll.example when acme.example is yours. Needs the organization's own domains, so it runs
+    only when they are configured (PHISHGUARD_INTERNAL_DOMAINS)."""
+    from_value = str(headers.get("From", "") or "")
+    address = parseaddr(from_value)[1].lower()
+    from_domain = domain_of_address(from_value)
+    if not internal_domains or not from_domain:
+        return []
+    ours = {registrable(domain) for domain in internal_domains}
+    if registrable(from_domain) in ours:
+        return []
+    names = {domain.split(".")[0] for domain in ours if len(domain.split(".")[0]) >= 4}
+    if any(name in address for name in names):
+        return [finding("internal_lookalike_sender", "medium",
+                        f"the sender {safe(from_domain)} isn't one of your domains but its address uses your "
+                        "organization's name")]
+    return []
+
+
 def check_url(url):
     found = []
     parts, host = url_host(url)
@@ -145,11 +165,13 @@ def check_attachments(headers):
     return found
 
 
-def analyze(parsed):
-    """Return (findings, overall severity) for a ParsedEmail from phishguard.eml."""
+def analyze(parsed, internal_domains=()):
+    """Return (findings, overall severity) for a ParsedEmail from phishguard.eml. internal_domains are
+    the organization's own domains, for the checks that need them."""
     found = []
     if parsed.headers is not None:
         found += check_authentication(parsed.headers) + check_sender(parsed.headers) + check_attachments(parsed.headers)
+        found += check_internal_lookalike(parsed.headers, internal_domains)
     found += check_links(parsed)
     overall = max((item["severity"] for item in found), key=SEVERITY.get, default="none")
     return found, overall

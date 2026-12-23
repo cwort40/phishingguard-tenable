@@ -84,3 +84,37 @@ def test_payment_request_indicator_handles_plurals():
     from phishguard.signals import text_indicators
     for text in ("Please buy five gift cards today", "Confirm the wire transfers", "Reply with your banking details"):
         assert "Payment request" in text_indicators(text), text
+
+
+def lookalike(sender):
+    from email import policy
+    from email.parser import BytesParser
+    from phishguard.headers import check_internal_lookalike
+    headers = BytesParser(policy=policy.default).parsebytes(f"From: {sender}\nSubject: x\n\nbody\n".encode())
+    return check_internal_lookalike(headers, ("harborview.example",))
+
+
+def test_outside_sender_using_the_organization_name_is_flagged():
+    assert lookalike("Jordan <j.alvarez.harborview@mailbox-free.example>")[0]["check"] == "internal_lookalike_sender"
+    assert lookalike("IT <help@harborview-mail.example>")[0]["severity"] == "medium"
+    assert lookalike("Ana <ana@harborview.example>") == []          # really internal
+    assert lookalike("Ana <ana@mail.harborview.example>") == []     # internal subdomain
+    assert lookalike("Bob <bob@vendor.example>") == []              # ordinary outside sender
+
+
+def test_lookalike_check_needs_configured_domains():
+    from email import policy
+    from email.parser import BytesParser
+    from phishguard.headers import check_internal_lookalike
+    headers = BytesParser(policy=policy.default).parsebytes(b"From: x.harborview@free.example\n\nbody\n")
+    assert check_internal_lookalike(headers, ()) == []
+    # Short organization names would match too much, so they are not used.
+    assert check_internal_lookalike(headers, ("hv.example",)) == []
+
+
+def test_payment_detail_change_indicator():
+    from phishguard.signals import text_indicators
+    for text in ["Please update my direct deposit before Friday", "My new routing number is 026009555",
+                 "We have new bank details for remittance", "I recently switched banks"]:
+        assert "Payment detail change" in text_indicators(text), text
+    assert "Payment detail change" not in text_indicators("Your deposit for the venue is confirmed")
