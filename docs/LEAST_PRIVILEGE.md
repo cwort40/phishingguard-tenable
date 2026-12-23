@@ -32,12 +32,13 @@ In Claude Code, the demo's [`settings.json`](../demo/claude/settings.json) is th
   "permissions": {
     "allow": ["mcp__phishguard__triage_folder", "mcp__phishguard__analyze_eml_file",
               "mcp__tenable__tenable_one_search_assets", "mcp__tenable__tenable_one_search_findings"],
-    "deny": ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "NotebookEdit", "WebFetch", "WebSearch"]
+    "deny": ["Bash", "PowerShell", "Monitor", "REPL", "Read", "Glob", "Grep", "LSP", "Edit", "Write",
+             "NotebookEdit", "WebFetch", "WebSearch", "Agent", "Artifact", "CodeHost", "RemoteTrigger", "CronCreate"]
   }
 }
 ```
 
-Use the server names from your own MCP configuration in place of `phishguard` and `tenable`. The four read tools run without prompting. Every other MCP tool, including Tenable's write tools, still asks. Claude's own file, shell and web tools are denied, so the agent can't read the raw emails (PhishGuard's results deliberately carry no email text) and can't send anything anywhere. Run it with `--strict-mcp-config --mcp-config <file>` so that no other MCP servers from your setup join the session.
+Use the server names from your own MCP configuration in place of `phishguard` and `tenable`. The four read tools run without prompting. Every other MCP tool, including Tenable's write tools, still asks. Claude's own file, shell (including PowerShell on Windows), web and subagent tools are denied, so the agent can't read the raw emails (PhishGuard's results deliberately carry no email text) and can't send anything anywhere. Run it with `--strict-mcp-config --mcp-config <file>` so that no other MCP servers from your setup join the session.
 
 The approval prompt is a real control only if the approver can judge it. The playbook asks the agent to name the exact assets and tag before a write, and to stop after one refusal rather than try another way.
 

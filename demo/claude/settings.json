@@ -8,14 +8,23 @@
     ],
     "deny": [
       "Bash",
+      "PowerShell",
+      "Monitor",
+      "REPL",
       "Read",
       "Glob",
       "Grep",
+      "LSP",
       "Edit",
       "Write",
       "NotebookEdit",
       "WebFetch",
-      "WebSearch"
+      "WebSearch",
+      "Agent",
+      "Artifact",
+      "CodeHost",
+      "RemoteTrigger",
+      "CronCreate"
     ]
   }
 }

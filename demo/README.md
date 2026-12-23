@@ -43,7 +43,9 @@ uv run python demo/run_demo.py        # builds demo/work/allowed/reported, the f
 claude --strict-mcp-config --mcp-config demo/claude/mcp.json --settings demo/claude/settings.json
 ```
 
-Then paste the prompt from [PROMPT.md](PROMPT.md). [`claude/mcp.json`](claude/mcp.json) starts PhishGuard and the mock tenant, and [`claude/settings.json`](claude/settings.json) pre-approves only the four read tools. It also denies Claude's own file, shell and web tools, so the agent can't read the emails directly or reach anything else. The write tool still asks for approval, and the mock refuses it anyway. That's the least-privilege setup described in [LEAST_PRIVILEGE.md](../docs/LEAST_PRIVILEGE.md).
+Then paste the prompt from [PROMPT.md](PROMPT.md).
+
+On Windows, in PowerShell, the one-time setup is [uv](https://docs.astral.sh/uv/getting-started/installation/) (`winget install --id=astral-sh.uv -e`) and [Claude Code](https://code.claude.com/docs/en/setup) (`irm https://claude.ai/install.ps1 | iex`). Open a new PowerShell window afterwards so both are on your PATH. Claude Code needs a paid Claude plan or a Console account, and signs in through the browser the first time it starts. [`claude/mcp.json`](claude/mcp.json) starts PhishGuard and the mock tenant, and [`claude/settings.json`](claude/settings.json) pre-approves only the four read tools. It also denies Claude's own file, shell (Bash and PowerShell), web and subagent tools, so the agent can't read the emails directly or reach anything else. The write tool still asks for approval, and the mock refuses it anyway. That's the least-privilege setup described in [LEAST_PRIVILEGE.md](../docs/LEAST_PRIVILEGE.md).
 
 For Claude Desktop, add the same two servers to `claude_desktop_config.json` with absolute paths: `"args": ["run", "--frozen", "--directory", "/path/to/phishguard-tenable", "phishguard-mcp"]`, an absolute `PHISHGUARD_ALLOWED_DIR`, and `/path/to/phishguard-tenable/demo/mock_tenable/server.py`.
 
