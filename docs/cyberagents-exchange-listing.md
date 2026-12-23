@@ -44,7 +44,7 @@ Everything runs on the user's machine, and the MCP server makes no network calls
 
 ## Security
 
-The file tool is off until the user names one folder, resolves paths before checking them and refuses symlink swaps, FIFOs and oversized files. Results never echo email text back to the agent. Reporter addresses are off by default, and when on they're reduced to bare addresses. The repository includes a threat model mapping each threat to a test, 160 tests including fuzzing and regex-timing tests, and CI running bandit, pip-audit, gitleaks and a CycloneDX SBOM with SHA-pinned actions.
+The file tool is off until the user names one folder, resolves paths before checking them and refuses symlink swaps, FIFOs and oversized files. Results never echo email text back to the agent. Reporter addresses are off by default, and when on they're reduced to bare addresses. The repository includes a threat model mapping each threat to a test, 170 tests including fuzzing and regex-timing tests, and CI running bandit, pip-audit, gitleaks and a CycloneDX SBOM with SHA-pinned actions.
 
 ## Limitations
 

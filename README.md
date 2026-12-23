@@ -273,6 +273,8 @@ The MCP server makes no network calls. These are every destination the other com
 
 Each downloader checks hosts against an allowlist, including after redirects.
 
+The latest pre-submission review, run with the Exchange quality-review skill, is in [docs/QUALITY_REVIEW.md](docs/QUALITY_REVIEW.md).
+
 Found a vulnerability? Open a private security advisory on the repository rather than a public issue.
 
 ## Training data
