@@ -10,6 +10,7 @@ PhishingGuard is an MCP server that an AI agent calls with email content an atta
                                           by the email it reads)                     │
                                                                                      └──▶ files in PHISHGUARD_ALLOWED_DIR
  publishers (Zenodo, Kaggle) ──HTTPS──▶ phishguard-download ──▶ data/ ──▶ phishguard-train ──▶ model file
+ reports mailbox ──IMAP/Graph (read-only)──▶ phishguard-intake ──▶ .eml + sidecar .json in PHISHGUARD_ALLOWED_DIR
 ```
 
 | Party | Trust |
@@ -19,6 +20,9 @@ PhishingGuard is an MCP server that an AI agent calls with email content an atta
 | The server process | Runs with the user's permissions, so anything it can read, a successful attack could read. |
 | Model file (`models/*.joblib`) | **Trusted.** Loading it runs pickle code; only load models you trained. |
 | Downloaded datasets | Third-party, checked against pinned hashes before training. |
+| `phishguard-intake` | Trusted program holding the mailbox credential. Separate from the MCP server, and never driven by the agent. |
+| Sidecar `.json` files | Written by intake, but read back as untrusted: every field is re-validated. |
+| Addresses (`To`, `Cc`, `From`) | **Untrusted.** A phishing email can claim any address. The reporter's address comes from your own mail system's delivery of the report. |
 
 ## Threats and defenses
 
@@ -36,12 +40,19 @@ PhishingGuard is an MCP server that an AI agent calls with email content an atta
 | T10 | **Poisoned training data or dependencies.** | Required datasets must match pinned SHA-256 values and come over HTTPS from allowlisted hosts, rechecked on every redirect. Dependencies are locked in `uv.lock`, audited with pip-audit weekly in CI, and listed in a CycloneDX SBOM. CI actions are pinned to commit SHAs with a read-only token. | `test_downloads_only_https_to_allowed_hosts`, `test_redirect_to_other_host_refused`, `test_pinned_hash_mismatch_is_refused`, CI |
 | T11 | **Over-trust in the score.** An agent treats "Legitimate" as "safe". | The server's MCP instructions tell clients the score is one signal, text-only, and that its positive class includes spam. Header findings are reported separately from the probability. | Documented in [Known limitations](../README.md#known-limitations) |
 
+| T12 | **Mailbox credential misuse.** Whoever runs intake holds a key to mail. | Intake is a separate program: the MCP server and the agent never see the credential. It reads secrets only from environment variables, never from arguments, and never prints them. IMAP uses `EXAMINE` and `BODY.PEEK` (no flag changes), and Graph needs only `Mail.Read`, documented with RBAC for Applications so it covers one mailbox. HTTPS goes only to `login.microsoftonline.com` and `graph.microsoft.com`, including after redirects. | `test_imap_reads_only_new_messages_without_changing_flags`, `test_graph_refuses_other_hosts`, `test_command_line_failures_are_one_line_with_exit_code_1` |
+| T13 | **Intake writes outside its folder, or over evidence.** | Output resolves inside `PHISHGUARD_ALLOWED_DIR` or intake stops. Files are created with `O_EXCL` and `O_NOFOLLOW`, so a planted symlink or an existing file is never followed or overwritten. Messages over 5 MB are skipped. | `test_output_must_stay_inside_the_allowed_folder`, `test_a_planted_symlink_is_not_followed`, `test_oversized_messages_are_skipped` |
+| T14 | **Addresses as an injection or privacy channel.** `recipients` puts header values in front of the agent. | Off unless `PHISHGUARD_INCLUDE_RECIPIENTS=1`. Only bare addresses matching a narrow pattern are returned, lower-cased; display names and anything else are dropped, at most 10. Sidecars are read without following symlinks, up to 16 KB, and each field is re-validated. The server's instructions tell the agent to prefer `reported_by`. | `test_clean_address_keeps_only_plain_addresses`, `test_bad_sidecars_are_ignored_field_by_field`, `test_symlinked_or_huge_sidecars_are_not_read` |
+| T15 | **The agent acts on Tenable One after reading attacker text.** | PhishGuard holds no Tenable access. The playbook needs only Tenable's Read tier: a view-only API key, read tools pre-approved, write tools left to human approval, and file, shell and web tools denied in the session ([LEAST_PRIVILEGE.md](LEAST_PRIVILEGE.md)). The demo shows the write refused. | `test_mock_tenant_tools_and_read_only_role`, `test_demo_runs_end_to_end` |
+
 ## Residual risks
 
 - **Padding and rewording still evade the model.** Appending one paragraph of ordinary business email cut recall from 96% to 73% on unseen generated scenarios, and with the shipped model from 98% to 4% on Claude-written phishing. The `suspicious_section` signal recovers some padded phishing (42% of padded Claude-written phishing), not all of it. Synonyms and paraphrasing aren't defended at all.
 - **Header checks trust the receiving server.** `Authentication-Results` is only as good as the mail server that added it. Only the topmost header is read, but a file saved from an untrusted source can carry a forged one.
 - **The allowed folder is only as safe as what's in it.** Anything saved there can be read by an agent, so point `PHISHGUARD_ALLOWED_DIR` at a folder that holds only emails.
 - **Pickle.** A safer model format (for example skops) would remove T9's residual risk; it isn't used yet.
+- **The model misses some payment fraud.** In the demo, a payroll-diversion request scores 0.09 (legitimate). The `Payment detail change` signal and the `internal_lookalike_sender` check flag it instead, but the second needs `PHISHGUARD_INTERNAL_DOMAINS`, and neither fires on a fraud sent from a believable outside address.
+- **Tenable-side controls aren't enforced by this repository.** The view-only key and the client's tool approvals are configuration the deployer has to get right. The mock only shows the intended behavior.
 
 ## Known dependency advisories
 
@@ -57,7 +68,7 @@ Run on 2026-12-18 against this repository:
 
 | Check | Tool | Result |
 |---|---|---|
-| Unit, integration and security tests | pytest, hypothesis (Python 3.11 and 3.15) | All 131 passed; see `tests/test_security.py`, `tests/test_headers.py`, `tests/test_mcp_server.py` |
+| Unit, integration and security tests | pytest, hypothesis (Python 3.11 and 3.15) | All 160 passed; see `tests/test_security.py`, `tests/test_headers.py`, `tests/test_mcp_server.py`, `tests/test_intake.py`, `tests/test_recipients.py`, `tests/test_demo.py` |
 | Static analysis | bandit | No findings; three non-security uses (random splits, MD5 as a publisher transport check, pickle to measure size) annotated with reasons |
 | Dependency vulnerabilities | pip-audit (PyPI advisory data) | No known vulnerabilities on 2026-12-18. A Pillow advisory published afterwards was caught by CI on 2026-12-21 and handled as in the table above |
 | Secrets in history | detect-secrets over every blob in every commit | Only SHA-256 record fingerprints, which are intended; no credentials |

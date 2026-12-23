@@ -12,6 +12,8 @@ PhishingGuard began as a CS 410 project at the University of Illinois by Theodor
 ## Contents
 
 - [Tools](#tools)
+- [Mailbox intake](#mailbox-intake)
+- [Demo with a mock Tenable One](#demo-with-a-mock-tenable-one)
 - [Quick start](#quick-start)
 - [Connect it to an MCP client](#connect-it-to-an-mcp-client)
 - [Outputs](#outputs)
@@ -32,9 +34,34 @@ PhishingGuard began as a CS 410 project at the University of Illinois by Theodor
 | `analyze_raw_email` | `raw_message`: the full message source, headers included | The same as `analyze_eml_file`, for an agent that read the message through a mailbox connector (Gmail's raw format, Microsoft Graph's `$value`, "show original"). No file access. |
 | `triage_folder` | optional `subfolder`, `limit` (up to 500), `recursive` | Scores every `.eml` and `.txt` file in the allowed folder and ranks them, most urgent first: a reported-phishing inbox export in one call. |
 
-**How it fits an automated workflow.** PhishingGuard deliberately doesn't connect to mailboxes: it holds no credentials and makes no network calls, which is what keeps it safe to hand attacker-written email. The agent does the plumbing. One that already reads mail through a connector (Microsoft 365, Gmail, KnowBe4 PhishER, a SOAR) passes each reported message's source to `analyze_raw_email`; one working from an export folder calls `triage_folder`. See the [triage playbook](docs/playbooks/exposure-aware-phishing-triage.md) for a full workflow.
+**How it fits an automated workflow.** The MCP server deliberately doesn't connect to mailboxes: it holds no credentials and makes no network calls, which is what keeps it safe to hand attacker-written email to. Mail gets to it one of three ways:
+
+- [`phishguard-intake`](#mailbox-intake), a separate scheduled program, reads the reported-phishing mailbox read-only and saves each reported email for `triage_folder`.
+- An agent that already reads mail through a connector (Microsoft 365, Gmail, a SOAR) passes the message source to `analyze_raw_email`.
+- An agent working from an export folder calls `triage_folder`.
+
+The [triage playbook](docs/playbooks/exposure-aware-phishing-triage.md) joins the results to Tenable One, so the most exposed people's reports come first.
 
 All four tools are read-only and make no network calls. `analyze_eml_file` and `triage_folder` are **off until you set `PHISHGUARD_ALLOWED_DIR`**, and then read only `.eml` and `.txt` files under 5 MB inside that folder, so an agent that's been prompt-injected by an email can't be steered into reading your other files. See [Security](#security).
+
+## Mailbox intake
+
+`phishguard-intake` pulls new reports from the reported-phishing mailbox over IMAP or Microsoft Graph, or from a folder of exported `.eml` files, into `PHISHGUARD_ALLOWED_DIR/reported`. Run it on a schedule:
+
+```bash
+PHISHGUARD_ALLOWED_DIR=/srv/phishguard/mail PHISHGUARD_IMAP_PASSWORD=... \
+  uv run phishguard-intake --source imap --imap-host imap.yourco.com --imap-user phish-reports@yourco.com
+```
+
+- **Read-only.** IMAP opens the mailbox with `EXAMINE` and fetches with `BODY.PEEK`, so nothing is marked read. Graph needs only `Mail.Read`, scoped to the one mailbox.
+- **Unwraps reports.** When a report carries the suspicious email as an attachment, the attachment is saved, and the reporter's address goes in a sidecar `.json`. With `PHISHGUARD_INCLUDE_RECIPIENTS=1`, `triage_folder` returns it as `recipients.reported_by`.
+- **Safe to rerun.** Files are named by content hash and never overwritten, and a state file means each run asks only for new mail.
+
+Setup, Graph permissions, scheduling and exit codes are in [docs/INTAKE.md](docs/INTAKE.md).
+
+## Demo with a mock Tenable One
+
+[`demo/`](demo/README.md) runs the whole playbook locally against a **mock** Tenable One MCP server with fictional data: six reported emails, intake, triage, an exposure lookup per reporter, and a ranked queue. A domain admin's credential phish and an invoice lure sent to someone with an exploitable browser come out as P1. A payroll-diversion email the model misses is still held for review. One `uv run python demo/run_demo.py` produces [`demo/sample_output.md`](demo/sample_output.md). The same folder has a Claude Code configuration and prompt for recording the agent version. To check it against a real tenant, there's a [tester kit](docs/TESTER_KIT.md).
 
 ## Quick start
 
@@ -82,6 +109,8 @@ On Windows, write paths with forward slashes or doubled backslashes (`C:/Users/y
 | `PHISHGUARD_MODEL` | `models/selected.joblib`, then `models/baseline.joblib` | Model file to load |
 | `PHISHGUARD_ALLOWED_DIR` | not set, so the file tools are off | The only folder `analyze_eml_file` and `triage_folder` may read from |
 | `PHISHGUARD_PROFILE` | `balanced` | Decision threshold: `balanced`, `low_false_positives` or `very_low_false_positives` (see [Results](#results)) |
+| `PHISHGUARD_INTERNAL_DOMAINS` | not set | Your email domains, comma-separated. Turns on the `internal_lookalike_sender` check |
+| `PHISHGUARD_INCLUDE_RECIPIENTS` | off | `1` adds a `recipients` field (bare `to` addresses, and `reported_by` for intake files) for lookups in other systems |
 
 ## Outputs
 
@@ -109,7 +138,7 @@ Both tools return the same JSON object:
 
 - `classification` is `Phishing` when `probability` is 0.5 or more. The positive class was trained on phishing, spam and fraud together, so read it as "suspicious".
 - `risk` bands are Low below 0.35, Medium from 0.35 to below 0.75, High from 0.75. They're display bands, not tuned security thresholds.
-- `indicators` come from hand-written checks, separate from the model: urgency language, credential requests, account warnings, payment requests, links, and hidden or look-alike characters (zero-width characters, or Latin letters mixed with Cyrillic or Greek ones).
+- `indicators` come from hand-written checks, separate from the model: urgency language, credential requests, account warnings, payment requests, payment-detail changes (direct deposit, routing or account numbers, new bank details), links, and hidden or look-alike characters (zero-width characters, or Latin letters mixed with Cyrillic or Greek ones).
 - `top_phishing_terms` are up to five words or word pairs that pushed this email's score toward phishing the most.
 - `suspicious_section` is the highest score of any 50-word stretch of the email, flagged when it passes a threshold chosen to add at most about 1% false positives. It catches some phishing hidden under benign padding and never changes `classification`.
 - `operating_point` is the profile and threshold that decided `classification`.
@@ -129,7 +158,7 @@ Both tools return the same JSON object:
 }
 ```
 
-The header checks cover SPF, DKIM and DMARC failures (from the topmost `Authentication-Results` header, the one your mail server added), display names that show a different address than the real sender, `Reply-To` and `Return-Path` mismatches, link text that names a different domain than the link, links to IP addresses, punycode look-alike domains, `user@host` style links, URL shorteners and `javascript:` links, and risky or double-extension attachments (`invoice.pdf.exe`). `header_risk` is the highest severity found. These are reported next to the model's probability rather than mixed into it, so each finding stays explainable.
+The header checks cover SPF, DKIM and DMARC failures (from the topmost `Authentication-Results` header, the one your mail server added), display names that show a different address than the real sender, `Reply-To` and `Return-Path` mismatches, link text that names a different domain than the link, links to IP addresses, punycode look-alike domains, `user@host` style links, URL shorteners and `javascript:` links, risky or double-extension attachments (`invoice.pdf.exe`), and, with `PHISHGUARD_INTERNAL_DOMAINS` set, outside senders whose address uses your organization's name (`j.smith.yourco@freemail.example`). `header_risk` is the highest severity found. These are reported next to the model's probability rather than mixed into it, so each finding stays explainable.
 
 The command-line tool prints the same fields, without `model`: `uv run phishguard-predict --file message.eml`.
 
@@ -223,12 +252,25 @@ Caveats: positive labels in the human corpora include spam and fraud; the Claude
 PhishingGuard's input is written by attackers, and its caller is an LLM agent that the same input can manipulate, so it's built defensively. [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) lists each threat, the defense and the test that checks it. In short:
 
 - **Deny by default.** The file tools are off until you name one folder; paths are resolved before checking, symlink swaps are refused, and only regular `.eml`/`.txt` files up to 5 MB are read.
-- **Nothing to inject.** Results contain fixed labels, numbers, at most five model-vocabulary terms and sanitized domains, never email text, so a result can't carry instructions back to the agent.
+- **Nothing to inject.** Results contain fixed labels, numbers, at most five model-vocabulary terms, sanitized domains and, when you turn them on, bare addresses: never email text, so a result can't carry instructions back to the agent.
+- **Least privilege across the workflow.** Intake holds the only mailbox credential (read-only, one mailbox), the MCP server holds none, and the playbook needs only Tenable's Read tier. See [docs/LEAST_PRIVILEGE.md](docs/LEAST_PRIVILEGE.md).
 - **Hard to disguise.** Zero-width characters, Cyrillic and Greek look-alike letters and fullwidth text are normalized before the model sees them ([robustness results](reports/robustness_v2/SUMMARY.md)).
 - **Bounded work.** Size limits, regexes without catastrophic backtracking, a fuzzed email parser, and FIFOs and devices rejected before reading.
 - **Supply chain.** Datasets must match pinned SHA-256 values; dependencies are locked and audited; CI runs bandit, pip-audit and gitleaks, pins every action to a commit, and publishes a CycloneDX SBOM.
 
 For a worked example of using PhishingGuard inside a larger agent workflow, see [docs/playbooks/exposure-aware-phishing-triage.md](docs/playbooks/exposure-aware-phishing-triage.md) (draft Exchange listing: [docs/cyberagents-exchange-playbook-listing.md](docs/cyberagents-exchange-playbook-listing.md)). It pairs PhishingGuard with the Tenable Hexa AI MCP server so a phishing report is prioritized by what the recipient's devices expose, and it treats PhishingGuard's injection-proof score as a guardrail on the agent's own judgment.
+
+### Network access
+
+The MCP server makes no network calls. These are every destination the other commands contact, all over HTTPS with certificate checks except IMAP, which uses TLS on port 993 with the same checks:
+
+| Command | Destinations | When |
+|---|---|---|
+| `phishguard-download` | `zenodo.org` (training and test data); `datasets-server.huggingface.co` (Sinabis sample); `www.kaggle.com` and `storage.googleapis.com` (optional research data, skipped with `--skip-research`) | Once, before training |
+| `phishguard-intake` | The IMAP server you name, or `login.microsoftonline.com` and `graph.microsoft.com` | Each scheduled run |
+| `uv sync` | PyPI | Installing |
+
+Each downloader checks hosts against an allowlist, including after redirects.
 
 Found a vulnerability? Open a private security advisory on the repository rather than a public issue.
 
