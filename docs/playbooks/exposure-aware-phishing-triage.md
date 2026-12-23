@@ -56,7 +56,7 @@ These cut-offs are starting points that follow Tenable's own bands (AES High is 
 
 ## Agent instructions
 
-The demo's [PROMPT.md](../../demo/PROMPT.md) is the tested version. In short:
+The demo's [`analyst.txt`](../../demo/claude/analyst.txt) is the tested version. In short:
 
 ```text
 You triage the reported-phishing queue. Use only the PhishGuard and Tenable tools.

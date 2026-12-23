@@ -1,6 +1,16 @@
 # The analyst prompt for the recorded demo
 
-Paste this into Claude Code after starting it as described in [README.md](README.md).
+The prompt lives in [`claude/analyst.txt`](claude/analyst.txt). On Windows, [`run_with_claude.cmd`](run_with_claude.cmd) rebuilds the demo mailbox, starts Claude Code with that prompt added to its system prompt, and starts the triage straight away: double-click it, or run `demo\run_with_claude.cmd` from the repository root.
+
+To do the same by hand on any OS, from the repository root:
+
+```bash
+uv run python demo/run_demo.py
+claude --strict-mcp-config --mcp-config demo/claude/mcp.json --settings demo/claude/settings.json \
+  --append-system-prompt-file demo/claude/analyst.txt "Triage the reported-phishing queue now."
+```
+
+Or start `claude` with the first three options only and paste the text of `analyst.txt` as your first message.
 
 ---
 

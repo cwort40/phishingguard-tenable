@@ -36,14 +36,17 @@ What the scripted run shows:
 
 ## Run it with Claude: the version to record
 
-With [Claude Code](https://code.claude.com/docs/en/overview), from the repository root:
+On Windows, double-click [`run_with_claude.cmd`](run_with_claude.cmd). It rebuilds the demo mailbox and opens [Claude Code](https://code.claude.com/docs/en/overview) in a terminal with the analyst prompt loaded, and Claude starts the triage straight away. The terminal *is* the session: type follow-up questions there, and `/exit` to leave.
+
+On any OS, from the repository root:
 
 ```bash
 uv run python demo/run_demo.py        # builds demo/work/allowed/reported, the folder the agent reads
-claude --strict-mcp-config --mcp-config demo/claude/mcp.json --settings demo/claude/settings.json
+claude --strict-mcp-config --mcp-config demo/claude/mcp.json --settings demo/claude/settings.json \
+  --append-system-prompt-file demo/claude/analyst.txt "Triage the reported-phishing queue now."
 ```
 
-Then paste the prompt from [PROMPT.md](PROMPT.md).
+The prompt is in [`claude/analyst.txt`](claude/analyst.txt) ([PROMPT.md](PROMPT.md) explains it).
 
 On Windows, in PowerShell, the one-time setup is [uv](https://docs.astral.sh/uv/getting-started/installation/) (`winget install --id=astral-sh.uv -e`) and [Claude Code](https://code.claude.com/docs/en/setup) (`irm https://claude.ai/install.ps1 | iex`). Open a new PowerShell window afterwards so both are on your PATH. Claude Code needs a paid Claude plan or a Console account, and signs in through the browser the first time it starts. [`claude/mcp.json`](claude/mcp.json) starts PhishGuard and the mock tenant, and [`claude/settings.json`](claude/settings.json) pre-approves only the four read tools. It also denies Claude's own file, shell (Bash and PowerShell), web and subagent tools, so the agent can't read the emails directly or reach anything else. The write tool still asks for approval, and the mock refuses it anyway. That's the least-privilege setup described in [LEAST_PRIVILEGE.md](../docs/LEAST_PRIVILEGE.md).
 

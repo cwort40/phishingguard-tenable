@@ -35,10 +35,11 @@ PHISHGUARD_ALLOWED_DIR=demo/work/allowed uv run phishguard-intake --source folde
 Copy `demo/claude/mcp.json` to `tester-mcp.json`. Replace the `tenable` entry, which is the mock, with the real Hexa AI MCP server, configured as Tenable's [Use Tenable Hexa AI via MCP Server](https://docs.tenable.com/exposure-management/Content/getting-started/hexa-AI-MCP.htm) page shows for your client, using the view-only user's keys. Keep the server name `tenable` so the permission rules match. Set `PHISHGUARD_INTERNAL_DOMAINS` to your company's domain. Then:
 
 ```bash
-claude --strict-mcp-config --mcp-config tester-mcp.json --settings demo/claude/settings.json
+claude --strict-mcp-config --mcp-config tester-mcp.json --settings demo/claude/settings.json \
+  --append-system-prompt-file demo/claude/analyst.txt "Triage the reported-phishing queue now."
 ```
 
-Paste the prompt from [`demo/PROMPT.md`](../demo/PROMPT.md). The real server's tool arguments differ from the mock's; the agent reads them when it connects. When it asks to tag the P1 accounts, you can approve. The view-only role should refuse it, and that refusal is one of the things being tested.
+Claude starts the triage straight away, using the prompt in [`demo/claude/analyst.txt`](../demo/claude/analyst.txt). The real server's tool arguments differ from the mock's; the agent reads them when it connects. When it asks to tag the P1 accounts, you can approve. The view-only role should refuse it, and that refusal is one of the things being tested.
 
 ## What to send back
 
