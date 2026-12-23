@@ -13,6 +13,7 @@
 The agent version of the same flow, with Claude choosing the calls, is in demo/README.md. This
 script exists so the flow is reproducible and testable without a model.
 """
+import argparse
 import asyncio
 import os
 import shutil
@@ -109,7 +110,9 @@ def actions(row, view, priority):
 
 async def main(work=WORK, output=OUTPUT):
     """Run the whole flow; returns the rows. work is wiped and rebuilt."""
-    shutil.rmtree(work, ignore_errors=True)
+    if work.exists():
+        # Not ignore_errors: a folder that can't be cleared must stop the run, not leave stale emails in it.
+        shutil.rmtree(work)
     work.mkdir(parents=True)
     run = [sys.executable, str(HERE / "make_reports.py"), "--out", str(work / "mailbox")]
     subprocess.run(run, check=True, cwd=ROOT)  # nosec B603 (fixed argv)
@@ -174,4 +177,11 @@ async def main(work=WORK, output=OUTPUT):
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--work", type=Path, default=WORK, help="scratch folder, wiped and rebuilt (default demo/work)")
+    parser.add_argument("--output", type=Path, default=OUTPUT, help="where to write the report")
+    args = parser.parse_args()
+    try:
+        asyncio.run(main(work=args.work.resolve(), output=args.output.resolve()))
+    except OSError as error:
+        parser.exit(1, f"run_demo.py: {error}. Use --work to pick another scratch folder.\n")
