@@ -12,6 +12,12 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same branch cancels the older run, so a burst of commits
+# doesn't leave stale runs waiting in the macOS queue and then failing.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     name: Tests (${{ matrix.os }}, Python ${{ matrix.python }})
@@ -19,8 +25,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
         python: ["3.11", "3.13"]
+        # macOS runners are often short of capacity, and a job nobody picks up
+        # fails after 15 minutes; one macOS job is enough to catch OS issues.
+        include:
+          - os: macos-latest
+            python: "3.13"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
