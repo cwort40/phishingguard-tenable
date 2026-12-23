@@ -11,7 +11,7 @@ def eml(headers, body="Hello, please see the details below.", html=None, attachm
     if html:
         parts += ["--B", "Content-Type: text/html", "", html]
     if attachment:
-        parts += ["--B", f"Content-Type: application/octet-stream", f'Content-Disposition: attachment; filename="{attachment}"', "", "AAAA"]
+        parts += ["--B", "Content-Type: application/octet-stream", f'Content-Disposition: attachment; filename="{attachment}"', "", "AAAA"]
     return ("\n".join(lines + parts + ["--B--", ""])).encode()
 
 
@@ -118,3 +118,9 @@ def test_payment_detail_change_indicator():
                  "We have new bank details for remittance", "I recently switched banks"]:
         assert "Payment detail change" in text_indicators(text), text
     assert "Payment detail change" not in text_indicators("Your deposit for the venue is confirmed")
+
+
+def test_unparseable_links_and_missing_senders_are_findings():
+    parsed = parse_eml_bytes(b"Subject: x\nContent-Type: text/html\n\n<a href='http://[bad-host/login'>Sign in</a>")
+    checks = {f["check"] for f in analyze(parsed)[0]}
+    assert {"malformed_link", "missing_sender"} <= checks

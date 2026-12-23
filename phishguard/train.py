@@ -5,7 +5,6 @@ from pathlib import Path
 
 import joblib
 import numpy as np
-import pandas as pd
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.frozen import FrozenEstimator
 
@@ -197,8 +196,11 @@ def main():
               "for commercial use; see NOTICE.")
     if args.generated_weight <= 0:
         parser.error("--generated-weight must be positive")
-    results = train(data, args.models_dir, args.reports_dir, args.text_column, args.label_column,
-                    research=args.research, generated_weight=args.generated_weight)
+    try:
+        results = train(data, args.models_dir, args.reports_dir, args.text_column, args.label_column,
+                        research=args.research, generated_weight=args.generated_weight)
+    except (FileNotFoundError, ValueError) as error:
+        parser.exit(1, f"phishguard-train: {error}\n")
     print(json.dumps(results, indent=2))
     info = json.loads((Path(args.models_dir) / "baseline.json").read_text(encoding="utf-8"))
     print("\nOperating points (threshold: measured false-positive rate / recall on the test split):")

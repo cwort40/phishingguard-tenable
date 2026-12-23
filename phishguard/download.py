@@ -165,7 +165,7 @@ def get_zenodo(name, spec, root, manifest):
         key = item["key"]
         if key not in spec["files"]:
             continue
-        target = folder / key
+        target = contained(folder, key)
         if target.is_file() and "md5:" + hashlib.md5(target.read_bytes(), usedforsecurity=False).hexdigest() == item["checksum"]:
             data = target.read_bytes()
         else:
@@ -180,6 +180,16 @@ def get_zenodo(name, spec, root, manifest):
         print(f"  ok  {name}/{key}  {len(data) / 1e6:.1f} MB", flush=True)
 
 
+def contained(folder, name):
+    """folder/name, refused unless it resolves inside folder. Names come from this module's own
+    constants today; the check stays at the write so a future name from a remote listing can't escape."""
+    base = Path(folder).resolve()
+    target = (base / name).resolve()
+    if not target.is_relative_to(base) or target == base:
+        raise ValueError(f"refusing to write {name!r} outside {folder}")
+    return target
+
+
 def check_pin(key, data):
     pinned = PINNED_SHA256.get(key)
     if pinned and sha256(data) != pinned:
@@ -190,10 +200,10 @@ def check_pin(key, data):
 def get_outside(name, spec, root, manifest):
     folder = root / name
     folder.mkdir(parents=True, exist_ok=True)
-    targets = {member: folder / target for member, target in spec["members"].items()}
+    targets = {member: contained(folder, target) for member, target in spec["members"].items()}
     source = f"https://zenodo.org/records/{spec['record']}"
     if all(t.is_file() for t in targets.values()):
-        for member, target in targets.items():
+        for target in targets.values():
             data = target.read_bytes()
             check_pin(f"{name}/{target.name}", data)
             manifest[f"{name}/{target.name}"] = {"sha256": sha256(data), "bytes": len(data), "license": "CC BY 4.0",
@@ -271,7 +281,7 @@ def get_sinabis(root, manifest, pause=1.0):
     folder.mkdir(parents=True, exist_ok=True)
     source = f"https://huggingface.co/datasets/{SINABIS['dataset']}"
     for name, offsets in SINABIS["samples"].items():
-        target, cache = folder / name, folder / f".{name}.pages.jsonl"
+        target, cache = contained(folder, name), contained(folder, f".{name}.pages.jsonl")
         if target.is_file():
             data = target.read_bytes()
         else:
@@ -287,7 +297,7 @@ def get_sinabis(root, manifest, pause=1.0):
 def get_kaggle(name, handle, license_name, files, root, manifest):
     folder = root / name
     for file in files:
-        target = folder / file
+        target = contained(folder, file)
         target.parent.mkdir(parents=True, exist_ok=True)
         if not target.is_file():
             print(f"  downloading {name}/{file} ...", flush=True)
@@ -311,7 +321,10 @@ def main():
     parser.add_argument("--skip-research", action="store_true", help="skip the optional Kaggle datasets")
     args = parser.parse_args()
     root = Path(args.data_dir)
-    root.mkdir(exist_ok=True)
+    try:
+        root.mkdir(exist_ok=True)
+    except OSError as error:
+        parser.exit(1, f"phishguard-download: can't use --data-dir {args.data_dir}: {error.strerror}\n")
     manifest_path = root / "MANIFEST.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
     problems = []

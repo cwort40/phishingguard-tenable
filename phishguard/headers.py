@@ -74,6 +74,8 @@ def check_authentication(headers):
 def check_sender(headers):
     found = []
     from_value = str(headers.get("From", "") or "")
+    if not parseaddr(from_value)[1]:
+        return [finding("missing_sender", "low", "the email has no sender address")]
     name, address = parseaddr(from_value)
     from_domain = domain_of_address(from_value)
     embedded = re.findall(r"[\w.+-]+@([\w-]+(?:\.[\w-]+)+)", name)
@@ -112,7 +114,8 @@ def check_url(url):
     found = []
     parts, host = url_host(url)
     if parts is None:
-        return found
+        # Unparseable is not the same as clean: report it rather than skip the link.
+        return [finding("malformed_link", "medium", "a link could not be parsed")]
     if parts.scheme in {"javascript", "data", "vbscript", "file"}:
         return [finding("script_link", "high", f"a link uses the {safe(parts.scheme)}: scheme")]
     if "@" in (parts.netloc or ""):

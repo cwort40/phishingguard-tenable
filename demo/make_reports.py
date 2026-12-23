@@ -120,6 +120,9 @@ def main():
     parser.add_argument("--map", action="append", default=[], metavar="DEMO=REAL",
                         help="replace a demo person's address, e.g. raj.patel@harborview.example=you@yourco.com")
     args = parser.parse_args()
+    bad = [item for item in args.map if item.count("=") != 1 or "@" not in item]
+    if bad:
+        parser.error(f"--map takes demo-address=real-address, got {bad[0]!r}")
     swap = dict(item.split("=", 1) for item in args.map)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
