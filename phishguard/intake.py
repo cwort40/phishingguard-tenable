@@ -31,7 +31,7 @@ import re
 import ssl
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import timezone
 from email import policy
 from email.parser import BytesParser
 from email.utils import getaddresses, parsedate_to_datetime
@@ -43,6 +43,10 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from phishguard.addresses import clean_address
 
 MAX_MESSAGE_BYTES = 5_000_000
+
+
+class IntakeError(Exception):
+    """A failure the run must not paper over; reported on one line, exit code 1."""
 STATE_FILE = ".intake_state.json"
 GRAPH_HOSTS = {"login.microsoftonline.com", "graph.microsoft.com"}
 ATTACHED_EML = re.compile(r"\.eml$", re.I)
@@ -106,10 +110,10 @@ def write_new(path, data):
 
 
 def ingest(raw, folder, source):
-    """Save the reported email(s) in one mailbox message. Returns the names written."""
+    """Save the reported email(s) in one mailbox message. Returns the names written, or None when
+    the message was skipped as too large (counted and reported by run)."""
     if len(raw) > MAX_MESSAGE_BYTES:
-        print(f"  skipped a message over {MAX_MESSAGE_BYTES // 1_000_000} MB", flush=True)
-        return []
+        return None
     report = BytesParser(policy=policy.default).parsebytes(raw)
     inner = [data for data in attached_messages(report) if len(data) <= MAX_MESSAGE_BYTES]
     details = {"reported_by": sender(report), "reported_at": report_time(report), "source": source}
@@ -149,11 +153,18 @@ def save_state(folder, state):
 # ---------------------------------------------------------------- sources
 
 def from_folder(path, limit):
-    """Every .eml file in a local folder (an exported mailbox), oldest name first."""
-    files = sorted(Path(path).glob("*.eml"))[:limit]
-    for file in files:
-        if file.is_file() and not file.is_symlink() and file.stat().st_size <= MAX_MESSAGE_BYTES:
-            yield file.name, file.read_bytes()
+    """Every .eml file in a local folder (an exported mailbox), in name order. Symlinks are skipped;
+    oversized files are passed on as None so run() counts them as skipped."""
+    folder = Path(path)
+    if not folder.is_dir():
+        raise IntakeError(f"--path {path} is not a folder")
+    for file in sorted(folder.glob("*.eml"))[:limit]:
+        if file.is_symlink() or not file.is_file():
+            continue
+        if file.stat().st_size > MAX_MESSAGE_BYTES:
+            yield file.name, None
+            continue
+        yield file.name, file.read_bytes()
 
 
 def imap_connect(host, port, user, auth):
@@ -188,8 +199,10 @@ def from_imap(connection, mailbox, state, limit):
     for uid in uids:
         status, parts = connection.uid("FETCH", str(uid), "(BODY.PEEK[])")  # PEEK: not marked read
         raw = next((item[1] for item in parts or [] if isinstance(item, tuple) and len(item) > 1), None)
-        if status == "OK" and raw:
-            yield f"uid {uid}", raw
+        if status != "OK" or not raw:
+            # Stop rather than move past it: the state keeps this UID, so the next run retries it.
+            raise IntakeError(f"could not fetch message UID {uid} ({status}); the next run will retry it")
+        yield f"uid {uid}", raw
         state["imap"] = {"uidvalidity": validity, "last_uid": uid}
 
 
@@ -268,18 +281,23 @@ def from_graph(token, mailbox, folder_name, state, limit):
 
 def run(messages, folder, source, state):
     """Save every message; the state is written even if a message fails, so progress is kept."""
-    saved = seen = 0
+    saved = seen = skipped = 0
     try:
         for label, raw in messages:
             seen += 1
-            names = ingest(raw, folder, source)
-            saved += len(names)
+            names = None if raw is None else ingest(raw, folder, source)
             save_state(folder, state)
+            if names is None:
+                skipped += 1
+                print(f"  {label}: SKIPPED, larger than {MAX_MESSAGE_BYTES // 1_000_000} MB", flush=True)
+                continue
+            saved += len(names)
             if names:
                 print(f"  {label}: saved {', '.join(names)}", flush=True)
     finally:
         save_state(folder, state)
-    print(f"Done: {seen} messages read, {saved} new emails saved to {folder}.", flush=True)
+    note = f", {skipped} skipped as too large" if skipped else ""
+    print(f"Done: {seen} messages read, {saved} new emails saved to {folder}{note}.", flush=True)
     return saved
 
 
@@ -332,7 +350,7 @@ def cli():
     these messages: they come from the environment and are only ever sent to the server."""
     try:
         return main()
-    except (imaplib.IMAP4.error, OSError, ValueError, KeyError) as error:
+    except (IntakeError, imaplib.IMAP4.error, OSError, ValueError, KeyError) as error:
         print(f"phishguard-intake: {type(error).__name__}: {error}", file=sys.stderr)
         return 1
 

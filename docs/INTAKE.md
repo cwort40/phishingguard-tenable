@@ -67,7 +67,11 @@ Every 10 minutes with cron. The secret comes from a file your secret manager wri
 
 On Windows, a Task Scheduler task that runs `uv run --frozen phishguard-intake ...` in the project folder, under a service account whose environment holds the secret.
 
-Exit codes: 0 when the run finished, even if nothing was new. 1 for a run that failed, with one line on stderr, such as `phishguard-intake: OSError: connection refused` or a refused sign-in. 2 for a usage error. Progress is saved after every message, so a failed run picks up where it stopped. The last line of a run names how many messages were read and how many new emails were saved.
+Exit codes: 0 when the run finished, even if nothing was new. 1 for a run that failed, with one line on stderr, such as `phishguard-intake: OSError: connection refused`, a refused sign-in, a missing `--path` folder, or an IMAP message that couldn't be fetched. 2 for a usage error. Progress is saved after every message, so a failed run picks up where it stopped. A message that failed to download is retried next time, never skipped. The last line of a run names how many messages were read, how many new emails were saved and how many were skipped as too large. Alert on exit code 1, and on a nonzero skipped count.
+
+## Retention and access
+
+Saved emails are real, possibly malicious mail, and the sidecars name the people who reported them. On Linux and macOS, intake creates every file readable only by the account that runs it (mode 0600). On Windows, files inherit the folder's permissions, so restrict the folder to that service account. Nothing is deleted automatically. Set a retention job that matches your incident-handling policy, for example `find /srv/phishguard/mail/reported -name '*.eml' -mtime +30 -delete` with the matching `.json` files. Don't point `PHISHGUARD_ALLOWED_DIR` at a folder that holds anything else, since the MCP server can read all of it.
 
 ## Secrets
 

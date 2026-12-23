@@ -86,10 +86,12 @@ def test_a_planted_symlink_is_not_followed(folder, tmp_path):
     assert not outside.exists()
 
 
-def test_oversized_messages_are_skipped(folder, monkeypatch):
+def test_oversized_messages_are_skipped_and_counted(folder, monkeypatch, capsys):
     monkeypatch.setattr(intake, "MAX_MESSAGE_BYTES", 100)
-    assert intake.ingest(phish_bytes(), folder, "folder") == []
-    assert not list(folder.iterdir())
+    assert intake.ingest(phish_bytes(), folder, "folder") is None
+    assert not list(folder.glob("*.eml"))
+    intake.run(iter([("big one", phish_bytes())]), folder, "folder", {})
+    assert "1 skipped as too large" in capsys.readouterr().out
 
 
 def test_output_must_stay_inside_the_allowed_folder(tmp_path, monkeypatch):
@@ -212,3 +214,52 @@ def test_command_line_failures_are_one_line_with_exit_code_1(tmp_path, monkeypat
     with pytest.raises(SystemExit) as usage:
         intake.main(["--source", "imap"])
     assert usage.value.code == 2
+
+
+def test_a_failed_imap_fetch_stops_the_run_without_skipping_the_message(folder):
+    class Flaky(FakeIMAP):
+        def uid(self, command, *args):
+            if command == "FETCH" and args[0] == "4":
+                return "NO", [b"server busy"]
+            return super().uid(command, *args)
+
+    state = {}
+    with pytest.raises(intake.IntakeError, match="UID 4"):
+        intake.run(intake.from_imap(Flaky({3: phish_bytes("one"), 4: phish_bytes("two")}), "INBOX", state, 50),
+                   folder, "imap", state)
+    assert intake.load_state(folder)["imap"]["last_uid"] == 3   # 4 is retried next time
+    retry = FakeIMAP({3: phish_bytes("one"), 4: phish_bytes("two")})
+    later = intake.load_state(folder)
+    intake.run(intake.from_imap(retry, "INBOX", later, 50), folder, "imap", later)
+    assert [c[1][0] for c in retry.calls if c[0] == "FETCH"] == ["4"]
+
+
+def test_folder_source_fails_closed_on_a_missing_folder(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("PHISHGUARD_ALLOWED_DIR", str(tmp_path / "allowed"))
+    monkeypatch.setattr(sys, "argv", ["phishguard-intake", "--source", "folder", "--path", str(tmp_path / "nope")])
+    assert intake.cli() == 1
+    assert "is not a folder" in capsys.readouterr().err
+
+
+def test_graph_follows_pages_and_stops_at_the_limit(folder, monkeypatch):
+    pages = {
+        "first": {"value": [{"id": "a", "receivedDateTime": "2026-12-21T10:00:00Z"}],
+                  "@odata.nextLink": "https://graph.microsoft.com/v1.0/next-page"},
+        "https://graph.microsoft.com/v1.0/next-page": {"value": [
+            {"id": "b", "receivedDateTime": "2026-12-21T11:00:00Z"},
+            {"id": "c", "receivedDateTime": "2026-12-21T12:00:00Z"}]},
+    }
+    fetched = []
+
+    def fake(url, data=None, token=None, max_bytes=None):
+        if "/messages?" in url:
+            return json.dumps(pages["first"]).encode()
+        if url in pages:
+            return json.dumps(pages[url]).encode()
+        fetched.append(url)
+        return phish_bytes(url)
+
+    monkeypatch.setattr(intake, "graph_request", fake)
+    state = {}
+    intake.run(intake.from_graph("t", "r@x.example", "inbox", state, 2), folder, "graph", state)
+    assert len(fetched) == 2 and state["graph"]["received_after"] == "2026-12-21T11:00:00Z"
