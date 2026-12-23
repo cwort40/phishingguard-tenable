@@ -25,6 +25,7 @@ phishguard-download = "phishguard.download:main"
 phishguard-train = "phishguard.train:main"
 phishguard-predict = "phishguard.predict:main"
 phishguard-mcp = "phishguard.mcp_server:main"
+phishguard-intake = "phishguard.intake:cli"
 
 [dependency-groups]
 dev = [
