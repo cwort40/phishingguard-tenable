@@ -170,7 +170,7 @@ Measured on 2026-12-22 with the default model: word TF-IDF + logistic regression
 
 **Held-out test split** (18,145 emails, `phishingguard-train`): accuracy 98.4%, phishing recall 98.2%, false-positive rate 1.3%, ROC AUC 0.999. The split now includes generated and Sinabis emails, so compare models with the experiments below rather than across versions of this line.
 
-These numbers come from Python 3.14, which the repository pins in `.python-version` so uv uses it by default. Python versions ship different Unicode tables, which changes how a few emails normalize and split, so a model trained under another version comes out slightly different: accuracy within about 0.1 point, but profile thresholds can move by a few hundredths. The thresholds in your model's `.json` file are always the ones it uses.
+Retraining gets close to these numbers but not always the same digits. With identical data, code and package versions, a second machine (another Linux release and CPU) gave accuracy 98.5% and low/very-low thresholds of 0.626 and 0.965 instead of 0.677 and 0.975: small floating-point differences between machines change the fitted weights a little, and the false-positive thresholds sit where the score curve is flat, so they move more than accuracy does. Python 3.14 and 3.15 on the same machine gave identical models. Each model's `.json` file records the thresholds that model uses.
 
 | Profile (`PHISHINGGUARD_PROFILE`) | Threshold | False positives | Phishing caught |
 |---|---|---|---|
