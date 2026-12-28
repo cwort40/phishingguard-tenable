@@ -9,7 +9,7 @@ tags: ["phishing", "email-security", "machine-learning", "local-inference", "tri
 domains: ["email-collaboration-security"]
 integrations: []
 date_added: 2026-12-27
-contribution_agreement_date: 2026-12-28T02:30:00Z
+contribution_agreement_date: 2026-12-28T03:45:00Z
 works_with_tenable_hexa_mcp: false
 transport: "stdio"
 runtime: "python"
