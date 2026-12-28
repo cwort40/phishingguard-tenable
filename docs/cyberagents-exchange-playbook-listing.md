@@ -3,15 +3,15 @@ playbook_type: "standard"
 name: "Exposure-Aware Phishing Triage"
 author: "cwort40"
 github_url: "https://github.com/cwort40/phishingguard-tenable"
-description: "Pull user-reported phishing read-only, score it with an injection-proof local classifier, and rank each report by what the reporter's identity and devices expose in Tenable One, with the classifier as a guardrail on the agent's verdict."
+description: "Pull user-reported phishing read-only, score it with a local classifier that doesn't follow instructions, and rank each report by what the reporter's identity and devices expose in Tenable One, with the classifier as a guardrail on the agent's verdict."
 license: "Apache-2.0"
 tier: "contributed"
 tags: ["phishing", "email-triage", "exposure-management", "guardrails", "prompt-injection"]
-domains: ["email-collaboration-security", "vulnerability-management"]
+domains: ["email-collaboration-security", "security-operations"]
 integrations: ["Tenable", "Tenable Hexa AI MCP"]
 agents_used:
   - name: "PhishingGuard MCP Server"
-    role: "Pulls reports from the reported-phishing mailbox read-only (phishingguard-intake), then scores each email offline (text model plus header, link and attachment checks) without returning its text, and can't be talked out of its verdict by text inside the email."
+    role: "Pulls reports from the reported-phishing mailbox read-only (phishingguard-intake), then scores each email offline (text model plus header, link and attachment checks) without returning its text, and, not being an LLM, doesn't follow instructions inside the email."
     type: "github"
     ref: "https://github.com/cwort40/phishingguard-tenable"
   - name: "Tenable Hexa AI MCP Server"
@@ -24,10 +24,8 @@ agents_used:
   - name: "Analyst approval"
     role: "Human decision point: approves password resets, asset tags or targeted scans. The agent proposes these, but its key is view-only, so it can't perform them."
     type: "info"
-# DRAFT: set both dates on the day you submit. contribution_agreement_date is when you accept the
-# Contribution Agreement, and must be after the repository was created (2026-12-22T04:07:01Z).
-date_added: 2026-12-21
-contribution_agreement_date: 2026-12-21T00:00:00Z
+date_added: 2026-12-27
+contribution_agreement_date: 2026-12-28T02:30:00Z
 works_with_tenable_hexa_mcp: true
 ---
 
@@ -37,7 +35,7 @@ Phishing triage usually stops at "is this malicious?". This playbook answers the
 
 1. `phishingguard-intake` runs on a schedule and reads the reported-phishing mailbox read-only (IMAP `EXAMINE`, or Microsoft Graph `Mail.Read` scoped to that one mailbox). It saves each reported email, unwrapped from the report, along with who reported it.
 2. The agent calls PhishingGuard's `triage_folder`. Every email gets a verdict, header, link and attachment checks, text signals and the reporter's address, but never its text, so the agent has nothing attacker-written to follow.
-3. A guardrail table decides what happens next. The agent may never close a report that PhishingGuard rates medium or high; disagreements go to a human. An LLM reading attacker-written email can be prompt-injected into calling it safe, while PhishingGuard's model can't, so a successful injection shows up as a disagreement instead of a closed ticket.
+3. A guardrail table decides what happens next. The agent may never close a report that PhishingGuard rates medium or high; disagreements go to a human. An LLM reading attacker-written email can be prompt-injected into calling it safe, while PhishingGuard's model has no instructions to follow, so a successful injection shows up as a disagreement instead of a closed ticket.
 4. For each high or medium report, the agent looks the reporter up in Tenable One: their identity's criticality (ACR), groups and weaknesses, and their devices' exposure (AES) and findings (VPR). It ranks the queue. P1 is a likely phish sent to a high-value target: ACR 8+, an identity weakness or device finding at VPR 7 or 9+, or a High AES.
 5. It matches the lure to the exposure (a credential lure to a privileged account, a risky attachment to an unpatched client, a payment-detail change) and writes next steps. An analyst approves any write, such as tagging the targets or launching a scan.
 

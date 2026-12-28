@@ -69,3 +69,17 @@ Run on 2026-12-23 against commit `389bd19` with the [CyberAgents Exchange qualit
 ## Verdict
 
 **Not ready to submit**, for two checklist items: make the repository public, and set the listings' dates on submission day. No Critical or High defect is open. Counts: rejection gates 6 pass, 1 fail (repository private); defects 11 fixed (1 Critical, 2 High, 5 Medium, 3 Low), 4 open (2 Medium, 2 Low); 7 informational notes. CI was green on the reviewed commit.
+
+## Submission follow-up (2026-12-27)
+
+What changed after the review, on submission day:
+
+- **Repository public** (the one failed rejection gate): it was made public, and renamed `phishingguard-tenable`, before either listing was submitted. CodeQL runs from then on.
+- **Dates set** in both listings: `date_added: 2026-12-27`, and `contribution_agreement_date` at the time the Contribution Agreement was accepted, after the repository's creation.
+- **One name everywhere.** The project, package, commands, environment variables and MCP server are all `PhishingGuard` / `phishingguard`, after the original repository's name (version 0.5.0). A model trained under the old package name gets a "retrain" error instead of an import error, guarded by `test_a_model_trained_under_the_old_package_name_gets_a_clear_error`.
+- **Claims narrowed.** "Injection-proof" and "can't be prompt-injected" became "doesn't follow instructions", next to the padding limitation, because a linear model can't be instructed but can be evaded. The README now says the project is independent and not endorsed by Tenable.
+- **Playbook domains:** the secondary domain is now `security-operations` rather than `vulnerability-management`, since the playbook is SOC triage that uses exposure data, not a VM workflow.
+- **Still open, by choice:** the playbook keeps `works_with_tenable_hexa_mcp: true`. It is built on the Hexa AI MCP server's documented Read-tier tools, and its listing says plainly that it was tested against a mock, not a live tenant. The two Low items above stand.
+
+Re-checked on the submission commit: the live `validator.py` (upstream `c124936`) passes both listings, and tests, ruff, bandit and actionlint are clean. **Ready to submit** as Tier 1, as two pull requests, MCP server first.
+

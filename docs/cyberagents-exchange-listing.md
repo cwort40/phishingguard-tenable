@@ -2,16 +2,14 @@
 name: "PhishingGuard"
 author: "cwort40"
 github_url: "https://github.com/cwort40/phishingguard-tenable"
-description: "Local phishing classifier and .eml header/link checker as an MCP server: verdict, calibrated probability, false-positive-budget profiles and explainable findings. Offline, and its verdict can't be prompt-injected."
+description: "Local phishing classifier and .eml header/link checker as an MCP server: verdict, calibrated probability, false-positive-budget profiles and explainable findings. Offline, and not an LLM, so instructions inside an email aren't followed."
 license: "Apache-2.0"
 tier: "contributed"
 tags: ["phishing", "email-security", "machine-learning", "local-inference", "triage"]
 domains: ["email-collaboration-security"]
 integrations: []
-# DRAFT: set both dates on the day you submit. contribution_agreement_date is when you accept the
-# Contribution Agreement, and must be after the repository was created (2026-12-22T04:07:01Z).
-date_added: 2026-12-18
-contribution_agreement_date: 2026-12-18T00:00:00Z
+date_added: 2026-12-27
+contribution_agreement_date: 2026-12-28T02:30:00Z
 works_with_tenable_hexa_mcp: false
 transport: "stdio"
 runtime: "python"
@@ -30,7 +28,7 @@ resources_exposed: []
 prompts_exposed: []
 ---
 
-PhishingGuard is a fast, local first-pass phishing score that an analyst or an agent can call as one signal during email triage. It is a TF-IDF + logistic regression model rather than an LLM, so instructions hidden in an email can't change its verdict.
+PhishingGuard is a fast, local first-pass phishing score that an analyst or an agent can call as one signal during email triage. It is a TF-IDF + logistic regression model rather than an LLM, so it has nothing to obey: instructions hidden in an email are scored as ordinary words.
 
 ## What it does
 
@@ -44,7 +42,7 @@ Everything runs on the user's machine, and the MCP server makes no network calls
 
 ## Security
 
-The file tool is off until the user names one folder, resolves paths before checking them and refuses symlink swaps, FIFOs and oversized files. Results never echo email text back to the agent. Reporter addresses are off by default, and when on they're reduced to bare addresses. The repository includes a threat model mapping each threat to a test, 170 tests including fuzzing and regex-timing tests, and CI running bandit, pip-audit, gitleaks and a CycloneDX SBOM with SHA-pinned actions.
+The file tool is off until the user names one folder, resolves paths before checking them and refuses symlink swaps, FIFOs and oversized files. Results never echo email text back to the agent. Reporter addresses are off by default, and when on they're reduced to bare addresses. The repository includes a threat model mapping each threat to a test, 171 tests including fuzzing and regex-timing tests, and CI running bandit, pip-audit, gitleaks and a CycloneDX SBOM with SHA-pinned actions.
 
 ## Limitations
 

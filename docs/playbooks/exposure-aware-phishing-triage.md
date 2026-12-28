@@ -25,7 +25,7 @@ ranked queue + next steps ──▶ analyst approves any write (tag, scan, passw
 
 ## The guardrail pattern
 
-An LLM agent reading a phishing email is reading text an attacker wrote, and can be talked into calling it safe. PhishingGuard's model and header checks can't be, because they don't follow instructions. And the agent never sees the email text: PhishingGuard returns verdicts and findings, not subjects or bodies. So the playbook treats PhishingGuard's results as **guardrails on the agent's judgment**:
+An LLM agent reading a phishing email is reading text an attacker wrote, and can be talked into calling it safe. PhishingGuard's model and header checks can't be argued with, because they don't follow instructions. (They can still be evaded: padding a phish with ordinary text lowers its score, which is what the `suspicious_section` signal and the header checks are for.) And the agent never sees the email text: PhishingGuard returns verdicts and findings, not subjects or bodies. So the playbook treats PhishingGuard's results as **guardrails on the agent's judgment**:
 
 | PhishingGuard `priority` | Agent's own reading | Action |
 |---|---|---|
