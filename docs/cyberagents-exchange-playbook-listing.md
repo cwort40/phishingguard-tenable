@@ -24,6 +24,8 @@ agents_used:
   - name: "Analyst approval"
     role: "Human decision point: approves password resets, asset tags or targeted scans. The agent proposes these, but its key is view-only, so it can't perform them."
     type: "info"
+# NOT SUBMITTED YET: held until the playbook has run against a live Tenable One tenant
+# (docs/TESTER_KIT.md). Set both dates on the day it is submitted.
 date_added: 2026-12-27
 contribution_agreement_date: 2026-12-28T02:30:00Z
 works_with_tenable_hexa_mcp: true

@@ -11,7 +11,7 @@ Four datasets in `datasets/` were made for this project. All are licensed **CC B
 
 ## Statistics (`qwen4_pairs_v1`)
 
-Generated on 2026-12-17 in about 4.7 hours on one consumer GPU (17 seconds a pair).
+Generated on 2026-12-17 in about 4.7 hours (17 seconds a pair).
 
 | Measure | Value |
 |---|---|
