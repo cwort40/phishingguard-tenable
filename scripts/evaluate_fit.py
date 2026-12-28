@@ -36,11 +36,11 @@ from sklearn.metrics import brier_score_loss, roc_auc_score
 from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.pipeline import Pipeline
 
-from phishguard.data import load_emails, split_emails
-from phishguard.model import make_model
-from phishguard.text import fingerprint
-from phishguard.tfidf import make_vectorizer
-from phishguard.train import SIX_SOURCES, load_combined
+from phishingguard.data import load_emails, split_emails
+from phishingguard.model import make_model
+from phishingguard.text import fingerprint
+from phishingguard.tfidf import make_vectorizer
+from phishingguard.train import SIX_SOURCES, load_combined
 from scripts.experiment_commercial import load_generated, split_generated
 
 SEED = 42

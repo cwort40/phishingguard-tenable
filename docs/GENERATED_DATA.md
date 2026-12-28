@@ -80,9 +80,9 @@ Rules every pair had to pass, or it was rejected and regenerated (up to 3 attemp
 
 The legitimate email may be time-sensitive when that's natural (a password really does expire), so urgency alone isn't a phishing signal. The phishing email is asked to be polished, as a careful attacker using an AI assistant would write it.
 
-The pairs are about 4% of training rows, so `phishguard-train` counts each generated email ×10 (`--generated-weight`); without that, the human corpora drown them out ([evaluation](EVALUATION.md#weighting-the-generated-pairs)).
+The pairs are about 4% of training rows, so `phishingguard-train` counts each generated email ×10 (`--generated-weight`); without that, the human corpora drown them out ([evaluation](EVALUATION.md#weighting-the-generated-pairs)).
 
-When preparing training CSVs, `phishguard.generated.clean` removes one generator artifact: hostnames such as `acme-example.example`, whose extra `example` token would otherwise be a signal only generated phishing carries.
+When preparing training CSVs, `phishingguard.generated.clean` removes one generator artifact: hostnames such as `acme-example.example`, whose extra `example` token would otherwise be a signal only generated phishing carries.
 
 The Claude-written sets follow the same rules but use different organizations and scenarios, so they test whether the model learned phishing rather than Qwen's writing style.
 

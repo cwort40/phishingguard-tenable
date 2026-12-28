@@ -19,7 +19,7 @@ import argparse
 import re
 from pathlib import Path
 
-from phishguard.data import load_emails
+from phishingguard.data import load_emails
 
 SOURCES = ["CEAS_08", "Enron", "Ling", "Nazario", "Nigerian_Fraud", "SpamAssasin"]
 FINGERPRINT_LENGTH = 120

@@ -3,7 +3,7 @@ Copyright 2026 Theodore Fenn, Christian Worthen, Amaan Khan
 
 This software is licensed under the Apache License, Version 2.0 (see LICENSE).
 
-This fork (phishguard-tenable) is modified by Christian Worthen, 2026: the
+This fork (phishingguard-tenable) is modified by Christian Worthen, 2026: the
 Streamlit app was removed, an MCP server was added, and the default training
 data was changed to datasets whose licenses allow commercial use. Changed
 files are listed in the git history.
@@ -12,7 +12,7 @@ Third-party data
 ----------------
 
 PhishingGuard does not include any third-party datasets. Its download command
-(phishguard-download) fetches them from their publishers. None of them is
+(phishingguard-download) fetches them from their publishers. None of them is
 covered by the Apache License; each is licensed separately by its authors.
 
 Default training data (allows commercial use):
@@ -89,7 +89,7 @@ Research mode only (not for commercial use):
    David versus Goliath: Can Machine Learning Detect LLM-Generated Text? A Case
    Study in the Detection of Phishing Emails. ITASEC 2024.
 
-   It is used only by `phishguard-train --research`. Models trained that way
+   It is used only by `phishingguard-train --research`. Models trained that way
    record "commercial_use_ok": false and must not be used commercially. Earlier
    versions of reports/external/error_analysis.json, in this repository's git
    history, quoted the first 200 characters of five emails from this dataset;

@@ -10,11 +10,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from phishguard.audit import overlap_mask, template_signature
-from phishguard.data import load_emails
-from phishguard.evaluation import evaluate_model
-from phishguard.text import file_digest
-from phishguard.train import load_combined
+from phishingguard.audit import overlap_mask, template_signature
+from phishingguard.data import load_emails
+from phishingguard.evaluation import evaluate_model
+from phishingguard.text import file_digest
+from phishingguard.train import load_combined
 
 
 def generate(directory, install=False):
@@ -56,7 +56,7 @@ def generate(directory, install=False):
                     for name, candidate in [("baseline", baseline_model), ("selected", model)]}
     (directory / "template_novel_test.json").write_text(json.dumps(novel_metrics, indent=2) + "\n")
     from collections import Counter
-    from phishguard.signals import top_phishing_terms, text_indicators
+    from phishingguard.signals import top_phishing_terms, text_indicators
     predictions = model.predict(test.text)
     error_signals = {}
     for name, mask in {"false_positives": (test.label == 0) & (predictions == 1),

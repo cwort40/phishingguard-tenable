@@ -2,7 +2,7 @@
 import re
 from collections import Counter
 
-from phishguard.text import fingerprint, normalized_text
+from phishingguard.text import fingerprint, normalized_text
 
 
 def signatures(text):

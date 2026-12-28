@@ -1,8 +1,8 @@
-"""Pull user-reported emails from a mailbox into the folder PhishGuard reads.
+"""Pull user-reported emails from a mailbox into the folder PhishingGuard reads.
 
-    phishguard-intake --source imap   --imap-host imap.example.com --imap-user phish-reports@example.com
-    phishguard-intake --source graph  --tenant <id> --client-id <id> --mailbox phish-reports@example.com
-    phishguard-intake --source folder --path exported-reports/
+    phishingguard-intake --source imap   --imap-host imap.example.com --imap-user phish-reports@example.com
+    phishingguard-intake --source graph  --tenant <id> --client-id <id> --mailbox phish-reports@example.com
+    phishingguard-intake --source folder --path exported-reports/
 
 Run it on a schedule (cron, Task Scheduler); the MCP server itself never goes
 online. Each run:
@@ -14,12 +14,12 @@ online. Each run:
     message (Outlook's Report button, "forward as attachment"), the attached
     message is saved, and the report's sender is recorded as reported_by;
   * writes <sha256 prefix>.eml and a <same>.json sidecar into
-    PHISHGUARD_ALLOWED_DIR/<--into> (default "reported"), never overwriting, so
+    PHISHINGGUARD_ALLOWED_DIR/<--into> (default "reported"), never overwriting, so
     running it again skips what it already saved;
   * keeps a small state file there so the next run only asks for new messages.
 
-Secrets come only from environment variables (PHISHGUARD_IMAP_PASSWORD or
-PHISHGUARD_IMAP_TOKEN, PHISHGUARD_GRAPH_CLIENT_SECRET) and are never printed.
+Secrets come only from environment variables (PHISHINGGUARD_IMAP_PASSWORD or
+PHISHINGGUARD_IMAP_TOKEN, PHISHINGGUARD_GRAPH_CLIENT_SECRET) and are never printed.
 Standard library only.
 """
 import argparse
@@ -40,7 +40,7 @@ from urllib.error import HTTPError
 from urllib.parse import quote, urlencode, urlparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from phishguard.addresses import clean_address
+from phishingguard.addresses import clean_address
 
 MAX_MESSAGE_BYTES = 5_000_000
 
@@ -55,13 +55,13 @@ ATTACHED_EML = re.compile(r"\.eml$", re.I)
 # ---------------------------------------------------------------- saving
 
 def output_folder(into):
-    allowed = os.environ.get("PHISHGUARD_ALLOWED_DIR")
+    allowed = os.environ.get("PHISHINGGUARD_ALLOWED_DIR")
     if not allowed:
-        raise SystemExit("Set PHISHGUARD_ALLOWED_DIR to the folder the MCP server reads; intake writes inside it.")
+        raise SystemExit("Set PHISHINGGUARD_ALLOWED_DIR to the folder the MCP server reads; intake writes inside it.")
     root = Path(allowed).expanduser().resolve()
     folder = (root / into).resolve()
     if not folder.is_relative_to(root):
-        raise SystemExit("--into must be a folder inside PHISHGUARD_ALLOWED_DIR.")
+        raise SystemExit("--into must be a folder inside PHISHINGGUARD_ALLOWED_DIR.")
     folder.mkdir(parents=True, exist_ok=True)
     return folder
 
@@ -171,14 +171,14 @@ def imap_connect(host, port, user, auth):
     context = ssl.create_default_context()
     connection = imaplib.IMAP4_SSL(host, port, ssl_context=context, timeout=60)
     if auth == "xoauth2":
-        token = os.environ.get("PHISHGUARD_IMAP_TOKEN")
+        token = os.environ.get("PHISHINGGUARD_IMAP_TOKEN")
         if not token:
-            raise SystemExit("Set PHISHGUARD_IMAP_TOKEN to an OAuth access token for the mailbox.")
+            raise SystemExit("Set PHISHINGGUARD_IMAP_TOKEN to an OAuth access token for the mailbox.")
         connection.authenticate("XOAUTH2", lambda _: f"user={user}\x01auth=Bearer {token}\x01\x01".encode())
     else:
-        password = os.environ.get("PHISHGUARD_IMAP_PASSWORD")
+        password = os.environ.get("PHISHINGGUARD_IMAP_PASSWORD")
         if not password:
-            raise SystemExit("Set PHISHGUARD_IMAP_PASSWORD (an app password for the reports mailbox).")
+            raise SystemExit("Set PHISHINGGUARD_IMAP_PASSWORD (an app password for the reports mailbox).")
         connection.login(user, password)
     return connection
 
@@ -223,7 +223,7 @@ def graph_url(url):
 
 
 def graph_request(url, data=None, token=None, max_bytes=MAX_MESSAGE_BYTES):
-    headers = {"User-Agent": "phishguard-intake/1.0"}
+    headers = {"User-Agent": "phishingguard-intake/1.0"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
     for attempt in range(6):
@@ -245,9 +245,9 @@ def graph_request(url, data=None, token=None, max_bytes=MAX_MESSAGE_BYTES):
 
 
 def graph_token(tenant, client_id):
-    secret = os.environ.get("PHISHGUARD_GRAPH_CLIENT_SECRET")
+    secret = os.environ.get("PHISHINGGUARD_GRAPH_CLIENT_SECRET")
     if not secret:
-        raise SystemExit("Set PHISHGUARD_GRAPH_CLIENT_SECRET to the app registration's client secret.")
+        raise SystemExit("Set PHISHINGGUARD_GRAPH_CLIENT_SECRET to the app registration's client secret.")
     body = urlencode({"client_id": client_id, "client_secret": secret, "grant_type": "client_credentials",
                       "scope": "https://graph.microsoft.com/.default"}).encode()
     url = f"https://login.microsoftonline.com/{quote(tenant, safe='')}/oauth2/v2.0/token"
@@ -304,7 +304,7 @@ def run(messages, folder, source, state):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--source", choices=["imap", "graph", "folder"], required=True)
-    parser.add_argument("--into", default="reported", help="subfolder of PHISHGUARD_ALLOWED_DIR to write to")
+    parser.add_argument("--into", default="reported", help="subfolder of PHISHINGGUARD_ALLOWED_DIR to write to")
     parser.add_argument("--limit", type=int, default=200, help="most messages to read in one run")
     parser.add_argument("--path", help="folder source: a folder of .eml files")
     parser.add_argument("--imap-host")
@@ -351,7 +351,7 @@ def cli():
     try:
         return main()
     except (IntakeError, imaplib.IMAP4.error, OSError, ValueError, KeyError) as error:
-        print(f"phishguard-intake: {type(error).__name__}: {error}", file=sys.stderr)
+        print(f"phishingguard-intake: {type(error).__name__}: {error}", file=sys.stderr)
         return 1
 
 

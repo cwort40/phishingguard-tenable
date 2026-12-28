@@ -1,10 +1,10 @@
 import numpy as np
 
-from phishguard.risk import classification_label, risk_label
-from phishguard.signals import text_indicators, top_phishing_terms
+from phishingguard.risk import classification_label, risk_label
+from phishingguard.signals import text_indicators, top_phishing_terms
 
 
-from phishguard.text import MAX_EMAIL_CHARACTERS, combine_email  # noqa: F401 (re-exported for callers)
+from phishingguard.text import MAX_EMAIL_CHARACTERS, combine_email  # noqa: F401 (re-exported for callers)
 
 
 WINDOW_WORDS, WINDOW_STRIDE = 50, 25

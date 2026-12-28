@@ -1,12 +1,12 @@
 {
   "mcpServers": {
-    "phishguard": {
+    "phishingguard": {
       "command": "uv",
-      "args": ["run", "--frozen", "phishguard-mcp"],
+      "args": ["run", "--frozen", "phishingguard-mcp"],
       "env": {
-        "PHISHGUARD_ALLOWED_DIR": "demo/work/allowed",
-        "PHISHGUARD_INCLUDE_RECIPIENTS": "1",
-        "PHISHGUARD_INTERNAL_DOMAINS": "harborview.example"
+        "PHISHINGGUARD_ALLOWED_DIR": "demo/work/allowed",
+        "PHISHINGGUARD_INCLUDE_RECIPIENTS": "1",
+        "PHISHINGGUARD_INTERNAL_DOMAINS": "harborview.example"
       }
     },
     "tenable": {

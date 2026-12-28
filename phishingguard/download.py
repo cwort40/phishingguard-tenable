@@ -1,4 +1,4 @@
-"""Download the public datasets PhishGuard uses, with only the standard library.
+"""Download the public datasets PhishingGuard uses, with only the standard library.
 
 Required (commercial-use licenses, CC BY 4.0):
   data/champa/     six source corpora from Champa et al., Zenodo record 8339691
@@ -126,7 +126,7 @@ def fetch(url, tries=3, rate_limit_waits=8):
     failures = waits = 0
     while True:
         try:
-            with OPENER.open(Request(url, headers={"User-Agent": "phishguard-fetch/1.0"}), timeout=300) as response:  # nosec B310  (check_url above)
+            with OPENER.open(Request(url, headers={"User-Agent": "phishingguard-fetch/1.0"}), timeout=300) as response:  # nosec B310  (check_url above)
                 data = response.read(MAX_DOWNLOAD_BYTES + 1)
             if len(data) > MAX_DOWNLOAD_BYTES:
                 raise ValueError(f"{url}: larger than {MAX_DOWNLOAD_BYTES:,} bytes")
@@ -324,7 +324,7 @@ def main():
     try:
         root.mkdir(exist_ok=True)
     except OSError as error:
-        parser.exit(1, f"phishguard-download: can't use --data-dir {args.data_dir}: {error.strerror}\n")
+        parser.exit(1, f"phishingguard-download: can't use --data-dir {args.data_dir}: {error.strerror}\n")
     manifest_path = root / "MANIFEST.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
     problems = []
@@ -340,7 +340,7 @@ def main():
     try:
         get_sinabis(root, manifest)
     except Exception as error:
-        print(f"  skipped: {error}. Training will go ahead without it; run phishguard-download again "
+        print(f"  skipped: {error}. Training will go ahead without it; run phishingguard-download again "
               "later to finish it (pages already read are kept).", flush=True)
     manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True), encoding="utf-8")
     for name, spec in OUTSIDE_TESTS.items():
@@ -359,7 +359,7 @@ def main():
                 print(f"  skipped: {error}", flush=True)
             manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True), encoding="utf-8")
     try:
-        from phishguard.generated import prepare_all
+        from phishingguard.generated import prepare_all
         for path, rows in prepare_all(args.data_dir).items():
             print(f"generated pairs: {path} ({rows} emails)", flush=True)
     except Exception as error:

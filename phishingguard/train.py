@@ -8,12 +8,12 @@ import numpy as np
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.frozen import FrozenEstimator
 
-from phishguard.data import load_combined, split_emails
-from phishguard.evaluation import evaluate_model, save_report
-from phishguard.model import make_model
-from phishguard.inference import window_scores
-from phishguard.operating import choose_operating_points, measure, threshold_for_fpr
-from phishguard.text import file_digest, fingerprint
+from phishingguard.data import load_combined, split_emails
+from phishingguard.evaluation import evaluate_model, save_report
+from phishingguard.model import make_model
+from phishingguard.inference import window_scores
+from phishingguard.operating import choose_operating_points, measure, threshold_for_fpr
+from phishingguard.text import file_digest, fingerprint
 
 
 # Default training data: licenses that allow commercial use. The six source
@@ -85,11 +85,11 @@ def resolve_default_data():
     missing = [p for p in paths if p not in OPTIONAL_DATA and not Path(p).is_file()]
     if missing:
         raise SystemExit("Training data not found: " + ", ".join(missing)
-                         + ". Download it first: uv run phishguard-download")
+                         + ". Download it first: uv run phishingguard-download")
     for path in OPTIONAL_DATA:
         if not Path(path).is_file():
             print(f"Note: {path} not found, training without it. Expect more mistakes on polished, "
-                  "LLM-written email. uv run phishguard-download fetches it.")
+                  "LLM-written email. uv run phishingguard-download fetches it.")
             paths.remove(path)
     return paths
 
@@ -200,7 +200,7 @@ def main():
         results = train(data, args.models_dir, args.reports_dir, args.text_column, args.label_column,
                         research=args.research, generated_weight=args.generated_weight)
     except (FileNotFoundError, ValueError) as error:
-        parser.exit(1, f"phishguard-train: {error}\n")
+        parser.exit(1, f"phishingguard-train: {error}\n")
     print(json.dumps(results, indent=2))
     info = json.loads((Path(args.models_dir) / "baseline.json").read_text(encoding="utf-8"))
     print("\nOperating points (threshold: measured false-positive rate / recall on the test split):")

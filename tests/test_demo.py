@@ -6,7 +6,7 @@ from pathlib import Path
 import joblib
 import pytest
 
-from phishguard.model import make_model
+from phishingguard.model import make_model
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -27,7 +27,7 @@ def tiny_model(tmp_path, monkeypatch):
              "Congratulations on the award, nothing you need to do"] * 6
     model = make_model().fit(phish + legit, [1] * len(phish) + [0] * len(legit))
     joblib.dump(model, tmp_path / "m.joblib")
-    monkeypatch.setenv("PHISHGUARD_MODEL", str(tmp_path / "m.joblib"))
+    monkeypatch.setenv("PHISHINGGUARD_MODEL", str(tmp_path / "m.joblib"))
 
 
 def test_mock_tenant_tools_and_read_only_role(monkeypatch):

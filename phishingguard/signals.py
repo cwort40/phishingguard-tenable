@@ -22,7 +22,7 @@ MIXED_SCRIPT = re.compile(r"[A-Za-z][\u0370-\u03ff\u0400-\u04ff]|[\u0370-\u03ff\
 def hidden_characters(message):
     """Invisible characters, or a word mixing Latin with Cyrillic/Greek letters.
     The model normalizes these away, so this indicator keeps the tell visible."""
-    from phishguard.text import INVISIBLE
+    from phishingguard.text import INVISIBLE
     return any(ord(c) in INVISIBLE for c in message) or bool(MIXED_SCRIPT.search(message))
 
 

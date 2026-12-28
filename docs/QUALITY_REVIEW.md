@@ -8,7 +8,7 @@ Run on 2026-12-23 against commit `389bd19` with the [CyberAgents Exchange qualit
 |---|---|
 | ruff 0.16.1 / 0.17.8 | Ran; now a CI gate |
 | bandit 1.9.4 | Ran; CI gate |
-| semgrep 1.172.0 with the skill's 21 rules | Ran over `phishguard/`, `scripts/`, `demo/`, `.github/` and every test file named explicitly, so semgrep's default test-folder exclusion didn't apply: 39 hits, all triaged below |
+| semgrep 1.172.0 with the skill's 21 rules | Ran over `phishingguard/`, `scripts/`, `demo/`, `.github/` and every test file named explicitly, so semgrep's default test-folder exclusion didn't apply: 39 hits, all triaged below |
 | actionlint 1.7.12 | Ran; now a CI gate |
 | gitleaks | **Not available locally**, since the review workspace can't download GitHub release binaries. Degraded: the skill's fallback `git log -p` pattern grep over all 61 commits found nothing. The CI job runs gitleaks over the full history (`fetch-depth: 0`) and is green on the reviewed commit. |
 | shellcheck | Not available, but the repository has no shell scripts (N/A) |
@@ -35,9 +35,9 @@ Run on 2026-12-23 against commit `389bd19` with the [CyberAgents Exchange qualit
 
 | Severity (basis) | Finding | Fix and guard |
 |---|---|---|
-| Critical (rubric: silent wrong answer) | `phishguard-intake`: an IMAP FETCH that failed was skipped and its UID recorded as done, so that report was never ingested and nothing said so | The run now stops and the next run retries the UID. `test_a_failed_imap_fetch_stops_the_run_without_skipping_the_message` (mutation-verified) |
-| High (rubric: exit code a scheduler will misread) | `phishguard-intake --source folder --path <missing>` printed "Done: 0 messages" and exited 0 | Exits 1 with one line. `test_folder_source_fails_closed_on_a_missing_folder` (mutation-verified) |
-| High (rubric: raw traceback on ordinary bad input) | `phishguard-train --data <missing>`, `phishguard-download --data-dir <unwritable>` and `demo/make_reports.py --map <bad>` crashed with tracebacks | Each ends with one line and exit code 1 or 2; probed by hand |
+| Critical (rubric: silent wrong answer) | `phishingguard-intake`: an IMAP FETCH that failed was skipped and its UID recorded as done, so that report was never ingested and nothing said so | The run now stops and the next run retries the UID. `test_a_failed_imap_fetch_stops_the_run_without_skipping_the_message` (mutation-verified) |
+| High (rubric: exit code a scheduler will misread) | `phishingguard-intake --source folder --path <missing>` printed "Done: 0 messages" and exited 0 | Exits 1 with one line. `test_folder_source_fails_closed_on_a_missing_folder` (mutation-verified) |
+| High (rubric: raw traceback on ordinary bad input) | `phishingguard-train --data <missing>`, `phishingguard-download --data-dir <unwritable>` and `demo/make_reports.py --map <bad>` crashed with tracebacks | Each ends with one line and exit code 1 or 2; probed by hand |
 | Medium (semgrep `py-failopen-on-exception`, rubric: misleads) | A link `urlsplit` can't parse produced no finding, which reads the same as a clean link | `malformed_link` (medium) finding; a message with no sender gets `missing_sender` (low). `test_unparseable_links_and_missing_senders_are_findings` (mutation-verified) |
 | Medium (dimension 3, reconstruction) | Oversized messages were skipped with no count in the run summary | The summary line counts them, and the docs say to alert on it |
 | Medium (rubric: unpinned dependency) | CI ran `uvx bandit` and `uvx pip-audit` unpinned; ruff and actionlint weren't gates | All pinned; ruff and actionlint added as blocking steps; CodeQL workflow added |
@@ -62,7 +62,7 @@ Run on 2026-12-23 against commit `389bd19` with the [CyberAgents Exchange qualit
 - **semgrep path-write hits (35):** every write target is an operator-chosen output folder, `tmp_path` in tests, or a fixed name. None takes a path from email or downloaded data, and intake's writes use `O_EXCL | O_NOFOLLOW` inside the allowed folder. `py-ssrf-url-from-scanned-data` in `scripts/download_research.py`: the URL host is checked against an allowlist before the request.
 - **`py-failopen-on-exception` on `intake.cli`** is a false positive. It returns exit code 1, which fails closed.
 - **`field-coverage-scan.sh` reports no hostile-value tests** because it looks for fixtures named `UNSAFE`/`PAYLOAD` and the like. The hostile tests exist under other names (`tests/test_security.py`, `test_no_attacker_text_reaches_the_agent_with_recipients_on`), and both string fields of `ParsedEmail` receive payloads there.
-- **Blind `except Exception` in `phishguard/download.py`** is deliberate for optional datasets that report and carry on, and is scoped by a per-file ruff ignore.
+- **Blind `except Exception` in `phishingguard/download.py`** is deliberate for optional datasets that report and carry on, and is scoped by a per-file ruff ignore.
 - **`demo/run_demo.py`** calls `subprocess.run` inside `async main()` (ruff ASYNC221). It's harmless at demo scale.
 - **The tester kit needs repository access** while it's private.
 

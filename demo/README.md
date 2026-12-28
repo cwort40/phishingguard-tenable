@@ -3,8 +3,8 @@
 This folder runs the whole [triage playbook](../docs/playbooks/exposure-aware-phishing-triage.md) on your own machine, no Tenable One tenant needed:
 
 1. Six user reports land in a reported-phishing mailbox, each with the suspicious email attached, the way a Report Phishing button sends it.
-2. `phishguard-intake` pulls them into the folder PhishGuard reads and records who reported each one.
-3. PhishGuard's MCP server scores every email (`triage_folder`).
+2. `phishingguard-intake` pulls them into the folder PhishingGuard reads and records who reported each one.
+3. PhishingGuard's MCP server scores every email (`triage_folder`).
 4. A **mock** Tenable One MCP server describes each reporter: their identity's criticality and weaknesses, and their devices' exposure and findings.
 5. The emails are ranked by both, and the targets are tagged in Tenable, which the mock refuses because the key is read-only.
 
@@ -18,7 +18,7 @@ To check the flow against a real tenant, send someone the [tester kit](../docs/T
 
 ## Run it without a model: the scripted version
 
-Needs a trained model (`uv run phishguard-download && uv run phishguard-train`), then:
+Needs a trained model (`uv run phishingguard-download && uv run phishingguard-train`), then:
 
 ```bash
 uv run python demo/run_demo.py
@@ -28,7 +28,7 @@ That runs steps 1 to 5 with a fixed priority rule instead of an LLM, prints the 
 
 What the scripted run shows:
 
-- **Maria (accounts payable)** gets a fake overdue-invoice email with an `.htm` attachment. PhishGuard flags it, and her laptop has a browser hole being exploited in the wild (VPR 9.6), so it's **P1**: patch that laptop first.
+- **Maria (accounts payable)** gets a fake overdue-invoice email with an `.htm` attachment. PhishingGuard flags it, and her laptop has a browser hole being exploited in the wild (VPR 9.6), so it's **P1**: patch that laptop first.
 - **Raj (domain admin)** gets a credential phish from a look-alike domain. His identity has ACR 9 and no enforced MFA, so it's **P1**.
 - **Dana (CEO's assistant)** gets a gift-card request "from the CEO". It's phishing, but nothing in her exposure stands out, so it's **P2**.
 - **Priya (HR)** gets a payroll-diversion request. **The model misses it** (it scores 0.09, legitimate), but the outside-sender-using-our-name check flags it, so it's **P3**, with "verify by phone" as the next step. It shows why the header checks are reported separately from the model's score.
@@ -48,8 +48,8 @@ claude --strict-mcp-config --mcp-config demo/claude/mcp.json --settings demo/cla
 
 The prompt is in [`claude/analyst.txt`](claude/analyst.txt) ([PROMPT.md](PROMPT.md) explains it).
 
-On Windows, in PowerShell, the one-time setup is [uv](https://docs.astral.sh/uv/getting-started/installation/) (`winget install --id=astral-sh.uv -e`) and [Claude Code](https://code.claude.com/docs/en/setup) (`irm https://claude.ai/install.ps1 | iex`). Open a new PowerShell window afterwards so both are on your PATH. Claude Code needs a paid Claude plan or a Console account, and signs in through the browser the first time it starts. [`claude/mcp.json`](claude/mcp.json) starts PhishGuard and the mock tenant, and [`claude/settings.json`](claude/settings.json) pre-approves only the four read tools. It also denies Claude's own file, shell (Bash and PowerShell), web and subagent tools, so the agent can't read the emails directly or reach anything else. The write tool still asks for approval, and the mock refuses it anyway. That's the least-privilege setup described in [LEAST_PRIVILEGE.md](../docs/LEAST_PRIVILEGE.md).
+On Windows, in PowerShell, the one-time setup is [uv](https://docs.astral.sh/uv/getting-started/installation/) (`winget install --id=astral-sh.uv -e`) and [Claude Code](https://code.claude.com/docs/en/setup) (`irm https://claude.ai/install.ps1 | iex`). Open a new PowerShell window afterwards so both are on your PATH. Claude Code needs a paid Claude plan or a Console account, and signs in through the browser the first time it starts. [`claude/mcp.json`](claude/mcp.json) starts PhishingGuard and the mock tenant, and [`claude/settings.json`](claude/settings.json) pre-approves only the four read tools. It also denies Claude's own file, shell (Bash and PowerShell), web and subagent tools, so the agent can't read the emails directly or reach anything else. The write tool still asks for approval, and the mock refuses it anyway. That's the least-privilege setup described in [LEAST_PRIVILEGE.md](../docs/LEAST_PRIVILEGE.md).
 
-For Claude Desktop, add the same two servers to `claude_desktop_config.json` with absolute paths: `"args": ["run", "--frozen", "--directory", "/path/to/phishguard-tenable", "phishguard-mcp"]`, an absolute `PHISHGUARD_ALLOWED_DIR`, and `/path/to/phishguard-tenable/demo/mock_tenable/server.py`.
+For Claude Desktop, add the same two servers to `claude_desktop_config.json` with absolute paths: `"args": ["run", "--frozen", "--directory", "/path/to/phishingguard-tenable", "phishingguard-mcp"]`, an absolute `PHISHINGGUARD_ALLOWED_DIR`, and `/path/to/phishingguard-tenable/demo/mock_tenable/server.py`.
 
 Recording tips: start from an empty conversation, keep the terminal at a readable size, and leave the tool-approval prompt for the tag on screen for a moment. That's the moment the least-privilege design shows. The agent's wording varies between runs; the scripted version is the one to compare against.

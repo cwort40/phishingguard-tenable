@@ -27,11 +27,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from phishguard.data import load_emails, split_emails
-from phishguard.evaluation import evaluate_model
-from phishguard.model import make_model
-from phishguard.text import fingerprint
-from phishguard.train import GENERATED_WEIGHT, SIX_SOURCES, load_combined
+from phishingguard.data import load_emails, split_emails
+from phishingguard.evaluation import evaluate_model
+from phishingguard.model import make_model
+from phishingguard.text import fingerprint
+from phishingguard.train import GENERATED_WEIGHT, SIX_SOURCES, load_combined
 
 KEYS = ("accuracy", "precision_phishing", "recall_phishing", "f1_phishing", "false_positive_rate", "roc_auc", "test_rows")
 
@@ -98,7 +98,7 @@ def main():
     weights = {"human_only": 1.0, "human_generated": 1.0, weighted: args.generated_weight}
 
     report = {"created": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "seed": args.seed,
-              "model": "word TF-IDF (1-2 grams) + logistic regression (phishguard.model.make_model)",
+              "model": "word TF-IDF (1-2 grams) + logistic regression (phishingguard.model.make_model)",
               "generated_pairs": int(generated["pair_id"].nunique()), "unseen_categories": unseen,
               "train_rows": {name: len(frame) for name, frame in configs.items()},
               "generated_weight": weights,

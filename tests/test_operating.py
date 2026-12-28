@@ -5,9 +5,9 @@ import numpy as np
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 
-from phishguard import mcp_server
-from phishguard.model import make_model
-from phishguard.operating import choose_operating_points, measure, threshold_for_fpr
+from phishingguard import mcp_server
+from phishingguard.model import make_model
+from phishingguard.operating import choose_operating_points, measure, threshold_for_fpr
 
 
 def test_threshold_meets_the_false_positive_budget():
@@ -37,13 +37,13 @@ def test_server_uses_the_profile_threshold(tmp_path, monkeypatch):
     (tmp_path / "baseline.json").write_text(json.dumps({"operating_points": {
         "balanced": {"threshold": 0.5, "target_false_positive_rate": None},
         "low_false_positives": {"threshold": 0.999, "target_false_positive_rate": 0.01}}}))
-    monkeypatch.setenv("PHISHGUARD_MODEL", str(path))
-    monkeypatch.setenv("PHISHGUARD_PROFILE", "low_false_positives")
+    monkeypatch.setenv("PHISHINGGUARD_MODEL", str(path))
+    monkeypatch.setenv("PHISHINGGUARD_PROFILE", "low_false_positives")
     result = mcp_server.analyze_email(subject="", body="verify your password now")
     assert result["operating_point"]["threshold"] == 0.999 and result["classification"] == "Legitimate"
-    monkeypatch.setenv("PHISHGUARD_PROFILE", "very_low_false_positives")
+    monkeypatch.setenv("PHISHINGGUARD_PROFILE", "very_low_false_positives")
     with pytest.raises(ToolError, match="retrain"):
         mcp_server.analyze_email(subject="", body="hello")
-    monkeypatch.setenv("PHISHGUARD_PROFILE", "aggressive")
+    monkeypatch.setenv("PHISHINGGUARD_PROFILE", "aggressive")
     with pytest.raises(ToolError, match="must be one of"):
         mcp_server.analyze_email(subject="", body="hello")

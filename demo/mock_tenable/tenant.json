@@ -1,5 +1,5 @@
 {
-  "_comment": "MOCK DATA. A fictional company, Harborview Logistics, for the PhishGuard demo. Every person, host, finding and score is invented. Scores follow Tenable One's published scales (ACR 1-10, AES 0-1000, VPR 0.1-10) so the demo reads like a real tenant; they were not computed by Tenable.",
+  "_comment": "MOCK DATA. A fictional company, Harborview Logistics, for the PhishingGuard demo. Every person, host, finding and score is invented. Scores follow Tenable One's published scales (ACR 1-10, AES 0-1000, VPR 0.1-10) so the demo reads like a real tenant; they were not computed by Tenable.",
   "identities": [
     {"id": "id-0001", "name": "Raj Patel", "email": "raj.patel@harborview.example", "title": "Systems administrator",
      "acr": 9, "aes": 812, "groups": ["Domain Admins", "IT-Ops"],

@@ -4,7 +4,7 @@ import json
 import pandas as pd
 import pytest
 
-from phishguard.train import COMMERCIAL_DATA, RESEARCH_DATA, license_summary, load_combined, train
+from phishingguard.train import COMMERCIAL_DATA, RESEARCH_DATA, license_summary, load_combined, train
 
 HAS_MATPLOTLIB = importlib.util.find_spec("matplotlib") is not None  # optional "reports" extra
 
@@ -167,7 +167,7 @@ def test_generated_rows_are_weighted(tmp_path):
 
 
 def test_generated_weight_must_be_positive(monkeypatch, tmp_path):
-    from phishguard import train as train_module
+    from phishingguard import train as train_module
     monkeypatch.setattr("sys.argv", ["train", "--data", str(tmp_path / "x.csv"), "--generated-weight", "0"])
     with pytest.raises(SystemExit):
         train_module.main()

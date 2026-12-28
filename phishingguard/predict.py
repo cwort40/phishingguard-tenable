@@ -3,10 +3,10 @@ import json
 from pathlib import Path
 
 
-from phishguard.artifacts import load_local_model
-from phishguard.inference import assess_email
-from phishguard.eml import parse_file_bytes
-from phishguard.headers import analyze as analyze_headers
+from phishingguard.artifacts import load_local_model
+from phishingguard.inference import assess_email
+from phishingguard.eml import parse_file_bytes
+from phishingguard.headers import analyze as analyze_headers
 
 
 def main():
@@ -43,7 +43,7 @@ def main():
         if args.profile != "balanced":
             points = info.get("operating_points", {})
             if args.profile not in points:
-                parser.error(f"This model has no {args.profile} threshold; retrain it with phishguard-train.")
+                parser.error(f"This model has no {args.profile} threshold; retrain it with phishingguard-train.")
             threshold = points[args.profile]["threshold"]
         result = assess_email(model, message, threshold=threshold, window_threshold=info.get("window_threshold"))
         result["threshold"] = threshold

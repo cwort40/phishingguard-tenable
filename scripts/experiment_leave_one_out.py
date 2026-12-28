@@ -20,9 +20,9 @@ from sklearn.metrics import (
     accuracy_score, f1_score, precision_score, recall_score, roc_auc_score,
 )
 
-from phishguard.data import clean_emails, read_email_rows
-from phishguard.audit import overlap_mask
-from phishguard.model import make_model
+from phishingguard.data import clean_emails, read_email_rows
+from phishingguard.audit import overlap_mask
+from phishingguard.model import make_model
 
 SOURCES = ["CEAS_08", "Enron", "Ling", "Nazario", "Nigerian_Fraud", "SpamAssasin"]
 

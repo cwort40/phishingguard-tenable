@@ -7,7 +7,7 @@ from email.message import EmailMessage
 
 import pytest
 
-from phishguard import intake
+from phishingguard import intake
 
 
 def phish_bytes(subject="Your mailbox is full", to="maria@harborview.example"):
@@ -36,7 +36,7 @@ def report_with_attachment(inner, as_eml_file=False):
 
 @pytest.fixture()
 def folder(tmp_path, monkeypatch):
-    monkeypatch.setenv("PHISHGUARD_ALLOWED_DIR", str(tmp_path / "allowed"))
+    monkeypatch.setenv("PHISHINGGUARD_ALLOWED_DIR", str(tmp_path / "allowed"))
     return intake.output_folder("reported")
 
 
@@ -95,10 +95,10 @@ def test_oversized_messages_are_skipped_and_counted(folder, monkeypatch, capsys)
 
 
 def test_output_must_stay_inside_the_allowed_folder(tmp_path, monkeypatch):
-    monkeypatch.setenv("PHISHGUARD_ALLOWED_DIR", str(tmp_path / "allowed"))
+    monkeypatch.setenv("PHISHINGGUARD_ALLOWED_DIR", str(tmp_path / "allowed"))
     with pytest.raises(SystemExit):
         intake.output_folder("../elsewhere")
-    monkeypatch.delenv("PHISHGUARD_ALLOWED_DIR")
+    monkeypatch.delenv("PHISHINGGUARD_ALLOWED_DIR")
     with pytest.raises(SystemExit):
         intake.output_folder("reported")
 
@@ -183,8 +183,8 @@ def test_graph_refuses_other_hosts():
 
 
 def test_secrets_come_from_the_environment(monkeypatch):
-    monkeypatch.delenv("PHISHGUARD_GRAPH_CLIENT_SECRET", raising=False)
-    with pytest.raises(SystemExit, match="PHISHGUARD_GRAPH_CLIENT_SECRET"):
+    monkeypatch.delenv("PHISHINGGUARD_GRAPH_CLIENT_SECRET", raising=False)
+    with pytest.raises(SystemExit, match="PHISHINGGUARD_GRAPH_CLIENT_SECRET"):
         intake.graph_token("tenant", "client")
 
 
@@ -192,25 +192,25 @@ def test_folder_source_command_line(tmp_path, monkeypatch, capsys):
     exported = tmp_path / "exported"
     exported.mkdir()
     (exported / "a.eml").write_bytes(report_with_attachment(phish_bytes()))
-    monkeypatch.setenv("PHISHGUARD_ALLOWED_DIR", str(tmp_path / "allowed"))
+    monkeypatch.setenv("PHISHINGGUARD_ALLOWED_DIR", str(tmp_path / "allowed"))
     assert intake.main(["--source", "folder", "--path", str(exported)]) == 0
     assert "1 new emails saved" in capsys.readouterr().out
     assert (tmp_path / "allowed" / "reported" / intake.STATE_FILE).is_file()
 
 
 def test_command_line_failures_are_one_line_with_exit_code_1(tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("PHISHGUARD_ALLOWED_DIR", str(tmp_path / "allowed"))
-    monkeypatch.setenv("PHISHGUARD_IMAP_PASSWORD", "s3cret-value")
+    monkeypatch.setenv("PHISHINGGUARD_ALLOWED_DIR", str(tmp_path / "allowed"))
+    monkeypatch.setenv("PHISHINGGUARD_IMAP_PASSWORD", "s3cret-value")
 
     def refuse(*args, **kwargs):
         raise OSError("connection refused")
 
     monkeypatch.setattr(intake.imaplib, "IMAP4_SSL", refuse)
-    monkeypatch.setattr(sys, "argv", ["phishguard-intake", "--source", "imap", "--imap-host", "imap.example",
+    monkeypatch.setattr(sys, "argv", ["phishingguard-intake", "--source", "imap", "--imap-host", "imap.example",
                                       "--imap-user", "reports@example.com"])
     assert intake.cli() == 1
     err = capsys.readouterr().err
-    assert err.startswith("phishguard-intake: OSError: connection refused") and "s3cret" not in err
+    assert err.startswith("phishingguard-intake: OSError: connection refused") and "s3cret" not in err
     with pytest.raises(SystemExit) as usage:
         intake.main(["--source", "imap"])
     assert usage.value.code == 2
@@ -235,8 +235,8 @@ def test_a_failed_imap_fetch_stops_the_run_without_skipping_the_message(folder):
 
 
 def test_folder_source_fails_closed_on_a_missing_folder(tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("PHISHGUARD_ALLOWED_DIR", str(tmp_path / "allowed"))
-    monkeypatch.setattr(sys, "argv", ["phishguard-intake", "--source", "folder", "--path", str(tmp_path / "nope")])
+    monkeypatch.setenv("PHISHINGGUARD_ALLOWED_DIR", str(tmp_path / "allowed"))
+    monkeypatch.setattr(sys, "argv", ["phishingguard-intake", "--source", "folder", "--path", str(tmp_path / "nope")])
     assert intake.cli() == 1
     assert "is not a folder" in capsys.readouterr().err
 

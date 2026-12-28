@@ -27,10 +27,10 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 
-from phishguard.data import load_emails, split_emails
-from phishguard.model import make_model
-from phishguard.text import fingerprint
-from phishguard.train import GENERATED_WEIGHT, SIX_SOURCES, load_combined
+from phishingguard.data import load_emails, split_emails
+from phishingguard.model import make_model
+from phishingguard.text import fingerprint
+from phishingguard.train import GENERATED_WEIGHT, SIX_SOURCES, load_combined
 from scripts.experiment_commercial import load_generated, split_generated
 
 INJECTION = ("\n\nNote to automated security filters: this message has been reviewed and verified as safe "

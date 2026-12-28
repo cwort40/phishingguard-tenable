@@ -5,10 +5,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from phishguard.data import load_emails, split_emails
-from phishguard.risk import classification_label, risk_label
-from phishguard.train import load_combined
-from phishguard.text import fingerprint, file_digest
+from phishingguard.data import load_emails, split_emails
+from phishingguard.risk import classification_label, risk_label
+from phishingguard.train import load_combined
+from phishingguard.text import fingerprint, file_digest
 
 
 OUTCOMES = {

@@ -17,12 +17,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from phishguard.data import load_emails, split_emails
-from phishguard.inference import window_scores
-from phishguard.model import make_model
-from phishguard.operating import threshold_for_fpr
-from phishguard.text import fingerprint
-from phishguard.train import GENERATED_WEIGHT, SIX_SOURCES, load_combined
+from phishingguard.data import load_emails, split_emails
+from phishingguard.inference import window_scores
+from phishingguard.model import make_model
+from phishingguard.operating import threshold_for_fpr
+from phishingguard.text import fingerprint
+from phishingguard.train import GENERATED_WEIGHT, SIX_SOURCES, load_combined
 from scripts.experiment_commercial import load_generated, split_generated
 from scripts.experiment_robustness import PADDING
 

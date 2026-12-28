@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-from phishguard.text import combine_email, fingerprint
+from phishingguard.text import combine_email, fingerprint
 
 
 TEXT_COLUMNS = (

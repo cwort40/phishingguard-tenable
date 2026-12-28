@@ -3,10 +3,10 @@ import argparse
 import json
 from pathlib import Path
 
-from phishguard.audit import overlap_report, template_report
-from phishguard.data import load_emails
-from phishguard.text import file_digest
-from phishguard.train import load_combined, resolve_default_data
+from phishingguard.audit import overlap_report, template_report
+from phishingguard.data import load_emails
+from phishingguard.text import file_digest
+from phishingguard.train import load_combined, resolve_default_data
 from scripts.check_overlap import fingerprint as prefix_fingerprint, fingerprints as prefix_fingerprints
 
 

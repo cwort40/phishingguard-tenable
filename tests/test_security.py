@@ -14,13 +14,13 @@ REFUSED = (ValueError, ToolError)
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
-from phishguard import download as dl
-from phishguard import mcp_server
-from phishguard.eml import html_to_text, parse_eml_bytes
-from phishguard.inference import assess_email
-from phishguard.model import make_model
-from phishguard.signals import SIGNALS
-from phishguard.text import normalize_for_model
+from phishingguard import download as dl
+from phishingguard import mcp_server
+from phishingguard.eml import html_to_text, parse_eml_bytes
+from phishingguard.inference import assess_email
+from phishingguard.model import make_model
+from phishingguard.signals import SIGNALS
+from phishingguard.text import normalize_for_model
 
 PHISH = ["Verify your account password now or it will be suspended, click the link",
          "Urgent: confirm your bank details to receive your refund today"] * 6
@@ -34,15 +34,15 @@ def server_env(tmp_path, monkeypatch):
     joblib.dump(model, tmp_path / "m.joblib")
     inbox = tmp_path / "inbox"
     inbox.mkdir()
-    monkeypatch.setenv("PHISHGUARD_MODEL", str(tmp_path / "m.joblib"))
-    monkeypatch.setenv("PHISHGUARD_ALLOWED_DIR", str(inbox))
+    monkeypatch.setenv("PHISHINGGUARD_MODEL", str(tmp_path / "m.joblib"))
+    monkeypatch.setenv("PHISHINGGUARD_ALLOWED_DIR", str(inbox))
     return inbox
 
 
 # ---- analyze_eml_file: path handling -------------------------------------------------
 
 def test_file_tool_is_denied_by_default(server_env, monkeypatch):
-    monkeypatch.delenv("PHISHGUARD_ALLOWED_DIR")
+    monkeypatch.delenv("PHISHINGGUARD_ALLOWED_DIR")
     (server_env / "a.eml").write_text("Subject: hi\n\nhello there")
     with pytest.raises(REFUSED, match="disabled"):
         mcp_server.analyze_eml_file(str(server_env / "a.eml"))
@@ -239,7 +239,7 @@ def test_archive_with_extra_members_is_refused(tmp_path, monkeypatch):
 # ---- model integrity ------------------------------------------------------------------
 
 def test_tampered_model_is_refused(tmp_path):
-    from phishguard.artifacts import load_local_model
+    from phishingguard.artifacts import load_local_model
     model = make_model().fit(PHISH + LEGIT, [1] * len(PHISH) + [0] * len(LEGIT))
     path = tmp_path / "baseline.joblib"
     joblib.dump(model, path)
@@ -266,7 +266,7 @@ def test_tools_make_no_network_connections(server_env, monkeypatch):
 
 
 def test_hidden_character_indicator_survives_normalization():
-    from phishguard.signals import text_indicators
+    from phishingguard.signals import text_indicators
     assert "Hidden or look-alike characters" in text_indicators("Verify your p\u0430ypal account")
     assert "Hidden or look-alike characters" in text_indicators("pass\u200bword reset")
     assert "Hidden or look-alike characters" not in text_indicators("Normal email, caf\u00e9 at noon")
@@ -274,7 +274,7 @@ def test_hidden_character_indicator_survives_normalization():
 
 
 def test_suspicious_section_catches_padded_phishing():
-    from phishguard.inference import assess_email, windows
+    from phishingguard.inference import assess_email, windows
     model = make_model().fit(PHISH * 3 + LEGIT * 3, [1] * len(PHISH * 3) + [0] * len(LEGIT * 3))
     padded = PHISH[0] + " " + " ".join([LEGIT[0]] * 12)
     assert len(windows(padded)) > 1
@@ -285,7 +285,7 @@ def test_suspicious_section_catches_padded_phishing():
 
 @pytest.mark.parametrize("attack", ["a" * 199_000 + "\u0430", "\u0430" * 199_000 + "a", ("a\u200b" * 99_000)])
 def test_indicator_checks_are_linear_time(attack):
-    from phishguard.signals import text_indicators
+    from phishingguard.signals import text_indicators
     started = time.perf_counter()
     text_indicators(attack)
     assert time.perf_counter() - started < 2

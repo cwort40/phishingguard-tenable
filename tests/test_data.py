@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from phishguard.data import binary_label, load_emails
+from phishingguard.data import binary_label, load_emails
 
 
 def test_label_mapping():

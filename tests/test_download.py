@@ -6,7 +6,7 @@ import zipfile
 
 import pytest
 
-from phishguard import download as dl
+from phishingguard import download as dl
 
 
 def zenodo_record(files, license_id="cc-by-4.0"):

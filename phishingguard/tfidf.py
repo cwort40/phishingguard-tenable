@@ -1,6 +1,6 @@
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from phishguard.text import normalize_for_model
+from phishingguard.text import normalize_for_model
 
 
 def make_vectorizer():

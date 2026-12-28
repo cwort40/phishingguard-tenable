@@ -4,6 +4,8 @@
 > data and shipped a Streamlit app. This fork removed the app and changed the
 > default training data; see the [README](../README.md) for the current project.
 > Relative links below point to files as they were in the original repository.
+> Commands below use the original package name, `phishguard`; this fork renamed it
+> `phishingguard`, so `phishguard-download` is now `phishingguard-download`, and so on.
 
 # PhishingGuard
 

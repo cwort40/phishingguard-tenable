@@ -15,12 +15,12 @@ import sklearn
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.frozen import FrozenEstimator
 
-from phishguard.audit import overlap_mask, overlap_report, template_report
-from phishguard.data import load_emails, split_emails
-from phishguard.evaluation import evaluate_model, save_report
-from phishguard.features import make_robust_model
-from phishguard.text import file_digest, fingerprint
-from phishguard.train import load_combined, resolve_default_data
+from phishingguard.audit import overlap_mask, overlap_report, template_report
+from phishingguard.data import load_emails, split_emails
+from phishingguard.evaluation import evaluate_model, save_report
+from phishingguard.features import make_robust_model
+from phishingguard.text import file_digest, fingerprint
+from phishingguard.train import load_combined, resolve_default_data
 from scripts.experiment_models import MODELS
 
 BUILDERS = {

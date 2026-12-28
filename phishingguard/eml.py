@@ -9,7 +9,7 @@ from email.message import EmailMessage
 from email.parser import BytesParser
 from html.parser import HTMLParser
 
-from phishguard.text import combine_email
+from phishingguard.text import combine_email
 
 SKIP_TAGS = {"script", "style", "head", "title", "noscript", "template"}
 BLOCK_TAGS = {"p", "div", "br", "tr", "li", "h1", "h2", "h3", "h4", "table", "section"}

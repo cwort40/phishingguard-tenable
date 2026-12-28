@@ -11,7 +11,7 @@ by their parts and the weight on generated rows (--configs), by default:
   v1_v2:10        human + v1 + v2 training pairs
   v1_v2_sinabis:10  the same plus a sample of Sinabis LLM-written legitimate
                   business email (CC BY 4.0), weight --sinabis-weight
-Sinabis rows are the samples phishguard-download fetches: train_sample.csv
+Sinabis rows are the samples phishingguard-download fetches: train_sample.csv
 (dataset rows 0-99,999) for training and test_sample.csv (rows 600,000-699,999,
 disjoint business cases) for testing.
 
@@ -33,10 +33,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from phishguard.data import load_emails, split_emails
-from phishguard.model import make_model
-from phishguard.text import combine_email, fingerprint
-from phishguard.train import GENERATED_WEIGHT, SIX_SOURCES, load_combined
+from phishingguard.data import load_emails, split_emails
+from phishingguard.model import make_model
+from phishingguard.text import combine_email, fingerprint
+from phishingguard.train import GENERATED_WEIGHT, SIX_SOURCES, load_combined
 from scripts.experiment_commercial import load_generated
 
 GIFT = "a request to buy gift cards or make an urgent transfer for a manager"

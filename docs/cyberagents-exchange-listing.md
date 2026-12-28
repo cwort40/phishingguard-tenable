@@ -1,7 +1,7 @@
 ---
 name: "PhishingGuard"
 author: "cwort40"
-github_url: "https://github.com/cwort40/phishguard-tenable"
+github_url: "https://github.com/cwort40/phishingguard-tenable"
 description: "Local phishing classifier and .eml header/link checker as an MCP server: verdict, calibrated probability, false-positive-budget profiles and explainable findings. Offline, and its verdict can't be prompt-injected."
 license: "Apache-2.0"
 tier: "contributed"
@@ -36,7 +36,7 @@ PhishingGuard is a fast, local first-pass phishing score that an analyst or an a
 
 Four read-only tools. `analyze_email` scores a subject and body. `analyze_raw_email` takes a full message as a mailbox connector returns it, so an agent already reading mail through Microsoft 365, Gmail or a SOAR gets a verdict with no files involved; `analyze_eml_file` and `triage_folder` do the same for saved emails, one file or a whole folder ranked most urgent first. Full messages get rule-based checks: SPF/DKIM/DMARC failures, display-name spoofing, Reply-To mismatches, link text that names a different domain than the link, IP and look-alike-domain links, and risky or double-extension attachments. Results give a classification, calibrated probability, risk band, text indicators, the terms behind the score, a separate signal for phishing hidden under benign padding, and the training-data licenses of the model. Three threshold profiles target about 1.5%, 1% and 0.1% false positives.
 
-A companion command, `phishguard-intake`, reads a reported-phishing mailbox read-only (IMAP or Microsoft Graph) on a schedule. It saves each reported email, unwrapped from the report, so `triage_folder` can rank the queue and return who reported each one. The repository's triage playbook joins that to Tenable One through the Hexa AI MCP server, and a demo runs the whole flow against a mock tenant.
+A companion command, `phishingguard-intake`, reads a reported-phishing mailbox read-only (IMAP or Microsoft Graph) on a schedule. It saves each reported email, unwrapped from the report, so `triage_folder` can rank the queue and return who reported each one. The repository's triage playbook joins that to Tenable One through the Hexa AI MCP server, and a demo runs the whole flow against a mock tenant.
 
 ## How it works
 
@@ -52,4 +52,4 @@ The model reads text, so attachment contents, images and QR codes aren't analyze
 
 ## Setup
 
-`uv sync`, `uv run phishguard-download`, `uv run phishguard-train`, then add the server to a client, for example `claude mcp add --transport stdio --env PHISHGUARD_ALLOWED_DIR=/path/to/emails phishguard -- uv --directory /path/to/phishguard-tenable run phishguard-mcp`. Configuration for Claude Desktop and Cursor is in the README.
+`uv sync`, `uv run phishingguard-download`, `uv run phishingguard-train`, then add the server to a client, for example `claude mcp add --transport stdio --env PHISHINGGUARD_ALLOWED_DIR=/path/to/emails phishingguard -- uv --directory /path/to/phishingguard-tenable run phishingguard-mcp`. Configuration for Claude Desktop and Cursor is in the README.

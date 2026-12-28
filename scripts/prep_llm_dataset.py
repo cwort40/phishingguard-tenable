@@ -10,7 +10,7 @@ has unquoted commas inside the email text, so a plain pd.read_csv throws away
 about 40% of the rows. Reading it by hand and dropping the trailing label token
 recovers all of them.
 
-Output is a two-column text,label CSV that phishguard.data.load_emails can read.
+Output is a two-column text,label CSV that phishingguard.data.load_emails can read.
 """
 
 import argparse

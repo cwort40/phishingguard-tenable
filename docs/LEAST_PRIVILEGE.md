@@ -4,8 +4,8 @@ The [playbook](playbooks/exposure-aware-phishing-triage.md) joins three things: 
 
 | Part | Holds | Can | Can't |
 |---|---|---|---|
-| `phishguard-intake` (scheduled) | Read access to **one** mailbox | Read new reports; write `.eml` + sidecar files inside `PHISHGUARD_ALLOWED_DIR` | Mark, move, delete or send mail; write anywhere else; reach any host but the mail server |
-| PhishGuard MCP server | A model file; read access to `PHISHGUARD_ALLOWED_DIR` | Score emails; return verdicts, header findings and, when enabled, plain addresses | Reach the network; read outside the folder; return email text; change anything (every tool is read-only) |
+| `phishingguard-intake` (scheduled) | Read access to **one** mailbox | Read new reports; write `.eml` + sidecar files inside `PHISHINGGUARD_ALLOWED_DIR` | Mark, move, delete or send mail; write anywhere else; reach any host but the mail server |
+| PhishingGuard MCP server | A model file; read access to `PHISHINGGUARD_ALLOWED_DIR` | Score emails; return verdicts, header findings and, when enabled, plain addresses | Reach the network; read outside the folder; return email text; change anything (every tool is read-only) |
 | Tenable Hexa AI MCP server | The API key of a **read-only** Tenable user | Search assets and findings | Tag, scan, or edit dashboards, policies or users: the server acts with the user's role and has no privileges of its own |
 | The agent (Claude, Hexa AI) | Tool permissions in its client | Call the read tools above without asking | Call any write tool without a person approving it; use file, shell or web tools in the triage session |
 
@@ -30,7 +30,7 @@ In Claude Code, the demo's [`settings.json`](../demo/claude/settings.json) is th
 ```json
 {
   "permissions": {
-    "allow": ["mcp__phishguard__triage_folder", "mcp__phishguard__analyze_eml_file",
+    "allow": ["mcp__phishingguard__triage_folder", "mcp__phishingguard__analyze_eml_file",
               "mcp__tenable__tenable_one_search_assets", "mcp__tenable__tenable_one_search_findings"],
     "deny": ["Bash", "PowerShell", "Monitor", "REPL", "Read", "Glob", "Grep", "LSP", "Edit", "Write",
              "NotebookEdit", "WebFetch", "WebSearch", "Agent", "Artifact", "CodeHost", "RemoteTrigger", "CronCreate"]
@@ -38,12 +38,12 @@ In Claude Code, the demo's [`settings.json`](../demo/claude/settings.json) is th
 }
 ```
 
-Use the server names from your own MCP configuration in place of `phishguard` and `tenable`. The four read tools run without prompting. Every other MCP tool, including Tenable's write tools, still asks. Claude's own file, shell (including PowerShell on Windows), web and subagent tools are denied, so the agent can't read the raw emails (PhishGuard's results deliberately carry no email text) and can't send anything anywhere. Run it with `--strict-mcp-config --mcp-config <file>` so that no other MCP servers from your setup join the session.
+Use the server names from your own MCP configuration in place of `phishingguard` and `tenable`. The four read tools run without prompting. Every other MCP tool, including Tenable's write tools, still asks. Claude's own file, shell (including PowerShell on Windows), web and subagent tools are denied, so the agent can't read the raw emails (PhishingGuard's results deliberately carry no email text) and can't send anything anywhere. Run it with `--strict-mcp-config --mcp-config <file>` so that no other MCP servers from your setup join the session.
 
 The approval prompt is a real control only if the approver can judge it. The playbook asks the agent to name the exact assets and tag before a write, and to stop after one refusal rather than try another way.
 
 ## Data flow
 
-- **Email text stays on the machine.** PhishGuard returns verdicts, header findings, text-signal labels and, with `PHISHGUARD_INCLUDE_RECIPIENTS=1`, bare addresses. The agent gets no subject or body. File names are content hashes.
+- **Email text stays on the machine.** PhishingGuard returns verdicts, header findings, text-signal labels and, with `PHISHINGGUARD_INCLUDE_RECIPIENTS=1`, bare addresses. The agent gets no subject or body. File names are content hashes.
 - **Tenant data goes to your LLM provider.** Hexa AI's MCP setup is bring-your-own-LLM, so asset names, identities and findings that the agent retrieves go to whichever model provider the client uses. Check that your data-handling policy allows that provider.
 - **Addresses are untrusted.** A phishing email can put any valid address in its `To` header. Prefer `reported_by`, which comes from the report your own mail system delivered.

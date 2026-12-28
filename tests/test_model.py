@@ -1,7 +1,7 @@
-from phishguard.inference import assess_email, combine_email
-from phishguard.model import make_model
-from phishguard.risk import risk_label
-from phishguard.signals import text_indicators
+from phishingguard.inference import assess_email, combine_email
+from phishingguard.model import make_model
+from phishingguard.risk import risk_label
+from phishingguard.signals import text_indicators
 
 
 def test_risk_levels():

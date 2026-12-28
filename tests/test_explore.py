@@ -3,8 +3,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from phishguard.explore import outcome_summary, risk_summary, score_dataset, score_emails, training_info
-from phishguard.train import train
+from phishingguard.explore import outcome_summary, risk_summary, score_dataset, score_emails, training_info
+from phishingguard.train import train
 
 
 class FixedModel:

@@ -24,8 +24,8 @@ from sklearn.metrics import (
 )
 from sklearn.model_selection import train_test_split
 
-from phishguard.data import load_emails
-from phishguard.model import make_model
+from phishingguard.data import load_emails
+from phishingguard.model import make_model
 
 # Sources with both legitimate and phishing emails; the phishing-only sources
 # (Nazario, Nigerian_Fraud) can't train a two-class model and are left out.

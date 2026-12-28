@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import joblib
 
-from phishguard.text import file_digest
+from phishingguard.text import file_digest
 
 
 def load_local_model(path):
@@ -14,4 +14,12 @@ def load_local_model(path):
         expected = info.get("model_sha256")
         if expected is not None and file_digest(path) != expected:
             raise ValueError("Model file differs from its recorded metadata; retrain or reinstall the local model.")
-    return joblib.load(path)
+    try:
+        return joblib.load(path)
+    except ModuleNotFoundError as error:
+        if (error.name or "").split(".")[0] == "phishguard":
+            raise ValueError(
+                "This model was trained before the package was renamed to phishingguard; "
+                "retrain it with phishingguard-train."
+            ) from error
+        raise

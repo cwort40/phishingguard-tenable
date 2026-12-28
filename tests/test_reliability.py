@@ -9,14 +9,14 @@ import pytest
 from sklearn.svm import LinearSVC
 from sklearn.pipeline import Pipeline
 
-from phishguard.audit import overlap_mask, template_report
-from phishguard.data import load_emails, split_emails
-from phishguard.evaluation import evaluate_model
-from phishguard.explore import score_dataset, training_info
-from phishguard.inference import assess_email, combine_email
-from phishguard.text import fingerprint
-from phishguard.tfidf import make_vectorizer
-from phishguard.train import load_combined, train
+from phishingguard.audit import overlap_mask, template_report
+from phishingguard.data import load_emails, split_emails
+from phishingguard.evaluation import evaluate_model
+from phishingguard.explore import score_dataset, training_info
+from phishingguard.inference import assess_email, combine_email
+from phishingguard.text import fingerprint
+from phishingguard.tfidf import make_vectorizer
+from phishingguard.train import load_combined, train
 
 HAS_MATPLOTLIB = importlib.util.find_spec("matplotlib") is not None  # optional "reports" extra
 
@@ -104,7 +104,7 @@ def test_empty_and_oversized_prediction():
 def test_cli_round_trip(tmp_path):
     path = fixture_file(tmp_path / "emails.csv")
     train(path, tmp_path / "models", tmp_path / "reports")
-    result = subprocess.run([sys.executable, "-m", "phishguard.predict", "--model", str(tmp_path / "models/baseline.joblib"),
+    result = subprocess.run([sys.executable, "-m", "phishingguard.predict", "--model", str(tmp_path / "models/baseline.joblib"),
                              "--text", "Urgent verify your password"], capture_output=True, text=True, check=True)
     assert 0 <= json.loads(result.stdout)["probability"] <= 1
 
@@ -126,7 +126,7 @@ def test_reliable_workflow_and_disjoint_calibration(tmp_path):
 
 def test_plain_eml_skips_html_and_attachments(tmp_path):
     from email.message import EmailMessage
-    from phishguard.text import read_email_file
+    from phishingguard.text import read_email_file
     message = EmailMessage()
     message["Subject"] = "Meeting"
     message.set_content("Agenda attached")
@@ -140,7 +140,7 @@ def test_plain_eml_skips_html_and_attachments(tmp_path):
 
 
 def test_risk_boundaries_reject_nonfinite():
-    from phishguard.risk import risk_label, classification_label
+    from phishingguard.risk import risk_label, classification_label
     assert risk_label(0.35) == "Medium"
     assert risk_label(0.75) == "High"
     assert classification_label(0.5) == "Phishing"
@@ -157,9 +157,36 @@ def test_semicolon_spanish_input(tmp_path):
 
 
 def test_model_identity_mismatch_rejected(tmp_path):
-    from phishguard.artifacts import load_local_model
+    from phishingguard.artifacts import load_local_model
     path = tmp_path / "model.joblib"
     path.write_bytes(b"not-a-real-model")
     path.with_suffix(".json").write_text(json.dumps({"model_sha256": "incorrect"}))
     with pytest.raises(ValueError, match="differs"):
+        load_local_model(path)
+
+
+def test_a_model_trained_under_the_old_package_name_gets_a_clear_error(tmp_path, monkeypatch):
+    import pickle
+    import sys
+    import types
+
+    import pytest
+
+    from phishingguard.artifacts import load_local_model
+
+    old = types.ModuleType("phishguard.text")
+
+    def tokenize(text):
+        return text
+
+    tokenize.__module__ = "phishguard.text"
+    tokenize.__qualname__ = "tokenize"
+    old.tokenize = tokenize
+    monkeypatch.setitem(sys.modules, "phishguard", types.ModuleType("phishguard"))
+    monkeypatch.setitem(sys.modules, "phishguard.text", old)
+    path = tmp_path / "old.joblib"
+    path.write_bytes(pickle.dumps(tokenize))
+    monkeypatch.delitem(sys.modules, "phishguard.text")
+    monkeypatch.delitem(sys.modules, "phishguard")
+    with pytest.raises(ValueError, match="retrain it with phishingguard-train"):
         load_local_model(path)

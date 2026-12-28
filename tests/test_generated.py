@@ -1,7 +1,7 @@
 import json
 
-from phishguard.generated import clean, pairs_to_rows, prepare_all
-from phishguard.data import load_emails
+from phishingguard.generated import clean, pairs_to_rows, prepare_all
+from phishingguard.data import load_emails
 
 
 def pair(pid="q4-00001", category="invoice or accounts payable"):

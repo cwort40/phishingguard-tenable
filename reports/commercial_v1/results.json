@@ -1,7 +1,7 @@
 {
   "created": "2026-12-18T09:30:07Z",
   "seed": 42,
-  "model": "word TF-IDF (1-2 grams) + logistic regression (phishguard.model.make_model)",
+  "model": "word TF-IDF (1-2 grams) + logistic regression (phishingguard.model.make_model)",
   "generated_pairs": 999,
   "unseen_categories": [
     "IT helpdesk ticket or system maintenance",

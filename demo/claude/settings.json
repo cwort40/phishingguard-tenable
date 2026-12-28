@@ -1,8 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "mcp__phishguard__triage_folder",
-      "mcp__phishguard__analyze_eml_file",
+      "mcp__phishingguard__triage_folder",
+      "mcp__phishingguard__analyze_eml_file",
       "mcp__tenable__tenable_one_search_assets",
       "mcp__tenable__tenable_one_search_findings"
     ],

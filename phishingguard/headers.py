@@ -93,7 +93,7 @@ def check_sender(headers):
 def check_internal_lookalike(headers, internal_domains):
     """An outside sender whose address uses the organization's name: j.smith.acme@freemail.example or
     acme-payroll.example when acme.example is yours. Needs the organization's own domains, so it runs
-    only when they are configured (PHISHGUARD_INTERNAL_DOMAINS)."""
+    only when they are configured (PHISHINGGUARD_INTERNAL_DOMAINS)."""
     from_value = str(headers.get("From", "") or "")
     address = parseaddr(from_value)[1].lower()
     from_domain = domain_of_address(from_value)
@@ -169,7 +169,7 @@ def check_attachments(headers):
 
 
 def analyze(parsed, internal_domains=()):
-    """Return (findings, overall severity) for a ParsedEmail from phishguard.eml. internal_domains are
+    """Return (findings, overall severity) for a ParsedEmail from phishingguard.eml. internal_domains are
     the organization's own domains, for the checks that need them."""
     found = []
     if parsed.headers is not None:

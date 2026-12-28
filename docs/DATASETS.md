@@ -19,7 +19,7 @@ The default training data is the six source files from Champa et al.'s [Zenodo r
 
 The Zenodo record (published 2023-09-13) predates the Kaggle dataset's paper (May 2024), and both share the misspelled file name `SpamAssasin.csv`. The fork therefore uses the Zenodo original, which is licensed CC BY 4.0 rather than CC BY-SA 4.0. Hashes for every downloaded file are written to `data/MANIFEST.json`.
 
-**Research-only sources.** Greco et al.'s LLM emails (CC BY-NC-SA 4.0) and the Kaggle re-upload are fetched only as optional research data. `phishguard-train --research` reproduces the original CS 410 recipe with them and marks the model as not cleared for commercial use. Greco's internal numeric labels describe human/generated origin; `scripts/prep_llm_dataset.py` derives legitimate/phishing labels from the filename.
+**Research-only sources.** Greco et al.'s LLM emails (CC BY-NC-SA 4.0) and the Kaggle re-upload are fetched only as optional research data. `phishingguard-train --research` reproduces the original CS 410 recipe with them and marks the model as not cleared for commercial use. Greco's internal numeric labels describe human/generated origin; `scripts/prep_llm_dataset.py` derives legitimate/phishing labels from the filename.
 
 **Subhajournal was dropped.** The original project's 120-character prefix comparison found roughly 90% overlap with the training corpus, so it never worked as an independent test, and its LGPL 3.0 label is an odd fit for data.
 

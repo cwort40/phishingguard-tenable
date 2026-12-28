@@ -17,9 +17,9 @@ from pathlib import Path
 import joblib
 import pandas as pd
 
-from phishguard.data import load_emails
-from phishguard.audit import overlap_mask
-from phishguard.signals import top_phishing_terms
+from phishingguard.data import load_emails
+from phishingguard.audit import overlap_mask
+from phishingguard.signals import top_phishing_terms
 
 
 def analyze(model_path, data_path, train_data_path=None, limit_examples=5, top_terms=20):

@@ -10,13 +10,13 @@ import json
 from pathlib import Path
 
 
-from phishguard.artifacts import load_local_model
-from phishguard.data import load_emails
-from phishguard.audit import overlap_mask
-from phishguard.explore import training_info, training_files
-from phishguard.train import load_combined
-from phishguard.text import file_digest
-from phishguard.evaluation import evaluate_model, save_report
+from phishingguard.artifacts import load_local_model
+from phishingguard.data import load_emails
+from phishingguard.audit import overlap_mask
+from phishingguard.explore import training_info, training_files
+from phishingguard.train import load_combined
+from phishingguard.text import file_digest
+from phishingguard.evaluation import evaluate_model, save_report
 
 
 def evaluate(model_path, data_path, train_data_path=None, reports_dir="reports/external",

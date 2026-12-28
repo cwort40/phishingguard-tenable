@@ -28,7 +28,7 @@ def file_digest(path):
 def read_email_file(path):
     """Return subject and body text of a .eml (plain text, or visible HTML text) or a text file."""
     from pathlib import Path
-    from phishguard.eml import parse_file_bytes
+    from phishingguard.eml import parse_file_bytes
     path = Path(path)
     return parse_file_bytes(path.read_bytes(), path.suffix).combined
 

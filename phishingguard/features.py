@@ -3,7 +3,7 @@
 The baseline uses word TF-IDF, which picks up the vocabulary of its training
 data and does not carry over well to new writing styles. This version adds
 character n-grams, which hold up better against spelling and token changes, and
-counts of the phishing signals from phishguard.signals (urgency, credential
+counts of the phishing signals from phishingguard.signals (urgency, credential
 requests, links, and so on), which go after intent rather than specific words.
 """
 
@@ -13,12 +13,12 @@ import numpy as np
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from phishguard.text import normalize_for_model
+from phishingguard.text import normalize_for_model
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import FeatureUnion, Pipeline
 from sklearn.preprocessing import MaxAbsScaler
 
-from phishguard.signals import SIGNALS
+from phishingguard.signals import SIGNALS
 
 
 class SignalFeatures(BaseEstimator, TransformerMixin):

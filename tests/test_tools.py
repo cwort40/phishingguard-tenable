@@ -4,8 +4,8 @@ import joblib
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 
-from phishguard import mcp_server
-from phishguard.model import make_model
+from phishingguard import mcp_server
+from phishingguard.model import make_model
 
 PHISH = ["Verify your account password now or it will be suspended, click the link",
          "Urgent: confirm your bank details to receive your refund today"] * 6
@@ -26,13 +26,13 @@ def inbox(tmp_path, monkeypatch):
     joblib.dump(model, tmp_path / "m.joblib")
     folder = tmp_path / "inbox"
     folder.mkdir()
-    monkeypatch.setenv("PHISHGUARD_MODEL", str(tmp_path / "m.joblib"))
-    monkeypatch.setenv("PHISHGUARD_ALLOWED_DIR", str(folder))
+    monkeypatch.setenv("PHISHINGGUARD_MODEL", str(tmp_path / "m.joblib"))
+    monkeypatch.setenv("PHISHINGGUARD_ALLOWED_DIR", str(folder))
     return folder
 
 
 def test_raw_email_gets_header_checks_without_any_file(inbox, monkeypatch):
-    monkeypatch.delenv("PHISHGUARD_ALLOWED_DIR")  # raw text needs no folder
+    monkeypatch.delenv("PHISHINGGUARD_ALLOWED_DIR")  # raw text needs no folder
     result = mcp_server.analyze_raw_email(RAW_PHISH)
     assert result["classification"] == "Phishing" and result["header_risk"] == "high"
     checks = {f["check"] for f in result["header_findings"]}
@@ -96,6 +96,6 @@ def test_triage_names_are_sanitized(inbox):
 
 
 def test_triage_is_denied_by_default(inbox, monkeypatch):
-    monkeypatch.delenv("PHISHGUARD_ALLOWED_DIR")
+    monkeypatch.delenv("PHISHINGGUARD_ALLOWED_DIR")
     with pytest.raises(ToolError, match="disabled"):
         mcp_server.triage_folder()

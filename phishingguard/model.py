@@ -1,7 +1,7 @@
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 
-from phishguard.tfidf import make_vectorizer
+from phishingguard.tfidf import make_vectorizer
 
 
 def make_model():

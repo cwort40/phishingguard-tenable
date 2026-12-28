@@ -1,6 +1,6 @@
 # Tester kit: try the triage playbook against a real Tenable One tenant
 
-Thanks for testing. This takes about 30 minutes, most of it the first training run. You'll run PhishGuard locally on six **fictional** reported emails, point them at accounts in your tenant, and let an agent look those accounts up through Tenable's Hexa AI MCP server, **read-only**. Nothing is changed in your tenant, and no real email is involved.
+Thanks for testing. This takes about 30 minutes, most of it the first training run. You'll run PhishingGuard locally on six **fictional** reported emails, point them at accounts in your tenant, and let an agent look those accounts up through Tenable's Hexa AI MCP server, **read-only**. Nothing is changed in your tenant, and no real email is involved.
 
 ## What you need
 
@@ -11,7 +11,7 @@ Thanks for testing. This takes about 30 minutes, most of it the first training r
 
 ## Before you start: where your data goes
 
-- **PhishGuard makes no network calls.** It downloads its public training data once (Zenodo, Hugging Face), then runs offline.
+- **PhishingGuard makes no network calls.** It downloads its public training data once (Zenodo, Hugging Face), then runs offline.
 - **What the agent retrieves from Tenable goes to your LLM provider.** Hexa AI's MCP setup is bring-your-own-LLM. Use a provider your organization allows for tenant data.
 - **Train the model yourself.** Please don't accept a model file from anyone, the author included. A `.joblib` file is a Python pickle, and loading one can run code.
 
@@ -20,19 +20,19 @@ Thanks for testing. This takes about 30 minutes, most of it the first training r
 The repository may still be private while it's being prepared. If the clone below asks for access, ask the author to add you as a collaborator.
 
 ```bash
-git clone https://github.com/cwort40/phishguard-tenable && cd phishguard-tenable
+git clone https://github.com/cwort40/phishingguard-tenable && cd phishingguard-tenable
 uv sync --frozen
-uv run phishguard-download      # public datasets, about 170 MB, hash-checked
-uv run phishguard-train         # a few minutes, writes models/baseline.joblib
+uv run phishingguard-download      # public datasets, about 170 MB, hash-checked
+uv run phishingguard-train         # a few minutes, writes models/baseline.joblib
 
 # Point the six fictional reports at accounts in your tenant (repeat --map for each person you use):
 uv run python demo/make_reports.py --out demo/work/mailbox \
   --map maria.lopez@harborview.example=you@yourco.com \
   --map raj.patel@harborview.example=lab-admin@yourco.com
-PHISHGUARD_ALLOWED_DIR=demo/work/allowed uv run phishguard-intake --source folder --path demo/work/mailbox
+PHISHINGGUARD_ALLOWED_DIR=demo/work/allowed uv run phishingguard-intake --source folder --path demo/work/mailbox
 ```
 
-Copy `demo/claude/mcp.json` to `tester-mcp.json`. Replace the `tenable` entry, which is the mock, with the real Hexa AI MCP server, configured as Tenable's [Use Tenable Hexa AI via MCP Server](https://docs.tenable.com/exposure-management/Content/getting-started/hexa-AI-MCP.htm) page shows for your client, using the view-only user's keys. Keep the server name `tenable` so the permission rules match. Set `PHISHGUARD_INTERNAL_DOMAINS` to your company's domain. Then:
+Copy `demo/claude/mcp.json` to `tester-mcp.json`. Replace the `tenable` entry, which is the mock, with the real Hexa AI MCP server, configured as Tenable's [Use Tenable Hexa AI via MCP Server](https://docs.tenable.com/exposure-management/Content/getting-started/hexa-AI-MCP.htm) page shows for your client, using the view-only user's keys. Keep the server name `tenable` so the permission rules match. Set `PHISHINGGUARD_INTERNAL_DOMAINS` to your company's domain. Then:
 
 ```bash
 claude --strict-mcp-config --mcp-config tester-mcp.json --settings demo/claude/settings.json \
@@ -53,4 +53,4 @@ Please redact hostnames, usernames and finding names. The structure is what matt
 
 ## Cleaning up
 
-Delete the `demo/work` folder and revoke the view-only user's API keys if you made them for this. PhishGuard keeps nothing elsewhere.
+Delete the `demo/work` folder and revoke the view-only user's API keys if you made them for this. PhishingGuard keeps nothing elsewhere.

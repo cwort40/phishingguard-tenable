@@ -22,11 +22,11 @@ from pathlib import Path
 
 import pandas as pd
 
-from phishguard.data import load_emails, split_emails
-from phishguard.audit import overlap_mask
-from phishguard.evaluation import evaluate_model
-from phishguard.features import make_robust_model
-from phishguard.model import make_model
+from phishingguard.data import load_emails, split_emails
+from phishingguard.audit import overlap_mask
+from phishingguard.evaluation import evaluate_model
+from phishingguard.features import make_robust_model
+from phishingguard.model import make_model
 
 METRIC_KEYS = ("accuracy", "precision_phishing", "recall_phishing", "f1_phishing", "roc_auc")
 

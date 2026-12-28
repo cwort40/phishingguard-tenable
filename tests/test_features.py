@@ -1,4 +1,4 @@
-from phishguard.features import SignalFeatures, make_robust_model
+from phishingguard.features import SignalFeatures, make_robust_model
 
 
 def test_signal_features_counts():

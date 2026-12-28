@@ -16,10 +16,10 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
 
-from phishguard.data import load_combined, load_emails, split_emails
-from phishguard.inference import window_scores
-from phishguard.text import combine_email
-from phishguard.train import GENERATED_FILES, resolve_default_data
+from phishingguard.data import load_combined, load_emails, split_emails
+from phishingguard.inference import window_scores
+from phishingguard.text import combine_email
+from phishingguard.train import GENERATED_FILES, resolve_default_data
 from scripts.experiment_robustness import PADDING
 
 

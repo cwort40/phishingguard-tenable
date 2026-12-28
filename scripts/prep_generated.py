@@ -3,11 +3,11 @@
     python -m scripts.prep_generated --input datasets/qwen4_pairs_v1.jsonl \
         --output data/generated/qwen4_pairs_v1.csv
 
-`uv run phishguard-download` already does this for every file in datasets/.
+`uv run phishingguard-download` already does this for every file in datasets/.
 """
 import argparse
 
-from phishguard.generated import write_csv
+from phishingguard.generated import write_csv
 
 
 def main():

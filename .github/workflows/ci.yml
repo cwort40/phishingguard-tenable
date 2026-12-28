@@ -52,7 +52,7 @@ jobs:
           fetch-depth: 0   # the secret scan covers the full history
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Static analysis (bandit)
-        run: uvx bandit==1.9.4 -q -r phishguard scripts demo
+        run: uvx bandit==1.9.4 -q -r phishingguard scripts demo
       - name: Lint (ruff)
         run: uvx ruff==0.17.8 check .
       - name: Workflow lint (actionlint)

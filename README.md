@@ -36,25 +36,25 @@ PhishingGuard began as a CS 410 project at the University of Illinois by Theodor
 
 **How it fits an automated workflow.** The MCP server deliberately doesn't connect to mailboxes: it holds no credentials and makes no network calls, which is what keeps it safe to hand attacker-written email to. Mail gets to it one of three ways:
 
-- [`phishguard-intake`](#mailbox-intake), a separate scheduled program, reads the reported-phishing mailbox read-only and saves each reported email for `triage_folder`.
+- [`phishingguard-intake`](#mailbox-intake), a separate scheduled program, reads the reported-phishing mailbox read-only and saves each reported email for `triage_folder`.
 - An agent that already reads mail through a connector (Microsoft 365, Gmail, a SOAR) passes the message source to `analyze_raw_email`.
 - An agent working from an export folder calls `triage_folder`.
 
 The [triage playbook](docs/playbooks/exposure-aware-phishing-triage.md) joins the results to Tenable One, so the most exposed people's reports come first.
 
-All four tools are read-only and make no network calls. `analyze_eml_file` and `triage_folder` are **off until you set `PHISHGUARD_ALLOWED_DIR`**, and then read only `.eml` and `.txt` files under 5 MB inside that folder, so an agent that's been prompt-injected by an email can't be steered into reading your other files. See [Security](#security).
+All four tools are read-only and make no network calls. `analyze_eml_file` and `triage_folder` are **off until you set `PHISHINGGUARD_ALLOWED_DIR`**, and then read only `.eml` and `.txt` files under 5 MB inside that folder, so an agent that's been prompt-injected by an email can't be steered into reading your other files. See [Security](#security).
 
 ## Mailbox intake
 
-`phishguard-intake` pulls new reports from the reported-phishing mailbox over IMAP or Microsoft Graph, or from a folder of exported `.eml` files, into `PHISHGUARD_ALLOWED_DIR/reported`. Run it on a schedule:
+`phishingguard-intake` pulls new reports from the reported-phishing mailbox over IMAP or Microsoft Graph, or from a folder of exported `.eml` files, into `PHISHINGGUARD_ALLOWED_DIR/reported`. Run it on a schedule:
 
 ```bash
-PHISHGUARD_ALLOWED_DIR=/srv/phishguard/mail PHISHGUARD_IMAP_PASSWORD=... \
-  uv run phishguard-intake --source imap --imap-host imap.yourco.com --imap-user phish-reports@yourco.com
+PHISHINGGUARD_ALLOWED_DIR=/srv/phishingguard/mail PHISHINGGUARD_IMAP_PASSWORD=... \
+  uv run phishingguard-intake --source imap --imap-host imap.yourco.com --imap-user phish-reports@yourco.com
 ```
 
 - **Read-only.** IMAP opens the mailbox with `EXAMINE` and fetches with `BODY.PEEK`, so nothing is marked read. Graph needs only `Mail.Read`, scoped to the one mailbox.
-- **Unwraps reports.** When a report carries the suspicious email as an attachment, the attachment is saved, and the reporter's address goes in a sidecar `.json`. With `PHISHGUARD_INCLUDE_RECIPIENTS=1`, `triage_folder` returns it as `recipients.reported_by`.
+- **Unwraps reports.** When a report carries the suspicious email as an attachment, the attachment is saved, and the reporter's address goes in a sidecar `.json`. With `PHISHINGGUARD_INCLUDE_RECIPIENTS=1`, `triage_folder` returns it as `recipients.reported_by`.
 - **Safe to rerun.** Files are named by content hash and never overwritten, and a state file means each run asks only for new mail.
 
 Setup, Graph permissions, scheduling and exit codes are in [docs/INTAKE.md](docs/INTAKE.md).
@@ -69,23 +69,23 @@ You need [uv](https://docs.astral.sh/uv/getting-started/installation/), which in
 
 ```bash
 uv sync                    # install dependencies (add --extra reports for charts and experiments)
-uv run phishguard-download # about 170 MB of public data from Zenodo (CC BY 4.0)
-uv run phishguard-train    # a few minutes; writes models/baseline.joblib
-uv run phishguard-predict --text "Urgent: verify your password now or your account will be closed"
+uv run phishingguard-download # about 170 MB of public data from Zenodo (CC BY 4.0)
+uv run phishingguard-train    # a few minutes; writes models/baseline.joblib
+uv run phishingguard-predict --text "Urgent: verify your password now or your account will be closed"
 ```
 
-`phishguard-download` also tries to fetch two optional research datasets from Kaggle; that step can fail without affecting anything else. Use `--skip-research` to skip it.
+`phishingguard-download` also tries to fetch two optional research datasets from Kaggle; that step can fail without affecting anything else. Use `--skip-research` to skip it.
 
-`phishguard-download` also prepares the generated email pairs from `datasets/` (see [Generated email pairs](#generated-email-pairs)), and training uses them automatically.
+`phishingguard-download` also prepares the generated email pairs from `datasets/` (see [Generated email pairs](#generated-email-pairs)), and training uses them automatically.
 
 ## Connect it to an MCP client
 
-The server speaks MCP over stdio. Replace `/path/to/phishguard-tenable` with where you cloned the project, and train a model first.
+The server speaks MCP over stdio. Replace `/path/to/phishingguard-tenable` with where you cloned the project, and train a model first.
 
 **Claude Code**
 
 ```bash
-claude mcp add --transport stdio phishguard -- uv --directory /path/to/phishguard-tenable run phishguard-mcp
+claude mcp add --transport stdio phishingguard -- uv --directory /path/to/phishingguard-tenable run phishingguard-mcp
 ```
 
 **Claude Desktop** (`claude_desktop_config.json`) and **Cursor** (`~/.cursor/mcp.json`) use the same shape:
@@ -93,24 +93,24 @@ claude mcp add --transport stdio phishguard -- uv --directory /path/to/phishguar
 ```json
 {
   "mcpServers": {
-    "phishguard": {
+    "phishingguard": {
       "command": "uv",
-      "args": ["--directory", "/path/to/phishguard-tenable", "run", "phishguard-mcp"],
-      "env": { "PHISHGUARD_ALLOWED_DIR": "/path/to/saved-emails" }
+      "args": ["--directory", "/path/to/phishingguard-tenable", "run", "phishingguard-mcp"],
+      "env": { "PHISHINGGUARD_ALLOWED_DIR": "/path/to/saved-emails" }
     }
   }
 }
 ```
 
-On Windows, write paths with forward slashes or doubled backslashes (`C:/Users/you/phishguard-tenable`).
+On Windows, write paths with forward slashes or doubled backslashes (`C:/Users/you/phishingguard-tenable`).
 
 | Environment variable | Default | Meaning |
 |---|---|---|
-| `PHISHGUARD_MODEL` | `models/selected.joblib`, then `models/baseline.joblib` | Model file to load |
-| `PHISHGUARD_ALLOWED_DIR` | not set, so the file tools are off | The only folder `analyze_eml_file` and `triage_folder` may read from |
-| `PHISHGUARD_PROFILE` | `balanced` | Decision threshold: `balanced`, `low_false_positives` or `very_low_false_positives` (see [Results](#results)) |
-| `PHISHGUARD_INTERNAL_DOMAINS` | not set | Your email domains, comma-separated. Turns on the `internal_lookalike_sender` check |
-| `PHISHGUARD_INCLUDE_RECIPIENTS` | off | `1` adds a `recipients` field (bare `to` addresses, and `reported_by` for intake files) for lookups in other systems |
+| `PHISHINGGUARD_MODEL` | `models/selected.joblib`, then `models/baseline.joblib` | Model file to load |
+| `PHISHINGGUARD_ALLOWED_DIR` | not set, so the file tools are off | The only folder `analyze_eml_file` and `triage_folder` may read from |
+| `PHISHINGGUARD_PROFILE` | `balanced` | Decision threshold: `balanced`, `low_false_positives` or `very_low_false_positives` (see [Results](#results)) |
+| `PHISHINGGUARD_INTERNAL_DOMAINS` | not set | Your email domains, comma-separated. Turns on the `internal_lookalike_sender` check |
+| `PHISHINGGUARD_INCLUDE_RECIPIENTS` | off | `1` adds a `recipients` field (bare `to` addresses, and `reported_by` for intake files) for lookups in other systems |
 
 ## Outputs
 
@@ -158,17 +158,17 @@ Both tools return the same JSON object:
 }
 ```
 
-The header checks cover SPF, DKIM and DMARC failures (from the topmost `Authentication-Results` header, the one your mail server added), display names that show a different address than the real sender, `Reply-To` and `Return-Path` mismatches, link text that names a different domain than the link, links to IP addresses, punycode look-alike domains, `user@host` style links, URL shorteners and `javascript:` links, risky or double-extension attachments (`invoice.pdf.exe`), links that can't be parsed, a missing sender, and, with `PHISHGUARD_INTERNAL_DOMAINS` set, outside senders whose address uses your organization's name (`j.smith.yourco@freemail.example`). `header_risk` is the highest severity found. These are reported next to the model's probability rather than mixed into it, so each finding stays explainable.
+The header checks cover SPF, DKIM and DMARC failures (from the topmost `Authentication-Results` header, the one your mail server added), display names that show a different address than the real sender, `Reply-To` and `Return-Path` mismatches, link text that names a different domain than the link, links to IP addresses, punycode look-alike domains, `user@host` style links, URL shorteners and `javascript:` links, risky or double-extension attachments (`invoice.pdf.exe`), links that can't be parsed, a missing sender, and, with `PHISHINGGUARD_INTERNAL_DOMAINS` set, outside senders whose address uses your organization's name (`j.smith.yourco@freemail.example`). `header_risk` is the highest severity found. These are reported next to the model's probability rather than mixed into it, so each finding stays explainable.
 
-The command-line tool prints the same fields, without `model`: `uv run phishguard-predict --file message.eml`.
+The command-line tool prints the same fields, without `model`: `uv run phishingguard-predict --file message.eml`.
 
 ## Results
 
 Measured on 2026-12-22 with the default model: word TF-IDF + logistic regression, sigmoid-calibrated, trained on 90,721 unique emails: the six human corpora, 1,993 generated pairs (each generated email counted ×10) and 5,397 LLM-written legitimate business emails from the Sinabis dataset. Everything below is on emails the model never trained on. Raw numbers are in [reports/](reports/).
 
-**Held-out test split** (18,145 emails, `phishguard-train`): accuracy 98.4%, phishing recall 98.2%, false-positive rate 1.3%, ROC AUC 0.999. The split now includes generated and Sinabis emails, so compare models with the experiments below rather than across versions of this line.
+**Held-out test split** (18,145 emails, `phishingguard-train`): accuracy 98.4%, phishing recall 98.2%, false-positive rate 1.3%, ROC AUC 0.999. The split now includes generated and Sinabis emails, so compare models with the experiments below rather than across versions of this line.
 
-| Profile (`PHISHGUARD_PROFILE`) | Threshold | False positives | Phishing caught |
+| Profile (`PHISHINGGUARD_PROFILE`) | Threshold | False positives | Phishing caught |
 |---|---|---|---|
 | `balanced` | 0.500 | 1.32% | 98.2% |
 | `low_false_positives` (target 1%) | 0.677 | 0.88% | 97.1% |
@@ -266,8 +266,8 @@ The MCP server makes no network calls. These are every destination the other com
 
 | Command | Destinations | When |
 |---|---|---|
-| `phishguard-download` | `zenodo.org` (training and test data); `datasets-server.huggingface.co` (Sinabis sample); `www.kaggle.com` and `storage.googleapis.com` (optional research data, skipped with `--skip-research`) | Once, before training |
-| `phishguard-intake` | The IMAP server you name, or `login.microsoftonline.com` and `graph.microsoft.com` | Each scheduled run |
+| `phishingguard-download` | `zenodo.org` (training and test data); `datasets-server.huggingface.co` (Sinabis sample); `www.kaggle.com` and `storage.googleapis.com` (optional research data, skipped with `--skip-research`) | Once, before training |
+| `phishingguard-intake` | The IMAP server you name, or `login.microsoftonline.com` and `graph.microsoft.com` | Each scheduled run |
 | `uv sync` | PyPI | Installing |
 | `scripts/download_research.py` (research only, not part of setup) | `zenodo.org`, `data.mendeley.com`, `api.data.mendeley.com` | Only if you run it |
 
@@ -303,13 +303,13 @@ The human corpora contain almost no polished, LLM-style legitimate email, so a m
 
 ### Sinabis
 
-The pairs come from one model family, so the training set also includes 5,397 English emails from [Sinabis Oil](https://huggingface.co/datasets/sinabis-group/sinabis-1m-synthetic-emails), a fictional company whose mail was written by Qwen 3.6 and DeepSeek V4 Flash (CC BY 4.0, commercial use allowed). They are all legitimate. `phishguard-download` reads a fixed sample through the Hugging Face dataset viewer API, as JSON with no extra dependencies, and checks it against a pinned SHA-256. The emails are internal correspondence of one energy company, so they teach polished business tone, not a broad range of senders.
+The pairs come from one model family, so the training set also includes 5,397 English emails from [Sinabis Oil](https://huggingface.co/datasets/sinabis-group/sinabis-1m-synthetic-emails), a fictional company whose mail was written by Qwen 3.6 and DeepSeek V4 Flash (CC BY 4.0, commercial use allowed). They are all legitimate. `phishingguard-download` reads a fixed sample through the Hugging Face dataset viewer API, as JSON with no extra dependencies, and checks it against a pinned SHA-256. The emails are internal correspondence of one energy company, so they teach polished business tone, not a broad range of senders.
 
-The datasets are published in `datasets/` under CC BY 4.0, and `phishguard-download` turns them into training CSVs. The script that generated them is deliberately not published, because it would work as a phishing-email generator; [docs/GENERATED_DATA.md](docs/GENERATED_DATA.md) explains why and describes the method in full.
+The datasets are published in `datasets/` under CC BY 4.0, and `phishingguard-download` turns them into training CSVs. The script that generated them is deliberately not published, because it would work as a phishing-email generator; [docs/GENERATED_DATA.md](docs/GENERATED_DATA.md) explains why and describes the method in full.
 
 ### Research mode
 
-`uv run phishguard-train --research` trains the original CS 410 recipe, which adds the Greco et al. LLM emails (CC BY-NC-SA 4.0). That model is marked `"commercial_use_ok": false` and must not be used commercially.
+`uv run phishingguard-train --research` trains the original CS 410 recipe, which adds the Greco et al. LLM emails (CC BY-NC-SA 4.0). That model is marked `"commercial_use_ok": false` and must not be used commercially.
 
 ## Development
 
@@ -326,11 +326,11 @@ uv run python -m scripts.experiment_leave_one_out --data-dir data/champa
 
 | Path | What's there |
 |---|---|
-| `phishguard/mcp_server.py` | The MCP server and its file-access checks |
-| `phishguard/eml.py`, `headers.py` | Safe `.eml` parsing; header, link and attachment checks |
-| `phishguard/inference.py`, `risk.py`, `signals.py` | Scoring, risk bands and text indicators |
-| `phishguard/train.py`, `download.py` | Training defaults, license tracking, data download |
-| `phishguard/generated.py` | Converts the published generated pairs into training CSVs |
+| `phishingguard/mcp_server.py` | The MCP server and its file-access checks |
+| `phishingguard/eml.py`, `headers.py` | Safe `.eml` parsing; header, link and attachment checks |
+| `phishingguard/inference.py`, `risk.py`, `signals.py` | Scoring, risk bands and text indicators |
+| `phishingguard/train.py`, `download.py` | Training defaults, license tracking, data download |
+| `phishingguard/generated.py` | Converts the published generated pairs into training CSVs |
 | `datasets/` | Generated email pairs (CC BY 4.0) |
 | `scripts/` | Data preparation and experiments |
 | `reports/` | Measured results: `current` (shipped model), `commercial_v2`, `robustness_v2`, `evaluation_v1`; `*_v1` runs predate the ×10 weighting |

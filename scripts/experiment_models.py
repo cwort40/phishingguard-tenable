@@ -21,9 +21,9 @@ from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import Pipeline
 from sklearn.svm import LinearSVC
 
-from phishguard.tfidf import make_vectorizer
-from phishguard.train import load_combined, resolve_default_data
-from phishguard.data import split_emails
+from phishingguard.tfidf import make_vectorizer
+from phishingguard.train import load_combined, resolve_default_data
+from phishingguard.data import split_emails
 
 
 def _pipeline(classifier):
