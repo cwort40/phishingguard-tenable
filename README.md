@@ -16,6 +16,7 @@ PhishingGuard is an independent open-source project. It is not made, endorsed or
 - [Tools](#tools)
 - [Mailbox intake](#mailbox-intake)
 - [Demo with a mock Tenable One](#demo-with-a-mock-tenable-one)
+- [Prerequisites](#prerequisites)
 - [Quick start](#quick-start)
 - [Connect it to an MCP client](#connect-it-to-an-mcp-client)
 - [Outputs](#outputs)
@@ -65,14 +66,22 @@ Setup, Graph permissions, scheduling and exit codes are in [docs/INTAKE.md](docs
 
 [`demo/`](demo/README.md) runs the whole playbook locally against a **mock** Tenable One MCP server with fictional data: six reported emails, intake, triage, an exposure lookup per reporter, and a ranked queue. A domain admin's credential phish and an invoice lure sent to someone with an exploitable browser come out as P1. A payroll-diversion email the model misses is still held for review. One `uv run python demo/run_demo.py` produces [`demo/sample_output.md`](demo/sample_output.md). The same folder has a Claude Code configuration and prompt for recording the agent version. To check it against a real tenant, there's a [tester kit](docs/TESTER_KIT.md).
 
+## Prerequisites
+
+- **[uv](https://docs.astral.sh/uv/getting-started/installation/)** on Linux, macOS or Windows. It installs a suitable Python (3.11 or newer) for you.
+- **About 1 GB of disk**, mostly the Python packages and the training data.
+- **Internet access once**, to download the data. Training, the MCP server and the command line then run offline.
+- **An MCP client** such as Claude Code, Claude Desktop or Cursor to use the tools. `phishingguard-predict` works without one.
+- **Optional:** read access to a reported-phishing mailbox (IMAP or Microsoft 365) for [mailbox intake](#mailbox-intake), and Tenable One with Hexa AI MCP access and a view-only API key for the [Tenable playbook](docs/playbooks/exposure-aware-phishing-triage.md).
+
 ## Quick start
 
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/), which installs the right Python for you. Run these from the project folder:
+Run these from the project folder:
 
 ```bash
-uv sync                    # install dependencies (add --extra reports for charts and experiments)
-uv run phishingguard-download # about 170 MB of public data from Zenodo (CC BY 4.0)
-uv run phishingguard-train    # a few minutes; writes models/baseline.joblib
+uv sync                       # install dependencies (add --extra reports for charts and experiments)
+uv run phishingguard-download  # about 170 MB of public data from Zenodo (CC BY 4.0)
+uv run phishingguard-train     # a few minutes; writes models/baseline.joblib
 uv run phishingguard-predict --text "Urgent: verify your password now or your account will be closed"
 ```
 
