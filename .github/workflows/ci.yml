@@ -29,9 +29,9 @@ jobs:
         python: ["3.11", "3.13"]
         # macOS runners are often short of capacity, and a job nobody picks up
         # fails after 15 minutes; one macOS job is enough to catch OS issues.
-        include:
-          - os: macos-latest
-            python: "3.13"
+        # The weekly scheduled run only re-checks advisories, so it skips macOS
+        # rather than fail when no runner is free.
+        include: ${{ github.event_name == 'schedule' && fromJSON('[]') || fromJSON('[{"os":"macos-latest","python":"3.13"}]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
