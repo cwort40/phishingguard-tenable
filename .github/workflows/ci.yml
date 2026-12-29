@@ -22,20 +22,13 @@ jobs:
   test:
     name: Tests (${{ matrix.os }}, Python ${{ matrix.python }})
     runs-on: ${{ matrix.os }}
-    # GitHub's macOS arm64 runners are often out of capacity, and a job that no
-    # runner picks up fails after 15 minutes. The macOS job still runs and shows
-    # its result, but only Linux and Windows decide whether CI passes.
-    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
         python: ["3.11", "3.13"]
-        # macOS runners are often short of capacity, and a job nobody picks up
-        # fails after 15 minutes; one macOS job is enough to catch OS issues.
-        # The weekly scheduled run only re-checks advisories, so it skips macOS
-        # rather than fail when no runner is free.
-        include: ${{ github.event_name == 'schedule' && fromJSON('[]') || fromJSON('[{"os":"macos-latest","python":"3.13"}]') }}
+        # macOS runs in macos.yml, by hand: GitHub's macOS runners are often out
+        # of capacity, and a job no runner picks up fails the whole run.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
